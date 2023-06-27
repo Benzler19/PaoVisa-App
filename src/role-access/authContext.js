@@ -8,6 +8,7 @@ const authContext = createContext({
   _handleLogin: () => { },
   _handleLogout: () => { },
   _initiateAuthentication: () => { },
+  _handleRegister: () => { }
 })
 
 export const AuthProvider = authContext.Provider

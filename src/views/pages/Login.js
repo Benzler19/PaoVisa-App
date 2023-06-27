@@ -15,14 +15,14 @@ const Login = () => {
     user_name: "",
     user_password: "",
   })
-  // const [loading, setLoading] = useState(false);
-  // const load = () => {
-  //   setLoading(true);
+  const [loading, setLoading] = useState(false);
+  const load = () => {
+    setLoading(true);
 
-  //   setTimeout(() => {
-  //     setLoading(false);
-  //   }, 2000);
-  // };
+    setTimeout(() => {
+      setLoading(false);
+    }, 2000);
+  };
   return (
     <AuthConsumer>
       {({ _handleLogin }) => (

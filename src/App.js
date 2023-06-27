@@ -20,7 +20,7 @@ const loading = (
 
 const Employee = React.lazy(() => import("./containers/employee"))
 const Layout = React.lazy(() => import("./containers/Layout"))
-
+const Register = React.lazy(() =>import ("./views/pages/Register")) 
 // const Page404 = React.lazy(() => import('./views/pages/page404/Page404'))
 // const Page500 = React.lazy(() => import('./views/pages/page500/Page500'))
 
@@ -31,12 +31,17 @@ class App extends Component {
         <BrowserRouter>
           <React.Suspense fallback={loading}>
             <Switch>
-  
+            <Route
+                path="/register"
+                name="หน้าแรก"
+                render={(props) => <Register {...props} />}
+              />
               <Route
                 path="/"
                 name="หน้าแรก"
                 render={(props) => <Layout {...props} />}
               />
+           
             </Switch>
           </React.Suspense>
         </BrowserRouter>

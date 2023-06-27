@@ -91,6 +91,7 @@ class Auth extends Component {
   _handleLogin = (data) =>
     !this.state.authcertifying &&
     this.setState({ authcertifying: true }, () => this._checkLogin(data));
+  
   _handleLogout = () => {
     try {
       localStorage.clear();

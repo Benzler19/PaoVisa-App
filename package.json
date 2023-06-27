@@ -1,5 +1,5 @@
 {
-  "name": "Paovisa-Frontend",
+  "name": "paovisa-frontend",
   "version": "0.1.0",
   "private": true,
   "homepage": "https://Paovisa.com",
@@ -7,7 +7,6 @@
     "@coreui/coreui": "^4.2.6",
     "@coreui/react": "^4.8.0",
     "@emotion/react": "^11.11.0",
-    "requireConfigFile": false, 
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.11.16",
     "@mui/material": "^5.13.0",
@@ -62,6 +61,18 @@
     ]
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.0"
+    "@babel/plugin-proposal-private-property-in-object": "^7.21.0",
+    "@iconify/react": "^4.1.1"
+  },
+  "description": "install npm install chart.js  ลงด้วยไอ่เวร เว็บตายอย่าพึ่งร้อง",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TA-PROGRAM/PaoVisa-App.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/TA-PROGRAM/PaoVisa-App/issues"
   }
 }
