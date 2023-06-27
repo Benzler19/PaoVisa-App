@@ -22,11 +22,12 @@ class Auth extends Component {
   _checkLogin = async ({ user_name, user_password }) => {
     const res_login = await authen_model.login({ user_name, user_password });
     console.log(res_login);
-    if (res_login.require === false) {
+    const { code, error_message, message } = res_login
+    if (code === 500) {
       this.setState({ authcertifying: false }, () => {
         Swal.fire({
           title: "ไม่สามารถล็อคอินได้ !",
-          text: "คำขอเกิดข้อผิดพลาด",
+          text: "โปรดตรวจสอบชื่อผู้ใช้และรหัสผ่านของคุณ",
           icon: "error",
         });
       });

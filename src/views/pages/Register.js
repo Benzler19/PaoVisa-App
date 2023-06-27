@@ -1,16 +1,19 @@
-import React, { Component } from "react";
-import { Link } from "react-router-dom";
-import { AuthConsumer } from "../../role-access/authContext";
-import icon_ta from "../../assets/image/abg.png";
-import bg_login from "../../assets/image/zzzz.png";
-import { InputText } from "primereact/inputtext";
-import { Button } from "primereact/button";
-import { Password } from "primereact/password";
-import styled from "styled-components";
-import Swal from "sweetalert2";
-import TheRadio from "../../share/component/akp-radio/akp-radio";
-import { Container, Box, Typography, Divider } from "@mui/material";
-import SocialAuth from "../../component/auth/SocialAuth";
+import React, { Component } from "react"
+import { Link } from "react-router-dom"
+import { AuthConsumer } from "../../role-access/authContext"
+import icon_ta from "../../assets/image/abg.png"
+import bg_login from "../../assets/image/zzzz.png"
+import { InputText } from "primereact/inputtext"
+import { Button } from "primereact/button"
+import { Password } from "primereact/password"
+import styled from "styled-components"
+import Swal from "sweetalert2"
+import TheRadio from "../../share/component/akp-radio/akp-radio"
+import { Container, Box, Typography, Divider } from "@mui/material"
+import SocialAuth from "../../component/auth/SocialAuth"
+import { AuthenModel } from "../../models"
+
+const authen_model = new AuthenModel()
 
 const Register = () => {
   const RootStyle = styled("div")({
@@ -18,11 +21,11 @@ const Register = () => {
     height: "100vh",
     display: "grid",
     placeItems: "center",
-  });
+  })
 
   const HeadingStyle = styled(Box)({
     textAlign: "center",
-  });
+  })
 
   const ContentStyle = styled("div")({
     maxWidth: 480,
@@ -32,9 +35,9 @@ const Register = () => {
     justifyContent: "center",
     flexDirection: "column",
     background: "#fff",
-  });
+  })
 
-  let easing = [0.6, -0.05, 0.01, 0.99];
+  let easing = [0.6, -0.05, 0.01, 0.99]
   const fadeInUp = {
     initial: {
       y: 60,
@@ -49,42 +52,82 @@ const Register = () => {
         ease: easing,
       },
     },
-  };
+  }
 
   class Register extends Component {
     state = {
       user_name: "",
       user_password1: "",
       user_password2: "",
-    };
+    }
+    async componentDidMount() {
+      this._fetchData()
+    }
+    _fetchData = (params = { pagination: this.state.pagination }) =>
+      this.setState({ loading: true }, async () => {
+        this.setState({
+          user_name: "",
+          user_password1: "",
+          user_password2: "",
+        })
+      })
 
     _onSubmit = (e) => {
-      e.preventDefault();
-    
-      const { user_name, user_password1, user_password2 } = this.state;
+      e.preventDefault()
+      const { user_name, user_password1, user_password2 } = this.state
+      const RegisterObject = {
+        user_name: this.state.user_name,
+        user_password: this.state.user_password1,
+      }
+      console.log(RegisterObject)
       if (user_password1 !== user_password2) {
         Swal.fire({
           title: "ไม่สามารถสมัครสมาชิกได้!",
           text: "รหัสผ่านไม่ตรงกัน",
           icon: "error",
-        });
-        return;
+        })
+      } else if (user_password1 === user_password2) {
+        this.setState({ loading: true }, async () => {
+          authen_model
+            .register(RegisterObject)
+            .then((response) => {
+              const { code, error_message, message } = response
+              if (code !== 400) {
+                Swal.fire({
+                  title: "สมัครสมาชิกเรียบร้อย !",
+                  text: "",
+                  icon: "success",
+                }).then(() => {
+                  window.location.href = "/login";
+                });
+              } else if (code === 400) {
+                this.setState(
+                  {
+                    loading: false,
+                  },
+                  () => {
+                    Swal.fire({
+                      title: "เกิดข้อผิดพลาด !",
+                      text: error_message,
+                      icon: "error",
+                    })
+                  }
+                )
+              }
+            })
+            .catch((error) => {
+              console.log(error)
+            })
+        })
+        this.setState({
+          user_name: "",
+          user_password1: "",
+          user_password2: "",
+        })
       }
-      else {
-        
-      }
-
-  
-      this.setState({
-        user_name: "",
-        user_password1: "",
-        user_password2: "",
-      });
-    };
+    }
 
     render() {
-      const { user_name, user_password1, user_password2 } = this.state;
-
       return (
         <div className="flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden">
           <div className="flex flex-column align-items-center justify-content-center">
@@ -115,18 +158,6 @@ const Register = () => {
                     </div>
                     <span className="text-400 font-medium"></span>
                   </div>
-                  <Box {...fadeInUp}>
-                    <SocialAuth />
-                  </Box>
-
-                  <Divider sx={{ my: 3 }} {...fadeInUp}>
-                    <Typography
-                      variant="body2"
-                      sx={{ color: "text.secondary" }}
-                    >
-                      OR
-                    </Typography>
-                  </Divider>
 
                   <div>
                     <label
@@ -137,10 +168,10 @@ const Register = () => {
                     </label>
                     <InputText
                       type="text"
-                      placeholder="username"
+                  
                       className="w-full md:w-30rem mb-5"
                       style={{ padding: "1rem" }}
-                      value={user_name}
+                      value={this.state.user_name}
                       onChange={(e) =>
                         this.setState({ user_name: e.target.value })
                       }
@@ -155,9 +186,9 @@ const Register = () => {
                     <Password
                       className="w-full mb-5"
                       inputClassName="w-full p-3 md:w-30rem"
-                      placeholder="password"
+                 
                       feedback={false}
-                      value={user_password1}
+                      value={this.state.user_password1}
                       onChange={(e) =>
                         this.setState({ user_password1: e.target.value })
                       }
@@ -173,14 +204,27 @@ const Register = () => {
                     <Password
                       className="w-full mb-5"
                       inputClassName="w-full p-3 md:w-30rem"
-                      placeholder="password"
+             
                       feedback={false}
-                      value={user_password2}
+                      value={this.state.user_password2}
                       onChange={(e) =>
                         this.setState({ user_password2: e.target.value })
                       }
                       toggleMask
                     ></Password>
+
+                    <Divider sx={{ my: 3 }} {...fadeInUp}>
+                      <Typography
+                        variant="body2"
+                        sx={{ color: "text.secondary" }}
+                      >
+                        OR
+                      </Typography>
+                    </Divider>
+
+                    <Box {...fadeInUp}>
+                      <SocialAuth />
+                    </Box>
 
                     <div className="flex align-items-center justify-content-between mb-5 gap-5">
                       <div className="flex align-items-center"></div>
@@ -203,14 +247,14 @@ const Register = () => {
             </div>
           </div>
         </div>
-      );
+      )
     }
   }
 
-  return <Register />;
-};
+  return <Register />
+}
 
-export default Register;
+export default Register
 
 export const LayoutButton = styled.div`
   display: flex;
@@ -219,8 +263,8 @@ export const LayoutButton = styled.div`
   height: 100%;
   width: 100%;
   margin-left: 1rem;
-`;
+`
 
 export const Button1 = styled.button`
   color: red !important;
-`;
+`

@@ -26,7 +26,7 @@ const TheContent = (props) => {
         <Suspense fallback={loading}>
           <Switch>
             {routes.map((route, idx) => {
-              let PERMISSION = _generatePermission({ key: route.key, })
+              // let PERMISSION = _generatePermission({ key: route.key, })
               return  route.component &&(
               <Route
                 key={idx}
@@ -34,7 +34,7 @@ const TheContent = (props) => {
                 exact={route.exact}
                 name={route.name}
                 render={props => (
-                    <route.component {...props} SESSION={{ USER,PERMISSION }} />
+                    <route.component />
                 )}
               />
               )

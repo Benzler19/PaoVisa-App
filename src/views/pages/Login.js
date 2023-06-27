@@ -9,20 +9,59 @@ import { Password } from "primereact/password"
 import styled from "styled-components"
 import Swal from "sweetalert2"
 import TheRadio from "../../share/component/akp-radio/akp-radio"
-import { Container } from "@mui/material"
+import { Container, Box, Typography, Divider } from "@mui/material"
+import SocialAuth from "../../component/auth/SocialAuth"
+
+const RootStyle = styled("div")({
+  background: "rgb(249, 250, 251)",
+  height: "100vh",
+  display: "grid",
+  placeItems: "center",
+})
+
+const HeadingStyle = styled(Box)({
+  textAlign: "center",
+})
+
+const ContentStyle = styled("div")({
+  maxWidth: 480,
+  padding: 25,
+  margin: "auto",
+  display: "flex",
+  justifyContent: "center",
+  flexDirection: "column",
+  background: "#fff",
+})
+
+let easing = [0.6, -0.05, 0.01, 0.99]
+const fadeInUp = {
+  initial: {
+    y: 60,
+    opacity: 0,
+    transition: { duration: 0.6, ease: easing },
+  },
+  animate: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      duration: 0.6,
+      ease: easing,
+    },
+  },
+}
 const Login = () => {
   const [state, setState] = React.useState({
     user_name: "",
     user_password: "",
   })
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false)
   const load = () => {
-    setLoading(true);
+    setLoading(true)
 
     setTimeout(() => {
-      setLoading(false);
-    }, 2000);
-  };
+      setLoading(false)
+    }, 2000)
+  }
   return (
     <AuthConsumer>
       {({ _handleLogin }) => (
@@ -69,7 +108,6 @@ const Login = () => {
                     </label>
                     <InputText
                       type="text"
-                      placeholder="username"
                       className="w-full md:w-30rem mb-5"
                       style={{ padding: "1rem" }}
                       value={state.user_name}
@@ -87,7 +125,6 @@ const Login = () => {
                     <Password
                       className="w-full mb-5"
                       inputClassName="w-full p-3 md:w-30rem"
-                      placeholder="password"
                       feedback={false}
                       value={state.user_password}
                       onChange={(e) =>
@@ -96,19 +133,36 @@ const Login = () => {
                       toggleMask
                     ></Password>
 
+                    <Divider sx={{ my: 3 }} {...fadeInUp}>
+                      <Typography
+                        variant="body2"
+                        sx={{ color: "text.secondary" }}
+                      >
+                        OR
+                      </Typography>
+                    </Divider>
+
+                    <Box {...fadeInUp}>
+                      <SocialAuth />
+                    </Box>
+
                     <div className="flex align-items-center justify-content-between mb-5 gap-5">
-                      {/* <div className="flex align-items-center">
-                    <Checkbox
+                      <div className="flex align-items-center">
+                        {/* <Checkbox
                       inputid="rememberme1"
                       // checked={checked}
                       // onChange={(e) => setChecked(e.checked)}
                       className="mr-2"
-                    ></Checkbox>
-                    <label htmlFor="rememberme1">Remember me</label>
-                  </div> */}
-                      {/* <a className="font-medium no-underline ml-2 text-right cursor-pointer" style={{ color: 'var(--primary-color)' }}>
-                                    Forgot password?
-                                </a> */}
+                    ></Checkbox> */}
+                        {/* <label htmlFor="rememberme1">Remember me</label> */}
+                      </div>
+                      <a
+                        href="/register"
+                        className="font-medium no-underline ml-2 text-right cursor-pointer mt-2"
+                        style={{ color: "var(--primary-color)" }}
+                      >
+                        สมัครสมาชิก
+                      </a>
                     </div>
                     <LayoutButton>
                       <div className="col-4">
