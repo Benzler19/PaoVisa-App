@@ -41,4 +41,10 @@ export default class EmployeeModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     })
+    editEmployeeTable = (data) => 
+     this.authFetch({
+      url: "api/employeeTable/editEmployeeTable",
+      method: "POST",
+      body: JSON.stringify(data),
+    })
 }

@@ -22,10 +22,11 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete"
 import EditIcon from "@mui/icons-material/Edit"
 import AddIcon from "@mui/icons-material/Add"
-import { EmployeeModel } from "../../models"
+import { ContactModel, EmployeeModel } from "../../models"
 import Swal from "sweetalert2"
 import { Link } from "react-router-dom"
 const employee_model = new EmployeeModel()
+const contact_model = new ContactModel()
 
 function createData(name, code, population, size) {
   const density = population / size
@@ -51,27 +52,38 @@ class Update extends React.Component {
       let departmentDropDown = await employee_model.getDepartmentDropDown()
       // console.log(departmentDropDown)
       let { code } = this.props.match.params
-      console.log(code);
 
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: code,
       })
       const {
+        employee_table_uuid,
         employee_code,
         first_name,
         last_name,
         birthday,
         citizen_id,
         department_table_uuid,
-        contact_telephone,
-        contact_email,
         startdate,
       } = employee
-      console.log(employee.data);
+
+      let contact = await contact_model.getContactTableByEmployee({
+        primaryKey: employee_table_uuid,
+      })
+      const {
+        contact_table_uuid,
+        contact_telephone,
+        contact_email
+      } = contact
+
+      console.log("contact12334555",contact);
+      
       this.setState({
-        employee: employee.data,
+        employee,
+        contact,
+        employee_table_uuid,
+        contact_table_uuid,
         DepartmentDropDown: departmentDropDown,
-        // employee,
         employee_code,
         first_name,
         last_name,
@@ -88,50 +100,66 @@ class Update extends React.Component {
     e.preventDefault()
     const { history } = this.props
     const EmployeeObject = {
+      employee_table_uuid : this.state.employee_table_uuid,
       employee_code: this.state.employee_code,
       first_name: this.state.first_name,
       last_name: this.state.last_name,
       birthday: this.state.birthday,
       citizen_id: this.state.citizen_id,
       department_table_uuid: this.state.department_table_uuid,
-      contact_telephone: this.state.contact_telephone,
-      contact_email: this.state.contact_email,
       startdate: this.state.startdate,
     }
 
+    const contactObject ={
+      contact_table_uuid : this.state.contact_table_uuid,
+      contact_telephone: this.state.contact_telephone,
+      contact_email: this.state.contact_email,
+      ref_uuid: this.state.employee_table_uuid
+    }
+    console.log("EmployeeObject",EmployeeObject);
+    console.log("contactObject",contactObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
-      text: "ยืนยันเพิ่มรายการนี้",
+      text: "ยืนยันแก้ไขรายการนี้",
       icon: "warning",
       showCancelButton: true,
     }).then(
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = employee_model.createEmployeeTable(EmployeeObject)
-          if (res) {
-            Swal.fire({
-              title: "เพิ่มรายการแล้ว !",
-              text: "",
-              icon: "success",
-            }).then(() => {
-              history.push("/employee")
-            })
-          } else {
-            this.setState(
-              {
-                loading: false,
-              },
-              () => {
+          try {
+            const promise1 = employee_model.editEmployeeTable(EmployeeObject);
+            const promise2 = contact_model.editContactTable(contactObject);
+            const [res1, res2] = await Promise.all([promise1, promise2]);
+            
+            if (res1 && res2) {
+              Swal.fire({
+                title: "แก้ไขข้อมูลแล้ว !",
+                text: "",
+                icon: "success",
+              }).then(() => {
+                history.push("/employee");
+              });
+            } else {
+              this.setState({ loading: false }, () => {
                 Swal.fire({
                   title: "เกิดข้อผิดพลาด !",
                   text: "ไม่สามารถดำเนินการได้ !",
                   icon: "error",
-                })
-              }
-            )
+                });
+              });
+            }
+          } catch (error) {
+            this.setState({ loading: false }, () => {
+              Swal.fire({
+                title: "เกิดข้อผิดพลาด !",
+                text: "ไม่สามารถดำเนินการได้ !",
+                icon: "error",
+              });
+            });
           }
         })
+        
     )
   }
 
@@ -159,7 +187,7 @@ class Update extends React.Component {
                       fontSize: "20px",
                     }}
                   >
-                    เพิ่มข้อมูลพนักงาน
+                    แก้ไขข้อมูลพนักงาน
                   </label>
                 </Grid>
               </Grid>
