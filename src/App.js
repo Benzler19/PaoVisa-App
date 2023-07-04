@@ -10,8 +10,7 @@ import "primereact/resources/primereact.min.css"
 import "primeicons/primeicons.css"
 import "primereact/resources/primereact.css"
 import "primeflex/primeflex.css"
-import "@coreui/coreui/dist/css/coreui.min.css"
-import "bootstrap/dist/css/bootstrap.min.css"
+
 const loading = (
   <div className="pt-3 text-center">
     <div className="sk-spinner sk-spinner-pulse"></div>

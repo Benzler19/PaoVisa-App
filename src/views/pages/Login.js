@@ -1,37 +1,35 @@
 import { Link } from "react-router-dom"
 import { AuthConsumer } from "../../role-access/authContext"
 import icon_ta from "../../assets/image/abg.png"
-import bg_login from "../../assets/image/zzzz.png"
+// import bg_login from "../../assets/image/zzzz.png"
 import React, { useState } from "react"
 import { InputText } from "primereact/inputtext"
 import { Button } from "primereact/button"
 import { Password } from "primereact/password"
 import styled from "styled-components"
-import Swal from "sweetalert2"
-import TheRadio from "../../share/component/akp-radio/akp-radio"
-import { Container, Box, Typography, Divider } from "@mui/material"
+// import Swal from "sweetalert2"
+// import TheRadio from "../../share/component/akp-radio/akp-radio"
+// import { Divider,Typography } from 'antd';
 import SocialAuth from "../../component/auth/SocialAuth"
 
-const RootStyle = styled("div")({
-  background: "rgb(249, 250, 251)",
-  height: "100vh",
-  display: "grid",
-  placeItems: "center",
-})
+// const RootStyle = styled("div")({
+//   background: "rgb(249, 250, 251)",
+//   height: "100vh",
+//   display: "grid",
+//   placeItems: "center",
+// })
 
-const HeadingStyle = styled(Box)({
-  textAlign: "center",
-})
 
-const ContentStyle = styled("div")({
-  maxWidth: 480,
-  padding: 25,
-  margin: "auto",
-  display: "flex",
-  justifyContent: "center",
-  flexDirection: "column",
-  background: "#fff",
-})
+
+// const ContentStyle = styled("div")({
+//   maxWidth: 480,
+//   padding: 25,
+//   margin: "auto",
+//   display: "flex",
+//   justifyContent: "center",
+//   flexDirection: "column",
+//   background: "#fff",
+// })
 
 let easing = [0.6, -0.05, 0.01, 0.99]
 const fadeInUp = {
@@ -132,7 +130,7 @@ const Login = () => {
                       }
                       toggleMask
                     ></Password>
-
+{/* 
                     <Divider sx={{ my: 3 }} {...fadeInUp}>
                       <Typography
                         variant="body2"
@@ -140,11 +138,11 @@ const Login = () => {
                       >
                         OR
                       </Typography>
-                    </Divider>
+                    </Divider> */}
 
-                    <Box {...fadeInUp}>
+                    <div {...fadeInUp}>
                       <SocialAuth />
-                    </Box>
+                    </div>
 
                     <div className="flex align-items-center justify-content-between mb-5 gap-5">
                       <div className="flex align-items-center">

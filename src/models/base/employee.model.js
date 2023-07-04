@@ -6,4 +6,39 @@ export default class EmployeeModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     })
+
+  deleteEmployeeList = (data) =>
+    this.authFetch({
+      url: "api/employeeTable/deleteEmployeeTable",
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+
+    getEmployeeTableById = (data) => 
+    this.authFetch({
+      url: "api/employeeTable/getEmployeeTableById",
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+ 
+  createEmployeeTable = (data) =>
+    this.authFetch({
+      url: "api/employeeTable/createEmployeeTable",
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+
+  getDepartmentDropDown = (data) =>
+    this.authFetch({
+      url: "api/employeeTable/getDepartmentDropDown",
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+
+    createEmployeeTableWithContact = (data) =>
+    this.authFetch({
+      url: "api/employeeTable/createEmployeeTableWithContact",
+      method: "POST",
+      body: JSON.stringify(data),
+    })
 }
