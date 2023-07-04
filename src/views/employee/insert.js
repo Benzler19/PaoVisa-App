@@ -91,11 +91,12 @@ class Insert extends React.Component {
         value &&
         this.setState({ loading: true }, async () => {
           const res = employee_model.createEmployeeTableWithContact(EmployeeObject)
-          if (res) {
+          const { code, error_message, message } = res
+          if (code !== 400) {
             Swal.fire({
               title: "เพิ่มรายการแล้ว !",
               text: "",
-              icon: "success",
+              icon: "success", 
             }).then(() => {
               history.push("/employee")
             })
