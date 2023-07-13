@@ -3,5 +3,6 @@ const routes = [
   { key: 'ข้อมูลพนักงาน', name: "ข้อมูลพนักงาน", path: "/employee", component: React.lazy(() => import("./views/employee"))},
   // { key: 'ข้อมูลพนักงาน', name: "ข้อมูลพนักงาน", path: "/", component: React.lazy(() => import("./views/employee"))},
   { key: 'ข้อมูลการติดต่อ', name: "ข้อมูลการติดต่อ", path: "/contact", component: React.lazy(() => import("./views/contact"))},
+  { key: 'การลาและการขออนุมัติ', name: "การลาและการขออนุมัติ", path: "/Leave-and-approvals", component: React.lazy(() => import("./views/Leave-and-approvals"))},
 ]
 export default routes
