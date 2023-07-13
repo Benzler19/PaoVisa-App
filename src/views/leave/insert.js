@@ -1,4 +1,4 @@
-import React from "react"
+import React from "react";
 import {
   Paper,
   Table,
@@ -18,75 +18,104 @@ import {
   TextField,
   Select,
   MenuItem,
-} from "@mui/material"
-import DeleteIcon from "@mui/icons-material/Delete"
-import EditIcon from "@mui/icons-material/Edit"
-import AddIcon from "@mui/icons-material/Add"
-import { EmployeeModel } from "../../models"
-import Swal from "sweetalert2"
-import { Link } from "react-router-dom"
-import { LeaveModel } from "../../models"
-const leave_model = new LeaveModel()
+  Radio,
+  RadioGroup,
+  FormControlLabel,
+  FormLabel,
+} from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import AddIcon from "@mui/icons-material/Add";
+import Swal from "sweetalert2";
+import { Link } from "react-router-dom";
+import { LeaveModel, DocumentStatusModel, EmployeeModel } from "../../models";
+const employee_model = new EmployeeModel();
+const leave_model = new LeaveModel();
+const status_draft_model = new DocumentStatusModel();
+let user_local = localStorage.getItem("session-user");
+const { employee_table_uuid } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
-  const density = population / size
-  return { name, code, population, size, density }
+  const density = population / size;
+  return { name, code, population, size, density };
 }
 
 class Insert extends React.Component {
   constructor(props) {
-    super(props)
+    super(props);
     this.state = {
       leave: [],
       LeaveTypeDropDown: [],
       page: 0,
       rowsPerPage: 10,
-    }
+      statusdraft: [],
+      employee: [],
+      EmployeeDropDown: [],
+      selectedValue: "",
+      starttime: "",
+      endtime: "",
+      startdate: "",
+      enddate: "",
+      dayDiff: "",
+    };
   }
 
   async componentDidMount() {
-    this._fetchData()
+    this._fetchData();
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let leavetypeDropDown = await leave_model.getLeaveTypeDropDown()
-    //   console.log(leaveDropDown)
-      let leave = await leave_model.getLeaveTableList()
+      let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
+      let employeeDropDown = await employee_model.getEmployeeDropDown();
+      //   console.log(leaveDropDown)
+      let leave = await leave_model.getLeaveTableList();
+      let statusdraft = await status_draft_model.InitialDataStatusDraft();
+      const { status_name, status_code, document_status_table_uuid } =
+        statusdraft[0];
+
+      let employee = await employee_model.getEmployeeTableById({
+        primaryKey: employee_table_uuid,
+      });
+      const { first_name, last_name } = employee;
+
       this.setState({
+        employee,
+        statusdraft,
+        status_name,
+        status_code,
+        EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
         leave,
-        // leave_code: "",
         leave_type_table_uuid: "",
         startdate: "",
         enddate: "",
         starttime: "",
         endtime: "",
-        // employee_table_uuid: "",
-        // lead_reason: "",
-        // director_reason: "",
-        // president_reason: "",
         description: "",
-        // document_status_table_uuid: "",
-      })
-    })
+        document_status_table_uuid,
+        employee_table_uuid,
+        first_name,
+        last_name,
+      });
+      console.log("employee", employee);
+    });
 
   _onSubmit = (e) => {
-    e.preventDefault()
-    const { history } = this.props
+    e.preventDefault();
+    const { history } = this.props;
     const LeaveObject = {
-        // leave_code: this.state.leave_code,  
-        leave_type_table_uuid: this.state.leave_type_table_uuid,
-        startdate: this.state.startdate,
-        enddate: this.state.enddate,
-        starttime: this.state.starttime,
-        endtime: this.state.endtime,
-        // employee_table_uuid: this.state.employee_table_uuid,
-        // lead_reason: this.state.lead_reason,
-        // director_reason: this.state.director_reason,
-        // president_reason: this.state.president_reason,
-        description: this.state.description,
-        // document_status_table_uuid: this.state.document_status_table_uuid,
-    }
+      // leave_code: this.state.leave_code,
+      leave_type_table_uuid: this.state.leave_type_table_uuid,
+      startdate: this.state.startdate,
+      enddate: this.state.enddate,
+      starttime: this.state.starttime,
+      endtime: this.state.endtime,
+      employee_table_uuid: this.state.employee_table_uuid,
+      first_name: this.state.first_name,
+      last_name: this.state.last_name,
+      description: this.state.description,
+      document_status_table_uuid: this.state.document_status_table_uuid,
+    };
 
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
@@ -97,16 +126,16 @@ class Insert extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = leave_model.createLeaveTable(LeaveObject)
-          const { code, error_message, message } = res
+          const res = leave_model.createLeaveTable(LeaveObject);
+          const { code, error_message, message } = res;
           if (code !== 400) {
             Swal.fire({
               title: "เพิ่มรายการแล้ว !",
               text: "",
-              icon: "success", 
+              icon: "success",
             }).then(() => {
-              history.push("/leave")
-            })
+              history.push("/leave");
+            });
           } else {
             this.setState(
               {
@@ -117,17 +146,63 @@ class Insert extends React.Component {
                   title: "เกิดข้อผิดพลาด !",
                   text: "ไม่สามารถดำเนินการได้ !",
                   icon: "error",
-                })
+                });
               }
-            )
+            );
           }
         })
-    )
-  }
+    );
+  };
 
+  calculateLeaveDays = () => {
+    const checkStartDate = new Date(this.state.startdate);
+    const checkEndDate = new Date(this.state.enddate);
+    var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
+    var dayDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
+    console.log("checkStartDate", checkStartDate);
+    console.log("checkEndDate", checkEndDate);
+    this.setState({
+      dayDiff,
+    });
+    console.log("dayDiff", dayDiff);
+  };
+
+  handleRadioChange = (event) => {
+    const selectedValue = event.target.value;
+    const defaultStartTime =
+      selectedValue === "halfmorning" ? "08:30" : "13:00";
+    const defaultEndTime =
+      selectedValue === "halfafternoon" ? "16:30" : "12:00";
+    // const today = new Date();
+    const defaultStartDate =
+      selectedValue === "halfmorning" || "halfafternoon"
+        ? new Date().toISOString().substr(0, 10)
+        : "";
+    const defaultEndDate =
+      selectedValue === "halfmorning" || "halfafternoon"
+        ? new Date().toISOString().substr(0, 10)
+        : "";
+    this.setState({
+      selectedValue,
+      starttime: defaultStartTime,
+      endtime: defaultEndTime,
+      startdate: defaultStartDate,
+      enddate: defaultEndDate,
+    });
+    console.log("today", defaultStartDate);
+  };
+
+  handleTimeChange = (event) => {
+    this.setState({
+      starttime: event.target.value,
+      endtime: event.target.value,
+      startdate: event.target.value,
+      enddate: event.target.value,
+    });
+  };
   render() {
-    const { page, rowsPerPage } = this.state
-
+    const { page, rowsPerPage } = this.state;
+    const { selectedValue, dayDiff } = this.state;
     return (
       <div
         className="site-layout"
@@ -139,7 +214,7 @@ class Insert extends React.Component {
         <Paper sx={{ width: "100%", overflow: "hidden" }}>
           <Box>
             <Card>
-              {/* <Typography>เพิ่มข้อมูลพนักงาน</Typography> */}
+              {/* <Typography>เพิ่มข้อมูลการลา</Typography> */}
               <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                 <Grid item xs={12}>
                   <label
@@ -156,39 +231,28 @@ class Insert extends React.Component {
 
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
-                  <TextField
-                    type="date"
+                  <label style={{ textAlign: "left" }}>ชื่อ-สกุล</label>
+                  <Select
                     style={{ marginTop: ".5rem" }}
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    value={this.state.startdate}
+                    value={this.state.employee_table_uuid || ""}
                     onChange={(e) =>
-                      this.setState({ startdate: e.target.value })
+                      this.setState({ employee_table_uuid: e.target.value })
                     }
-                  />
-                </Grid>
-                {/* <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>ชื่อ</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.first_name}
-                    onChange={(e) =>
-                      this.setState({ first_name: e.target.value })
-                    }
-                  />
+                    disabled
+                  >
+                    {this.state.EmployeeDropDown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>นามสกุล</label>
-
+                  <label style={{ textAlign: "left" }}>สถานะเอกสาร</label>
                   <TextField
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -196,57 +260,11 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.last_name}
+                    value={`${this.state.status_name} || ${this.state.status_code}`}
                     onChange={(e) =>
-                      this.setState({ last_name: e.target.value })
+                      this.setState({ status_name: e.target.value })
                     }
-                  />
-                </Grid> */}
-
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
-                  <TextField
-                    type="date"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.enddate}
-                    onChange={(e) =>
-                      this.setState({ enddate: e.target.value })
-                    }
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.starttime}
-                    onChange={(e) =>
-                      this.setState({ starttime: e.target.value })
-                    }
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.endtime}
-                    onChange={(e) =>
-                      this.setState({ endtime: e.target.value })
-                    }
+                    disabled
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -270,7 +288,96 @@ class Insert extends React.Component {
                   </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>สาเหตุการลา</label>
+                  <label style={{ textAlign: "left" }}>วันเวลาการลา</label>
+                  <RadioGroup
+                    name="use-radio-group"
+                    defaultValue=""
+                    value={selectedValue}
+                    onChange={this.handleRadioChange}
+                  >
+                    <FormControlLabel
+                      value="halfmorning"
+                      label="ลาครึ่งวันเช้า"
+                      control={<Radio />}
+                    />
+                    <FormControlLabel
+                      value="halfafternoon"
+                      label="ลาครึ่งวันบ่าย"
+                      control={<Radio />}
+                    />
+                  </RadioGroup>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
+                  <TextField
+                    type="date"
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.startdate}
+                    onChange={(e) => {
+                      this.setState({ startdate: e.target.value }, () => {
+                        this.calculateLeaveDays();
+                      });
+                    }}
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
+                  <TextField
+                    type="date"
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.enddate}
+                    onChange={(e) => {
+                      this.setState({ enddate: e.target.value }, () => {
+                        this.calculateLeaveDays();
+                      });
+                    }}
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
+                  <TextField
+                    type="time"
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.starttime}
+                    onChange={(e) => {
+                      this.setState({ starttime: e.target.value });
+                    }}
+                    // disabled={!selectedValue}
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
+                  <TextField
+                    type="time"
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.endtime}
+                    onChange={(e) => {
+                      this.setState({ endtime: e.target.value });
+                    }}
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>รายละเอียด</label>
                   <TextField
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -284,7 +391,22 @@ class Insert extends React.Component {
                     }
                   />
                 </Grid>
-              
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>จำนวนวันลา</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={dayDiff}
+                    onChange={(e) => {
+                      this.setState({ dayDiff: e.target.value });
+                    }}
+                    disabled
+                  />
+                </Grid>
                 <Grid container spacing={1}>
                   <Grid item md={5} sm={3} xs={3}></Grid>
                   <Grid item md={1} sm={3} xs={3}>
@@ -319,8 +441,8 @@ class Insert extends React.Component {
           </Box>
         </Paper>
       </div>
-    )
+    );
   }
 }
 
-export default Insert
+export default Insert;

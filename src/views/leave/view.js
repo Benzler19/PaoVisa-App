@@ -1,4 +1,4 @@
-import React from "react"
+import React from "react";
 import {
   Paper,
   Table,
@@ -11,87 +11,87 @@ import {
   Button,
   Grid,
   IconButton,
-} from "@mui/material"
-import DeleteIcon from "@mui/icons-material/Delete"
-import EditIcon from "@mui/icons-material/Edit"
-import AddIcon from "@mui/icons-material/Add"
-import { EmployeeModel } from "../../models"
-import Swal from "sweetalert2"
-import { Link } from "react-router-dom"
-import { LeaveModel } from "../../models"
-const leave_model = new LeaveModel()
+} from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import AddIcon from "@mui/icons-material/Add";
+import { EmployeeModel } from "../../models";
+import Swal from "sweetalert2";
+import { Link } from "react-router-dom";
+import { LeaveModel } from "../../models";
+const leave_model = new LeaveModel();
 
 function createData(name, code, population, size) {
-  const density = population / size
-  return { name, code, population, size, density }
+  const density = population / size;
+  return { name, code, population, size, density };
 }
 
 class StickyHeadTable extends React.Component {
   constructor(props) {
-    super(props)
+    super(props);
     this.state = {
       leave: [],
       page: 0,
       rowsPerPage: 10,
-    }
+    };
   }
 
   handleChangePage = (event, newPage) => {
-    this.setState({ page: newPage })
-  }
+    this.setState({ page: newPage });
+  };
 
   handleChangeRowsPerPage = (event) => {
     this.setState({
       rowsPerPage: +event.target.value,
       page: 0,
-    })
-  }
+    });
+  };
 
   async componentDidMount() {
-    this._fetchData()
+    this._fetchData();
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let leave = await leave_model.getLeaveTableList()
+      let leave = await leave_model.getLeaveTableList();
       this.setState({
         leave,
-      })
-    })
+      });
+    });
 
-    _onDelete = (code) => {
-      Swal.fire({
-        title: "คุณแน่ใจหรือไม่ ?",
-        text: "ยืนยันลบรายการนี้",
-        icon: "warning",
-        showCancelButton: true,
-      }).then(
-        ({ value }) =>
-          value &&
-          this.setState({ loading: true }, async () => {
-            const res = await leave_model.deleteLeaveTable({ primaryKey: code })
-            if (res) {
-              Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" })
-              this._fetchData()
-            } else {
-              this.setState(
-                {
-                  loading: false,
-                },
-                () => {
-                  Swal.fire({
-                    title: "เกิดข้อผิดพลาด !",
-                    text: "ไม่สามารถดำเนินการได้ !",
-                    icon: "error",
-                  })
-                }
-              )
-            }
-          })
-      )
-    }
+  _onDelete = (code) => {
+    Swal.fire({
+      title: "คุณแน่ใจหรือไม่ ?",
+      text: "ยืนยันลบรายการนี้",
+      icon: "warning",
+      showCancelButton: true,
+    }).then(
+      ({ value }) =>
+        value &&
+        this.setState({ loading: true }, async () => {
+          const res = await leave_model.deleteLeaveTable({ primaryKey: code });
+          if (res) {
+            Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" });
+            this._fetchData();
+          } else {
+            this.setState(
+              {
+                loading: false,
+              },
+              () => {
+                Swal.fire({
+                  title: "เกิดข้อผิดพลาด !",
+                  text: "ไม่สามารถดำเนินการได้ !",
+                  icon: "error",
+                });
+              }
+            );
+          }
+        })
+    );
+  };
 
   render() {
-    const { page, rowsPerPage } = this.state
+    const { page, rowsPerPage } = this.state;
 
     return (
       <div
@@ -154,12 +154,8 @@ class StickyHeadTable extends React.Component {
                             <TableCell align="center">
                               {row.starttime}
                             </TableCell>
-                            <TableCell align="center">
-                              {row.enddate}
-                            </TableCell>
-                            <TableCell align="center">
-                              {row.endtime}
-                            </TableCell>
+                            <TableCell align="center">{row.enddate}</TableCell>
+                            <TableCell align="center">{row.endtime}</TableCell>
                             <TableCell align="center">
                               {row.leave_type}
                             </TableCell>
@@ -180,13 +176,15 @@ class StickyHeadTable extends React.Component {
                                 aria-label="delete"
                                 color="error"
                                 title="ลบข้อมูล"
-                                onClick={(e) => this._onDelete(row.leave_table_uuid)}
+                                onClick={(e) =>
+                                  this._onDelete(row.leave_table_uuid)
+                                }
                               >
                                 <DeleteIcon />
                               </IconButton>
                             </TableCell>
                           </TableRow>
-                        )
+                        );
                       })
                   : ""}
               </TableBody>
@@ -203,8 +201,8 @@ class StickyHeadTable extends React.Component {
           />
         </Paper>
       </div>
-    )
+    );
   }
 }
 
-export default StickyHeadTable
+export default StickyHeadTable;
