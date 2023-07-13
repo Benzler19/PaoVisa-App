@@ -27,4 +27,19 @@ export default class ContactModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     })
+    
+    deleteContactTable = (data) => 
+     this.authFetch({
+      url: "api/contactTable/deleteContactTable",
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+
+    
+    getContactWithUser = (data) =>
+    this.authFetch({
+      url: "api/contactTable/getContactWithUser",
+      method: "POST",
+      body: JSON.stringify(data),
+    })
 }

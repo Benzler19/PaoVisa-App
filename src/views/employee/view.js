@@ -18,6 +18,8 @@ import AddIcon from "@mui/icons-material/Add"
 import { EmployeeModel } from "../../models"
 import Swal from "sweetalert2"
 import { Link } from "react-router-dom"
+import Authoring from "../../component/auth/Authoring"
+import CircularProgress from "@mui/material/CircularProgress"
 const employee_model = new EmployeeModel()
 
 function createData(name, code, population, size) {
@@ -32,6 +34,7 @@ class StickyHeadTable extends React.Component {
       employee: [],
       page: 0,
       rowsPerPage: 10,
+      loading: true,
     }
   }
 
@@ -47,6 +50,9 @@ class StickyHeadTable extends React.Component {
   }
 
   async componentDidMount() {
+    setTimeout(() => {
+      this.setState({ loading: false })
+    }, 2000)
     this._fetchData()
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
@@ -57,133 +63,156 @@ class StickyHeadTable extends React.Component {
       })
     })
 
-    _onDelete = (code) => {
-      Swal.fire({
-        title: "คุณแน่ใจหรือไม่ ?",
-        text: "ยืนยันลบรายการนี้",
-        icon: "warning",
-        showCancelButton: true,
-      }).then(
-        ({ value }) =>
-          value &&
-          this.setState({ loading: true }, async () => {
-            const res = await employee_model.deleteEmployeeList({ primaryKey: code })
-            if (res) {
-              Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" })
-              this._fetchData()
-            } else {
-              this.setState(
-                {
-                  loading: false,
-                },
-                () => {
-                  Swal.fire({
-                    title: "เกิดข้อผิดพลาด !",
-                    text: "ไม่สามารถดำเนินการได้ !",
-                    icon: "error",
-                  })
-                }
-              )
-            }
+  _onDelete = (code) => {
+    Swal.fire({
+      title: "คุณแน่ใจหรือไม่ ?",
+      text: "ยืนยันลบรายการนี้",
+      icon: "warning",
+      showCancelButton: true,
+    }).then(
+      ({ value }) =>
+        value &&
+        this.setState({ loading: true }, async () => {
+          const res = await employee_model.deleteEmployeeList({
+            primaryKey: code,
           })
-      )
-    }
+          if (res) {
+            Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" })
+            this._fetchData()
+          } else {
+            this.setState(
+              {
+                loading: false,
+              },
+              () => {
+                Swal.fire({
+                  title: "เกิดข้อผิดพลาด !",
+                  text: "ไม่สามารถดำเนินการได้ !",
+                  icon: "error",
+                })
+              }
+            )
+          }
+        })
+    )
+  }
 
   render() {
-    const { page, rowsPerPage } = this.state
+    const { page, rowsPerPage, loading } = this.state
 
     return (
-      <div
-        className="site-layout"
-        style={{
-          margin: "3rem",
-          padding: "0 30px",
-        }}
-      >
-        <Grid sx={{ textAlign: "right" }}>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            component={Link}
-            to="/employee/insert"
-          >
-            เพิ่มข้อมูล
-          </Button>
-        </Grid>
-        <Paper sx={{ width: "100%", overflow: "hidden" }}>
-          <TableContainer sx={{ maxHeight: 440 }}>
-            <Table stickyHeader aria-label="sticky table">
-              <TableHead>
-                <TableRow>
-                  <TableCell align="center">ชื่อ</TableCell>
-                  <TableCell align="center">นามสกุล</TableCell>
-                  <TableCell align="center">วันเกิด</TableCell>
-                  <TableCell align="center">รหัสบัตรประชาชน</TableCell>
-                  <TableCell align="center">จัดการ</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {Array.isArray(this.state.employee)
-                  ? this.state.employee
-                      .slice(
-                        page * rowsPerPage,
-                        page * rowsPerPage + rowsPerPage
-                      )
-                      .map((row, index) => {
-                        return (
-                          <TableRow
-                            hover
-                            role="checkbox"
-                            tabIndex={0}
-                            key={index}
-                          >
-                            <TableCell align="center">
-                              {row.first_name}
-                            </TableCell>
-                            <TableCell align="center">
-                              {row.last_name}
-                            </TableCell>
-                            <TableCell align="center">{row.birthday}</TableCell>
-                            <TableCell align="center">
-                              {row.citizen_id}
-                            </TableCell>
-                            <TableCell align="center">
-                              <IconButton
-                                aria-label="edit"
-                                color="warning"
-                                title="แก้ไขข้อมูล"
-                                component={Link}
-                                to={`/employee/update/${row.employee_table_uuid}`}
-                              >
-                                <EditIcon />
-                              </IconButton>
-                              <IconButton
-                                aria-label="delete"
-                                color="error"
-                                title="ลบข้อมูล"
-                                onClick={(e) => this._onDelete(row.employee_table_uuid)}
-                              >
-                                <DeleteIcon />
-                              </IconButton>
-                            </TableCell>
-                          </TableRow>
+      <>
+        {/* {loading && <Authoring />} */}
+        <div
+         className="site-layout" style={{ margin: '3rem', padding: '0 30px' }}
+        >
+          <Grid sx={{ textAlign: "right" }}>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              component={Link}
+              to="/employee/insert"
+            >
+              เพิ่มข้อมูล
+            </Button>
+          </Grid>
+          <Paper sx={{ width: "100%", overflow: "hidden" }}>
+          {loading && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  zIndex: 1,
+                  backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <CircularProgress />
+              </div>
+            )}
+            <TableContainer sx={{ maxHeight: 440 }}>
+              <Table stickyHeader aria-label="sticky table">
+                <TableHead>
+                  <TableRow>
+                    <TableCell align="center">ชื่อ</TableCell>
+                    <TableCell align="center">นามสกุล</TableCell>
+                    <TableCell align="center">วันเกิด</TableCell>
+                    <TableCell align="center">รหัสบัตรประชาชน</TableCell>
+                    <TableCell align="center">จัดการ</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {Array.isArray(this.state.employee)
+                    ? this.state.employee
+                        .slice(
+                          page * rowsPerPage,
+                          page * rowsPerPage + rowsPerPage
                         )
-                      })
-                  : ""}
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <TablePagination
-            rowsPerPageOptions={[10, 25, 100]}
-            component="div"
-            count={this.state.employee.length}
-            rowsPerPage={rowsPerPage}
-            page={page}
-            onPageChange={this.handleChangePage}
-            onRowsPerPageChange={this.handleChangeRowsPerPage}
-          />
-        </Paper>
-      </div>
+                        .map((row, index) => {
+                          return (
+                            <TableRow
+                              hover
+                              role="checkbox"
+                              tabIndex={0}
+                              key={index}
+                            >
+                              <TableCell align="center">
+                                {row.first_name}
+                              </TableCell>
+                              <TableCell align="center">
+                                {row.last_name}
+                              </TableCell>
+                              <TableCell align="center">
+                                {row.birthday}
+                              </TableCell>
+                              <TableCell align="center">
+                                {row.citizen_id}
+                              </TableCell>
+                              <TableCell align="center">
+                                <IconButton
+                                  aria-label="edit"
+                                  color="warning"
+                                  title="แก้ไขข้อมูล"
+                                  component={Link}
+                                  to={`/employee/update/${row.employee_table_uuid}`}
+                                >
+                                  <EditIcon />
+                                </IconButton>
+                                <IconButton
+                                  aria-label="delete"
+                                  color="error"
+                                  title="ลบข้อมูล"
+                                  onClick={(e) =>
+                                    this._onDelete(row.employee_table_uuid)
+                                  }
+                                >
+                                  <DeleteIcon />
+                                </IconButton>
+                              </TableCell>
+                            </TableRow>
+                          )
+                        })
+                    : ""}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            <TablePagination
+              rowsPerPageOptions={[10, 25, 100]}
+              component="div"
+              count={this.state.employee.length}
+              rowsPerPage={rowsPerPage}
+              page={page}
+              onPageChange={this.handleChangePage}
+              onRowsPerPageChange={this.handleChangeRowsPerPage}
+            />
+          </Paper>
+        </div>
+      </>
     )
   }
 }
