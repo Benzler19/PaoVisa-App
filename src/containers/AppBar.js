@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useState, useEffect } from "react"
 import AppBar from "@mui/material/AppBar"
 import Box from "@mui/material/Box"
 import Toolbar from "@mui/material/Toolbar"
@@ -13,163 +13,248 @@ import Tooltip from "@mui/material/Tooltip"
 import MenuItem from "@mui/material/MenuItem"
 import AdbIcon from "@mui/icons-material/Adb"
 import icon_ta from "../assets/image/abg.png"
-const pages = ["Products", "Pricing", "Blog"]
+import Card from "@mui/material/Card"
+import CardContent from "@mui/material/CardContent"
+import accessMenu from "./menu"
+import HomeIcon from "@mui/icons-material/Home"
+import PersonIcon from "@mui/icons-material/Person"
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth"
+import DescriptionIcon from "@mui/icons-material/Description"
+import ListAltIcon from "@mui/icons-material/ListAlt"
+import HowToVoteIcon from "@mui/icons-material/HowToVote"
+import DirectionsCarIcon from "@mui/icons-material/DirectionsCar"
+import WorkIcon from "@mui/icons-material/Work"
+import ContactPhoneIcon from "@mui/icons-material/ContactPhone"
+import AccountCircleIcon from "@mui/icons-material/AccountCircle"
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown"
+const pages = [
+  "หน้าหลัก",
+  "ข้อมูลส่วนตัว",
+  "ปฏิทินการประชุม",
+  "การลา",
+  "การลงมติ",
+  "อนุมัติยานพาหนะ",
+  "การทำงาน",
+  "ติดต่อเจ้าหน้าที่",
+]
+const iconMap = {
+  Products: <HomeIcon />,
+  Pricing: <PersonIcon />,
+  Blog: <CalendarMonthIcon />,
+}
 const settings = ["Profile", "Account", "Dashboard", "Logout"]
 
-class ResponsiveAppBar extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      anchorElNav: null,
-      anchorElUser: null,
-    }
+const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
+  const [anchorElNav, setAnchorElNav] = useState(null)
+  const [anchorElUser, setAnchorElUser] = useState(null)
+  const [navigations, setNavigation] = useState([])
+
+  const handleOpenNavMenu = (event) => {
+    setAnchorElNav(event.currentTarget)
   }
 
-  handleOpenNavMenu = (event) => {
-    this.setState({ anchorElNav: event.currentTarget })
+  const handleOpenUserMenu = (event) => {
+    setAnchorElUser(event.currentTarget)
   }
 
-  handleOpenUserMenu = (event) => {
-    this.setState({ anchorElUser: event.currentTarget })
+  const handleCloseNavMenu = () => {
+    setAnchorElNav(null)
   }
 
-  handleCloseNavMenu = () => {
-    this.setState({ anchorElNav: null })
+  const handleCloseUserMenu = () => {
+    setAnchorElUser(null)
   }
 
-  handleCloseUserMenu = () => {
-    this.setState({ anchorElUser: null })
-  }
+  const main_menu = accessMenu({ PERMISSIONS })
 
-  render() {
-    const { anchorElNav, anchorElUser } = this.state
+  console.log("navigations", navigations)
 
-    return (
-      <AppBar position="static">
-        <Container maxWidth="xl">
-          <Toolbar disableGutters>
-            {/* <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} /> */}
-            <Typography
-              variant="h6"
-              noWrap
-              component="a"
-              href="/"
-              sx={{
-                mr: 2,
-                display: { xs: "none", md: "flex" },
-                fontFamily: "monospace",
-                fontWeight: 700,
-                letterSpacing: ".3rem",
-                color: "inherit",
-                textDecoration: "none",
-              }}
-            >
-              <Avatar
-                alt="Remy Sharp"
-                src={icon_ta}
-                sx={{ width: 56, height: 56 }}
-              />
-            </Typography>
-
-            <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
-              <IconButton
-                size="large"
-                aria-label="account of current user"
-                aria-controls="menu-appbar"
-                aria-haspopup="true"
-                onClick={this.handleOpenNavMenu}
-                color="inherit"
-              >
-                <MenuIcon />
-              </IconButton>
-              <Menu
-                id="menu-appbar"
-                anchorEl={anchorElNav}
-                anchorOrigin={{
-                  vertical: "bottom",
-                  horizontal: "left",
-                }}
-                keepMounted
-                transformOrigin={{
-                  vertical: "top",
-                  horizontal: "left",
-                }}
-                open={Boolean(anchorElNav)}
-                onClose={this.handleCloseNavMenu}
-                sx={{
-                  display: { xs: "block", md: "none" },
-                }}
-              >
-                {pages.map((page) => (
-                  <MenuItem key={page} onClick={this.handleCloseNavMenu}>
-                    <Typography textAlign="center">{page}</Typography>
-                  </MenuItem>
-                ))}
-              </Menu>
+  return (
+    <AppBar position="static" style={{ backgroundColor: "#FB7CA9" }}>
+      <Container maxWidth="xl">
+        <Toolbar disableGutters>
+          {/* <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} /> */}
+          <Card
+            sx={{
+              display: { xs: "none", md: "flex" },
+              fontFamily: "monospace",
+              fontWeight: 700,
+              letterSpacing: ".3rem",
+              color: "#212121",
+              textDecoration: "none",
+              height: "5rem",
+            }}
+          >
+            <Box sx={{ display: "flex", flexDirection: "column" }}>
+              <CardContent sx={{ flex: "1 0 auto" }}>
+                <Typography variant="h6" noWrap component="a" href="/">
+                  <Avatar
+                    alt="Remy Sharp"
+                    src={icon_ta}
+                    sx={{ width: 56, height: 56 }}
+                  />
+                </Typography>
+              </CardContent>
             </Box>
-            <AdbIcon sx={{ display: { xs: "flex", md: "none" }, mr: 1 }} />
-            <Typography
-              variant="h5"
-              noWrap
-              component="a"
-              href=""
+            <CardContent sx={{ flex: "1 0 auto" }}>
+              <Typography>องค์การบริหารส่วนจังหวัด</Typography>
+              <Typography>นครราชสีมา</Typography>
+            </CardContent>
+          </Card>
+          
+          <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
+            <IconButton
+              size="large"
+              aria-label="account of current user"
+              aria-controls="menu-appbar"
+              aria-haspopup="true"
+              onClick={handleOpenNavMenu}
+              color="inherit"
+            >
+              <MenuIcon />
+            </IconButton>
+            <Menu
+              id="menu-appbar"
+              anchorEl={anchorElNav}
+              anchorOrigin={{
+                vertical: "bottom",
+                horizontal: "left",
+              }}
+              keepMounted
+              transformOrigin={{
+                vertical: "top",
+                horizontal: "left",
+              }}
+              open={Boolean(anchorElNav)}
+              onClose={handleCloseNavMenu}
               sx={{
-                mr: 2,
-                display: { xs: "flex", md: "none" },
-                flexGrow: 1,
-                fontFamily: "monospace",
-                fontWeight: 700,
-                letterSpacing: ".3rem",
-                color: "inherit",
-                textDecoration: "none",
+                display: { xs: "block", md: "none" },
               }}
             >
-              LOGO
-            </Typography>
-            <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
               {pages.map((page) => (
-                <Button
-                  key={page}
-                  onClick={this.handleCloseNavMenu}
-                  sx={{ my: 2, color: "white", display: "block" }}
-                >
-                  {page}
-                </Button>
-              ))}
-            </Box>
-
-            <Box sx={{ flexGrow: 0 }}>
-              <Tooltip title="Open settings">
-                <IconButton onClick={this.handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Avatar alt="Remy Sharp" src="/static/images/avatar/2.jpg" />
-                </IconButton>
-              </Tooltip>
-              <Menu
-                sx={{ mt: "45px" }}
-                id="menu-appbar"
-                anchorEl={anchorElUser}
-                anchorOrigin={{
-                  vertical: "top",
-                  horizontal: "right",
-                }}
-                keepMounted
-                transformOrigin={{
-                  vertical: "top",
-                  horizontal: "right",
-                }}
-                open={Boolean(anchorElUser)}
-                onClose={this.handleCloseUserMenu}
-              >
-                <MenuItem onClick={this.handleCloseUserMenu}>
-                  <Typography textAlign="center">ออกจากระบบ</Typography>
+                <MenuItem key={page} onClick={handleCloseNavMenu}>
+                  <Typography textAlign="center">{page}</Typography>
                 </MenuItem>
-              </Menu>
-            </Box>
-          </Toolbar>
-        </Container>
-      </AppBar>
-    )
-  }
+              ))}
+            </Menu>
+          </Box>
+          <AdbIcon sx={{ display: { xs: "flex", md: "none" }, mr: 1 }} />
+          <Typography
+            variant="h5"
+            noWrap
+            component="a"
+            href=""
+            sx={{
+              mr: 2,
+              display: { xs: "flex", md: "none" },
+              flexGrow: 1,
+              fontFamily: "monospace",
+              fontWeight: 700,
+              letterSpacing: ".3rem",
+              color: "inherit",
+              textDecoration: "none",
+            }}
+          >
+            LOGO
+          </Typography>
+          <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
+            {/* {pages.map((page) => (
+              <Button
+                key={page}
+                onClick={handleCloseNavMenu}
+                sx={{ my: 2, color: "white", display: "block" }}
+              >
+                {page}
+              </Button>
+            ))} */}
+
+            <Button
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              startIcon={<HomeIcon />}
+            >
+              หน้าหลัก
+            </Button>
+            <Button
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              startIcon={<PersonIcon />}
+            >
+              ข้อมูลส่วนตัว
+            </Button>
+            <Button
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              startIcon={<CalendarMonthIcon />}
+            >
+              ปฏิทินการประชุม
+            </Button>
+            <Button
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              startIcon={<ListAltIcon />}
+            >
+              การลา
+            </Button>
+            <Button
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              startIcon={<HowToVoteIcon />}
+            >
+              การลงมติ
+            </Button>
+            <Button
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              startIcon={<DirectionsCarIcon />}
+            >
+              อนุมัติยานพาหนะ
+            </Button>
+            <Button
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              startIcon={<WorkIcon />}
+            >
+              การทำงาน
+            </Button>
+            <Button
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              startIcon={<ContactPhoneIcon />}
+            >
+              ติดต่อเจ้าหน้าที่
+            </Button>
+          </Box>
+
+          <Box sx={{ flexGrow: 0 }}>
+            <Tooltip title="Open settings">
+              <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+                <Avatar>
+                  <AccountCircleIcon sx={{ width: 56, height: 56 }} />
+                </Avatar>
+                <ArrowDropDownIcon />
+              </IconButton>
+            </Tooltip>
+            <Menu
+              sx={{ mt: "45px" }}
+              id="menu-appbar"
+              anchorEl={anchorElUser}
+              anchorOrigin={{
+                vertical: "top",
+                horizontal: "right",
+              }}
+              keepMounted
+              transformOrigin={{
+                vertical: "top",
+                horizontal: "right",
+              }}
+              open={Boolean(anchorElUser)}
+              onClose={handleCloseUserMenu}
+            >
+              <MenuItem>
+                <Typography textAlign="center">ข้อมูลส่วนตัว</Typography>
+              </MenuItem>
+              <MenuItem onClick={handleCloseUserMenu}>
+                <Typography textAlign="center">ออกจากระบบ</Typography>
+              </MenuItem>
+            </Menu>
+          </Box>
+        </Toolbar>
+      </Container>
+    </AppBar>
+  )
 }
 
 export default ResponsiveAppBar
