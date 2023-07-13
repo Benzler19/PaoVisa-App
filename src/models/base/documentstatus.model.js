@@ -1,0 +1,9 @@
+import { BaseFetch } from "../main-model";
+export default class DocumentStatusModel extends BaseFetch {
+    InitialDataStatusDraft = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusDraft",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+}

@@ -47,4 +47,10 @@ export default class EmployeeModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     })
+  getEmployeeDropDown= (data) => 
+    this.authFetch({
+     url: "api/employeeTable/getEmployeeDropDown",
+     method: "POST",
+     body: JSON.stringify(data),
+   })
 }
