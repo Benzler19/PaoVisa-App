@@ -17,7 +17,6 @@ const loading = (
   </div>
 )
 
-const Employee = React.lazy(() => import("./containers/employee"))
 const Layout = React.lazy(() => import("./containers/Layout"))
 const Register = React.lazy(() =>import ("./views/pages/Register")) 
 // const Page404 = React.lazy(() => import('./views/pages/page404/Page404'))

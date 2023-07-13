@@ -20,9 +20,9 @@ import Swal from "sweetalert2"
 import { Link } from "react-router-dom"
 import Authoring from "../../component/auth/Authoring"
 import CircularProgress from "@mui/material/CircularProgress"
-let user_local = localStorage.getItem('session-user')
-const { user_table_uuid } = JSON.parse(user_local);
-console.log(user_table_uuid);
+let user_local = localStorage.getItem("session-user")
+const { user_table_uuid } = JSON.parse(user_local)
+console.log("user_table_uuid", user_table_uuid)
 const contact_model = new ContactModel()
 function createData(name, code, population, size) {
   const density = population / size
@@ -39,8 +39,6 @@ class StickyHeadTable extends React.Component {
       loading: true,
     }
   }
-
-  
 
   handleChangePage = (event, newPage) => {
     this.setState({ page: newPage })
@@ -59,21 +57,17 @@ class StickyHeadTable extends React.Component {
     }, 2000)
     this._fetchData()
   }
+
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let contact = await contact_model.getContactTableList()
-
-      let accumulatedpay = await contact_model.getContactTableById({
-        primaryKey: user_table_uuid
-    })
-    // const {
-     
-
-
-    // } = accumulatedpay.data[0]
-      this.setState({
-        contact,
+      // let contact = await contact_model.getContactTableList()
+      let contact = await contact_model.getContactWithUser({
+        primaryKey: user_table_uuid,
       })
+      this.setState({
+        contact
+      })
+      console.log(contact);
     })
 
   _onDelete = (code) => {
@@ -111,26 +105,27 @@ class StickyHeadTable extends React.Component {
   }
 
   render() {
-    const { page, rowsPerPage, loading,contact } = this.state
+    const { page, rowsPerPage, loading, contact } = this.state
 
     return (
       <>
         {/* {loading && <Authoring />} */}
         <div
-         className="site-layout" style={{ margin: '3rem', padding: '0 30px' }}
+          className="site-layout"
+          style={{ margin: "3rem", padding: "0 30px" }}
         >
           <Grid sx={{ textAlign: "right" }}>
             <Button
               variant="contained"
               startIcon={<AddIcon />}
               component={Link}
-              to="/employee/insert"
+              to="/contact/insert"
             >
               เพิ่มข้อมูล
             </Button>
           </Grid>
           <Paper sx={{ width: "100%", overflow: "hidden" }}>
-          {/* {loading && (
+            {/* {loading && (
               <div
                 style={{
                   position: 'absolute',
