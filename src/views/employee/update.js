@@ -109,15 +109,12 @@ class Update extends React.Component {
       department_table_uuid: this.state.department_table_uuid,
       startdate: this.state.startdate,
     }
-
-    const contactObject ={
+    const contactObject = {
       contact_table_uuid : this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
       ref_uuid: this.state.employee_table_uuid
     }
-    console.log("EmployeeObject",EmployeeObject);
-    console.log("contactObject",contactObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันแก้ไขรายการนี้",

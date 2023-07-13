@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import AppBar2 from "./AppBar2"
+import AppBar from "./AppBar"
 
 import Content from "./Content"
 import { AuthConsumer } from "../role-access/authContext"
@@ -18,7 +18,7 @@ const TheLayout = () => {
       {({ authenticated, user, permissions }) =>
         authenticated ? (
           <div>
-            <AppBar2
+            <AppBar
               open={open}
               toggleDrawer={toggleDrawer}
               PERMISSIONS={permissions}
