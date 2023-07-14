@@ -10,7 +10,7 @@ import "primereact/resources/primereact.min.css"
 import "primeicons/primeicons.css"
 import "primereact/resources/primereact.css"
 import "primeflex/primeflex.css"
-
+// Import the Kanit font CSS
 const loading = (
   <div className="pt-3 text-center">
     <div className="sk-spinner sk-spinner-pulse"></div>

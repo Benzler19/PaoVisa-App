@@ -8,6 +8,12 @@ import {
   Box,
   Typography,
 } from "@mui/material"
+import {
+  createTheme,
+  responsiveFontSizes,
+  ThemeProvider,
+} from '@mui/material/styles';
+
 
 export default class view extends React.Component {
   constructor(props) {
