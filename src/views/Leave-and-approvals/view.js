@@ -12,8 +12,7 @@ import {
   createTheme,
   responsiveFontSizes,
   ThemeProvider,
-} from '@mui/material/styles';
-
+} from "@mui/material/styles"
 
 export default class view extends React.Component {
   constructor(props) {
@@ -80,7 +79,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -95,16 +103,17 @@ export default class view extends React.Component {
                       >
                         แบบขออนุญาตไปราชการ
                       </Typography>
-                      <CardActions sx={{ justifyContent: "center" }}>
-                        <Button
-                          size="medium"
-                          color="primary"
-                          variant="contained"
-                          sx={{ borderRadius: "20px" }}
-                        >
-                          เลือก
-                        </Button>
-                      </CardActions>
+
+                      <div style={{ flexGrow: 1 }}></div>
+
+                      <Button
+                        size="medium"
+                        color="primary"
+                        variant="contained"
+                        sx={{ borderRadius: "20px", mt: "auto" }}
+                      >
+                        เลือก
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -118,7 +127,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -133,17 +151,16 @@ export default class view extends React.Component {
                       >
                         แบบใบลาไปปฏิบัติงาน ในองค์กรระหว่างประเทศ
                       </Typography>
+                      <div style={{ flexGrow: 1 }}></div>
 
-                      <CardActions sx={{ justifyContent: "center" }}>
-                        <Button
-                          size="medium"
-                          color="primary"
-                          variant="contained"
-                          sx={{ borderRadius: "20px" }}
-                        >
-                          เลือก
-                        </Button>
-                      </CardActions>
+                      <Button
+                        size="medium"
+                        color="primary"
+                        variant="contained"
+                        sx={{ borderRadius: "20px", mt: "auto" }}
+                      >
+                        เลือก
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -157,7 +174,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -172,17 +198,16 @@ export default class view extends React.Component {
                       >
                         แบบใบลาติดตาม คู่สมรส
                       </Typography>
+                      <div style={{ flexGrow: 1 }}></div>
 
-                      <CardActions sx={{ justifyContent: "center" }}>
-                        <Button
-                          size="medium"
-                          color="primary"
-                          variant="contained"
-                          sx={{ borderRadius: "20px" }}
-                        >
-                          เลือก
-                        </Button>
-                      </CardActions>
+                      <Button
+                        size="medium"
+                        color="primary"
+                        variant="contained"
+                        sx={{ borderRadius: "20px", mt: "auto" }}
+                      >
+                        เลือก
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -196,7 +221,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -211,17 +245,16 @@ export default class view extends React.Component {
                       >
                         แบบใบลาไปช่วยเหลือ ภรรยาที่คลอดบุตร
                       </Typography>
+                      <div style={{ flexGrow: 1 }}></div>
 
-                      <CardActions sx={{ justifyContent: "center" }}>
-                        <Button
-                          size="medium"
-                          color="primary"
-                          variant="contained"
-                          sx={{ borderRadius: "20px" }}
-                        >
-                          เลือก
-                        </Button>
-                      </CardActions>
+                      <Button
+                        size="medium"
+                        color="primary"
+                        variant="contained"
+                        sx={{ borderRadius: "20px", mt: "auto" }}
+                      >
+                        เลือก
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -236,7 +269,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -251,17 +293,16 @@ export default class view extends React.Component {
                       >
                         แบบใบลาไปศึกษา อบรม ดูงานหรือ ปฏิบัติการวิจัย
                       </Typography>
+                      <div style={{ flexGrow: 1 }}></div>
 
-                      <CardActions sx={{ justifyContent: "center" }}>
-                        <Button
-                          size="medium"
-                          color="primary"
-                          variant="contained"
-                          sx={{ borderRadius: "20px" }}
-                        >
-                          เลือก
-                        </Button>
-                      </CardActions>
+                      <Button
+                        size="medium"
+                        color="primary"
+                        variant="contained"
+                        sx={{ borderRadius: "20px", mt: "auto" }}
+                      >
+                        เลือก
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -275,7 +316,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -290,16 +340,16 @@ export default class view extends React.Component {
                       >
                         แบบใบลาอุปสมบท
                       </Typography>
-                      <CardActions sx={{ justifyContent: "center" }}>
-                        <Button
-                          size="medium"
-                          color="primary"
-                          variant="contained"
-                          sx={{ borderRadius: "20px" }}
-                        >
-                          เลือก
-                        </Button>
-                      </CardActions>
+                      <div style={{ flexGrow: 1 }}></div>
+
+                      <Button
+                        size="medium"
+                        color="primary"
+                        variant="contained"
+                        sx={{ borderRadius: "20px", mt: "auto" }}
+                      >
+                        เลือก
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -313,7 +363,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -329,16 +388,16 @@ export default class view extends React.Component {
                         แบบขอลาเข้ารับตรวจเลือก หรือเข้ารับเตรียมพลแบบ
                         ขอลาเข้ารับจรวจเลือก หรือเข้ารับเตรียมพล
                       </Typography>
-                      <CardActions sx={{ justifyContent: "center" }}>
-                        <Button
-                          size="medium"
-                          color="primary"
-                          variant="contained"
-                          sx={{ borderRadius: "20px" }}
-                        >
-                          เลือก
-                        </Button>
-                      </CardActions>
+                      <div style={{ flexGrow: 1 }}></div>
+
+                      <Button
+                        size="medium"
+                        color="primary"
+                        variant="contained"
+                        sx={{ borderRadius: "20px", mt: "auto" }}
+                      >
+                        เลือก
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -352,7 +411,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -367,13 +435,13 @@ export default class view extends React.Component {
                       >
                         แบบขอลาป่วย/ ลากิจส่วนตัว/ ลาคลอดบุตร
                       </Typography>
-
+                      <div style={{ flexGrow: 1 }}></div>
                       <CardActions sx={{ justifyContent: "center" }}>
                         <Button
                           size="medium"
                           color="primary"
                           variant="contained"
-                          sx={{ borderRadius: "20px" }}
+                          sx={{ borderRadius: "20px", mt: "auto" }}
                         >
                           เลือก
                         </Button>
@@ -392,7 +460,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -407,12 +484,13 @@ export default class view extends React.Component {
                       >
                         แบบขอยกเลิกวันลา
                       </Typography>
+                      <div style={{ flexGrow: 1 }}></div>
                       <CardActions sx={{ justifyContent: "center" }}>
                         <Button
                           size="medium"
                           color="primary"
                           variant="contained"
-                          sx={{ borderRadius: "20px" }}
+                          sx={{ borderRadius: "20px", mt: "auto" }}
                         >
                           เลือก
                         </Button>
@@ -431,7 +509,16 @@ export default class view extends React.Component {
                       height: "100%",
                     }}
                   >
-                    <CardContent sx={{ textAlign: "center" }}>
+                    <CardContent
+                      sx={{
+                        textAlign: "center",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        minHeight: "100%",
+                      }}
+                    >
                       <Typography
                         variant="h5"
                         sx={{
@@ -446,16 +533,15 @@ export default class view extends React.Component {
                       >
                         แบบขอลาพักผ่อน
                       </Typography>
-                      <CardActions sx={{ justifyContent: "center" }}>
-                        <Button
-                          size="medium"
-                          color="primary"
-                          variant="contained"
-                          sx={{ borderRadius: "20px" }}
-                        >
-                          เลือก
-                        </Button>
-                      </CardActions>
+                      <div style={{ flexGrow: 1 }}></div>
+                      <Button
+                        size="medium"
+                        color="primary"
+                        variant="contained"
+                        sx={{ borderRadius: "20px", mt: "auto" }}
+                      >
+                        เลือก
+                      </Button>
                     </CardContent>
                   </Card>
                 </Grid>
