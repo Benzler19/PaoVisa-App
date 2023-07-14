@@ -14,8 +14,8 @@ const Employee = () => {
       {/* {permission_view === '1' ? <Route path={`/news/detail/:code`} render={props => <Detail {...props} {...SESSION} />} /> : null}
       {permission_edit === '1' ?  <Route path={`/news/update/:code`} render={props => <Update {...props} {...SESSION} />} /> : null}
   {permission_add === '1' ? <Route path={`/news/insert`} render={props => <Insert {...props} {...SESSION} />} /> : null }*/ }
-      {/* <Route path={`/employee/view`} render={props => <View {...props}  />} /> 
-      <Route path={`/employee/insert`} render={props => <Insert {...props}  />} /> 
+      <Route path={`/leave-and-approvals/view`} render={props => <View {...props}  />} /> 
+      {/* <Route path={`/employee/insert`} render={props => <Insert {...props}  />} /> 
       <Route path={`/employee/update/:code`} render={props => <Update {...props}  />} />  */}
       <Route path={`/`} render={props => <View {...props}  />} />
     </Switch>
