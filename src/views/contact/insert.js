@@ -90,13 +90,14 @@ class Insert extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = employee_model.createEmployeeTableWithContact(EmployeeObject)
+          const res =
+            employee_model.createEmployeeTableWithContact(EmployeeObject)
           const { code, error_message, message } = res
           if (code !== 400) {
             Swal.fire({
               title: "เพิ่มรายการแล้ว !",
               text: "",
-              icon: "success", 
+              icon: "success",
             }).then(() => {
               history.push("/employee")
             })
@@ -157,11 +158,13 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.employee_code}
+                    value={this.state.province_table_id}
                     onChange={(e) =>
-                      this.setState({ employee_code: e.target.value })
+                      this.setState({ province_table_id: e.target.value })
                     }
                   />
+
+                  
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>อำเภอ</label>
@@ -172,6 +175,10 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
+                    value={this.state.district_table_id}
+                    onChange={(e) =>
+                      this.setState({ district_table_id: e.target.value })
+                    }
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -183,9 +190,9 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.first_name}
+                    value={this.state.sub_district_table_id}
                     onChange={(e) =>
-                      this.setState({ first_name: e.target.value })
+                      this.setState({ sub_district_table_id: e.target.value })
                     }
                   />
                 </Grid>
@@ -199,66 +206,14 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.last_name}
-                    onChange={(e) =>
-                      this.setState({ last_name: e.target.value })
-                    }
+                    value={this.state.zip_code}
+                    
                   />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>วันเกิด</label>
-                  <TextField
-                    type="date"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.birthday}
-                    onChange={(e) =>
-                      this.setState({ birthday: e.target.value })
-                    }
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>รหัสบัตรประชาชน</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.citizen_id}
-                    onChange={(e) =>
-                      this.setState({ citizen_id: e.target.value })
-                    }
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>แผนก</label>
-                  <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.department_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ department_table_uuid: e.target.value })
-                    }
-                  >
-                    {this.state.DepartmentDropDown.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เบอร์โทร</label>
                   <TextField
+                
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     fullWidth
@@ -272,36 +227,41 @@ class Insert extends React.Component {
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>Email</label>
+                  <label style={{ textAlign: "left" }}>อีเมลล์</label>
                   <TextField
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     fullWidth
                     required
-                    value={this.state.contact_email}
                     id=""
                     name=""
+                    value={this.state.contact_email}
                     onChange={(e) =>
                       this.setState({ contact_email: e.target.value })
                     }
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>วันที่่เริ่มงาน</label>
-                  <TextField
+                  <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                  <Select
                     style={{ marginTop: ".5rem" }}
-                    type="date"
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    value={this.state.startdate}
+                    value={this.state.description || ""}
                     onChange={(e) =>
-                      this.setState({ startdate: e.target.value })
+                      this.setState({ description: e.target.value })
                     }
-                  />
+                  >
+                    {this.state.DepartmentDropDown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 </Grid>
+
                 <Grid container spacing={1}>
                   <Grid item md={5} sm={3} xs={3}></Grid>
                   <Grid item md={1} sm={3} xs={3}>
@@ -323,7 +283,7 @@ class Insert extends React.Component {
                       color="error"
                       variant="contained"
                       component={Link}
-                      to="/employee"
+                      to="/contact"
                       sx={{ margin: 2 }}
                     >
                       ยกเลิก
