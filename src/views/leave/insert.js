@@ -28,10 +28,11 @@ import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
-import { LeaveModel, DocumentStatusModel, EmployeeModel } from "../../models";
+import { LeaveModel, DocumentStatusModel, EmployeeModel, ContactModel } from "../../models";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
+const contact_model = new ContactModel();
 let user_local = localStorage.getItem("session-user");
 const { employee_table_uuid } = JSON.parse(user_local);
 
@@ -67,16 +68,23 @@ class Insert extends React.Component {
     this.setState({ loading: true }, async () => {
       let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
       let employeeDropDown = await employee_model.getEmployeeDropDown();
-      //   console.log(leaveDropDown)
       let leave = await leave_model.getLeaveTableList();
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
       const { status_name, status_code, document_status_table_uuid } =
         statusdraft[0];
-
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
       const { first_name, last_name } = employee;
+      let contact = await contact_model.getContactTableByEmployee({
+        primaryKey: employee_table_uuid,
+      })
+      const {
+        contact_table_uuid,
+        address_table_uuid,
+        contact_telephone,
+        contact_email
+      } = contact
 
       this.setState({
         employee,
@@ -96,7 +104,13 @@ class Insert extends React.Component {
         employee_table_uuid,
         first_name,
         last_name,
-      });
+        assignment_name: "",
+        assignment_description: "",
+        contact_table_uuid,
+        contact_telephone,
+        contact_email,
+
+      }); 
       console.log("employee", employee);
     });
 
@@ -111,11 +125,12 @@ class Insert extends React.Component {
       starttime: this.state.starttime,
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
-      first_name: this.state.first_name,
-      last_name: this.state.last_name,
+
       description: this.state.description,
       document_status_table_uuid: this.state.document_status_table_uuid,
-    };
+      assignment_name: this.state.assignment_name,
+      description_assignment: this.state.description_assignment,
+    }
 
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
@@ -126,7 +141,7 @@ class Insert extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = leave_model.createLeaveTable(LeaveObject);
+          const res = leave_model.createLeaveWithAssignment(LeaveObject);
           const { code, error_message, message } = res;
           if (code !== 400) {
             Swal.fire({
@@ -173,7 +188,6 @@ class Insert extends React.Component {
       selectedValue === "halfmorning" ? "08:30" : "13:00";
     const defaultEndTime =
       selectedValue === "halfafternoon" ? "16:30" : "12:00";
-    // const today = new Date();
     const defaultStartDate =
       selectedValue === "halfmorning" || "halfafternoon"
         ? new Date().toISOString().substr(0, 10)
@@ -182,6 +196,7 @@ class Insert extends React.Component {
       selectedValue === "halfmorning" || "halfafternoon"
         ? new Date().toISOString().substr(0, 10)
         : "";
+    
     this.setState({
       selectedValue,
       starttime: defaultStartTime,
@@ -189,7 +204,7 @@ class Insert extends React.Component {
       startdate: defaultStartDate,
       enddate: defaultEndDate,
     });
-    console.log("today", defaultStartDate);
+    console.log("defaultEndDate", defaultEndDate);
   };
 
   handleTimeChange = (event) => {
@@ -198,6 +213,7 @@ class Insert extends React.Component {
       endtime: event.target.value,
       startdate: event.target.value,
       enddate: event.target.value,
+      
     });
   };
   render() {
@@ -239,9 +255,6 @@ class Insert extends React.Component {
                     id=""
                     name=""
                     value={this.state.employee_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ employee_table_uuid: e.target.value })
-                    }
                     disabled
                   >
                     {this.state.EmployeeDropDown.map((option) => (
@@ -407,6 +420,193 @@ class Insert extends React.Component {
                     disabled
                   />
                 </Grid>
+                <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                      fontSize: "20px",
+                    }}
+                  >
+                    การมอบหมายงาน
+                  </label>
+                </Grid>
+              </Grid>
+              <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>ผู้ได้รับมอบหมายงาน</label>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.employee_assignment_uuid || ""}
+                    onChange={(e) =>
+                      this.setState({ employee_assignment_uuid: e.target.value })
+                    }
+                  >
+                    {this.state.EmployeeDropDown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </Grid> 
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>งานที่มอบหมาย</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.assignment_name}
+                    onChange={(e) => {
+                      this.setState({ assignment_name: e.target.value });
+                    }}
+                  />
+                </Grid>  
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.assignment_description}
+                    onChange={(e) =>
+                      this.setState({ assignment_description: e.target.value })
+                    }
+                  />
+                </Grid>
+              </Grid>  
+              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                      fontSize: "20px",
+                    }}
+                  >
+                    การติดต่อ
+                  </label>
+                </Grid>
+              </Grid>
+              <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>ที่อยู่</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    // value={dayDiff}
+                    onChange={(e) => {
+                      // this.setState({ dayDiff: e.target.value });
+                    }}
+                  />
+                </Grid>  
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>ตำบล</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    // value={this.state.description}
+                    // onChange={(e) =>
+                    //   this.setState({ description: e.target.value })
+                    // }
+                  />
+                </Grid> 
+                
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>อำเภอ</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    // value={this.state.description}
+                    // onChange={(e) =>
+                    //   this.setState({ description: e.target.value })
+                    // }
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>จังหวัด</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    // value={this.state.description}
+                    // onChange={(e) =>
+                    //   this.setState({ description: e.target.value })
+                    // }
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>รหัสไปรษณีย์</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    // value={this.state.description}
+                    // onChange={(e) =>
+                    //   this.setState({ description: e.target.value })
+                    // }
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>โทรศัพท์</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.contact_telephone}
+                    onChange={(e) =>
+                      this.setState({ contact_telephone: e.target.value })
+                    }
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>อีเมล</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.contact_email}
+                    onChange={(e) =>
+                      this.setState({ contact_email: e.target.value })
+                    }
+                  />
+                </Grid>
+              </Grid>
+              
                 <Grid container spacing={1}>
                   <Grid item md={5} sm={3} xs={3}></Grid>
                   <Grid item md={1} sm={3} xs={3}>

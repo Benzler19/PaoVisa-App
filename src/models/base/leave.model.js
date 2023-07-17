@@ -48,4 +48,12 @@ export default class LeaveModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+  
+  createLeaveWithAssignment = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/createLeaveWithAssignment",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+
 }
