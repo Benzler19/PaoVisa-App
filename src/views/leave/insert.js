@@ -29,6 +29,7 @@ import AddIcon from "@mui/icons-material/Add";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import { LeaveModel, DocumentStatusModel, EmployeeModel, ContactModel } from "../../models";
+// import TextArea from "antd/es/input/TextArea";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
@@ -94,6 +95,7 @@ class Insert extends React.Component {
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
         leave,
+        employee_table_uuid,
         leave_type_table_uuid: "",
         startdate: "",
         enddate: "",
@@ -101,9 +103,7 @@ class Insert extends React.Component {
         endtime: "",
         description: "",
         document_status_table_uuid,
-        employee_table_uuid,
-        first_name,
-        last_name,
+        employee_assignment_uuid: "",
         assignment_name: "",
         assignment_description: "",
         contact_table_uuid,
@@ -125,11 +125,11 @@ class Insert extends React.Component {
       starttime: this.state.starttime,
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
-
       description: this.state.description,
       document_status_table_uuid: this.state.document_status_table_uuid,
+      employee_assignment_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
-      description_assignment: this.state.description_assignment,
+      assignment_description: this.state.assignment_description,
     }
 
     Swal.fire({
@@ -301,7 +301,7 @@ class Insert extends React.Component {
                   </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>วันเวลาการลา</label>
+                  <label style={{ textAlign: "left" }}>เวลาการลา (กรณีลาครึ่งวัน)</label>
                   <RadioGroup
                     name="use-radio-group"
                     defaultValue=""
@@ -391,17 +391,20 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                  
                   <TextField
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     fullWidth
                     required
                     id=""
-                    name=""
+                    name=""    
                     value={this.state.description}
                     onChange={(e) =>
                       this.setState({ description: e.target.value })
                     }
+                    multiline
+                    rows={4}
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -482,6 +485,8 @@ class Insert extends React.Component {
                     onChange={(e) =>
                       this.setState({ assignment_description: e.target.value })
                     }
+                    multiline
+                    rows={4}
                   />
                 </Grid>
               </Grid>  
@@ -512,6 +517,8 @@ class Insert extends React.Component {
                     onChange={(e) => {
                       // this.setState({ dayDiff: e.target.value });
                     }}
+                    multiline
+                    rows={4}
                   />
                 </Grid>  
                 <Grid item md={3} sm={6} xs={12}>
