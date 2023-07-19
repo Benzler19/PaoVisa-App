@@ -15,7 +15,7 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete"
 import EditIcon from "@mui/icons-material/Edit"
 import AddIcon from "@mui/icons-material/Add"
-import { ContactModel } from "../../models"
+import { ContactModel, AddressModel } from "../../models"
 import Swal from "sweetalert2"
 import { Link } from "react-router-dom"
 import Authoring from "../../component/auth/Authoring"
@@ -23,6 +23,7 @@ import CircularProgress from "@mui/material/CircularProgress"
 let user_local = localStorage.getItem("session-user")
 const { user_table_uuid } = JSON.parse(user_local)
 const contact_model = new ContactModel()
+const address_model = new AddressModel()
 function createData(name, code, population, size) {
   const density = population / size
   return { name, code, population, size, density }
@@ -63,14 +64,15 @@ class StickyHeadTable extends React.Component {
       let contact = await contact_model.getContactWithUser({
         primaryKey: user_table_uuid,
       })
-      console.log(contact);
+      console.log("contact",contact)
       this.setState({
-        contact
+        contact,
       })
-      console.log(contact);
+    
     })
 
   _onDelete = (code) => {
+    console.log(code);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลบรายการนี้",
@@ -80,7 +82,7 @@ class StickyHeadTable extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = await contact_model.deleteContactTable({
+          const res = await contact_model.deleteContactWithAddressTable({
             primaryKey: code,
           })
           if (res) {
@@ -170,7 +172,7 @@ class StickyHeadTable extends React.Component {
                               key={index}
                             >
                               <TableCell align="center">
-                                {row.first_name}
+                                 {`จังหวัด ${row.name} อำเภอ ${row.name_th} ตำบล ${row.s_name}`} 
                               </TableCell>
                               <TableCell align="center">
                                 {row.contact_telephone}

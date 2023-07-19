@@ -21,5 +21,12 @@ export default class AddressModel extends BaseFetch {
       body: JSON.stringify(data),
     })
 
+    editAddressTable = (data) => 
+    this.authFetch({
+     url: "api/addressTable/editAddressTable",
+     method: "POST",
+     body: JSON.stringify(data),
+   })
 
+    
 }

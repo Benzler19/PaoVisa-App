@@ -29,25 +29,26 @@ import {
   DistrictModel,
   SubDistrictModel,
   ContactModel,
-  AddressModel
+  AddressModel,
+  UserModel,
 } from "../../models"
 import Swal from "sweetalert2"
 import { Link } from "react-router-dom"
 let user_local = localStorage.getItem("session-user")
 const { user_table_uuid } = JSON.parse(user_local)
-console.log(user_table_uuid)
+
 const employee_model = new EmployeeModel()
 const province_model = new ProvinceModel()
 const district_model = new DistrictModel()
 const sub_district_model = new SubDistrictModel()
 const contact_model = new ContactModel()
 const address_model = new AddressModel()
-
+const user_model = new UserModel()
 function createData(name, code, population, size) {
   const density = population / size
   return { name, code, population, size, density }
 }
-
+console.log("user_table_uuid", user_table_uuid)
 class Insert extends React.Component {
   constructor(props) {
     super(props)
@@ -56,9 +57,9 @@ class Insert extends React.Component {
       province: [],
       district: [],
       sub_district: [],
-      contact:[],
+      contact: [],
       zip_code: [],
-      address:[],
+      address: [],
       DepartmentDropDown: [],
       page: 0,
       rowsPerPage: 10,
@@ -71,11 +72,16 @@ class Insert extends React.Component {
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
       let { code } = this.props.match.params
-      console.log("code",code);
-      let contact = await contact_model.getContactTableById({
-        primaryKey: code
-      })
+      //   let user = await user_model.getUserTableById({
+      //     primaryKey: user_table_uuid,
+      //   })
+      //   const {
+      //     employee_table_uuid
+      //   }
 
+      let contact = await contact_model.getContactTableById({
+        primaryKey: code,
+      })
       const {
         contact_table_uuid,
         address_table_uuid,
@@ -84,32 +90,32 @@ class Insert extends React.Component {
         employee_table_uuid,
         leave_table_uuid,
         description,
-        // is_active,
-        // ref_uuid,
-        // ref_type
       } = contact
 
+      console.log("contact",contact);
+
       let address = await address_model.getAddressTableById({
-        primaryKey: address_table_uuid
+        primaryKey: address_table_uuid,
       })
       const {
         address_detail,
         province_table_id,
         district_table_id,
         sub_district_table_id,
-       
-       
       } = address
-      console.log("address",address);
 
       let province = await province_model.getProvinceDropDown()
       let district = await district_model.getDistrictDropdownByProvince({
-        primaryKey: district_table_id,
+        primaryKey: address.province_table_id,
       })
-      this.setState({
-        district,
+      let sub_district =
+        await sub_district_model.getSubDistrictDropdownByDistrict({
+          primaryKey: address.district_table_id,
+        })
+      let zip_code = await sub_district_model.getDropdownZipCode({
+        primaryKey: sub_district_table_id,
       })
-      let sub_district = await sub_district_model.getSubDistrictDropDown()
+
       this.setState({
         contact,
         contact_table_uuid,
@@ -119,9 +125,6 @@ class Insert extends React.Component {
         employee_table_uuid,
         leave_table_uuid,
         description,
-        // is_active,
-        // ref_uuid,
-        // ref_type,
         province,
         district,
         sub_district,
@@ -129,15 +132,14 @@ class Insert extends React.Component {
         province_table_id,
         district_table_id,
         sub_district_table_id,
-        
-
+        zip_code,
       })
     })
 
   handDistrict = (e) => {
     const province_id = e
     this.setState(
-      { },
+      { district_table_id: "", sub_district_table_id: "", zip_code: "" },
       async () => {
         let district = await district_model.getDistrictDropdownByProvince({
           primaryKey: province_id,
@@ -152,10 +154,11 @@ class Insert extends React.Component {
 
   handSubDistrict = (e) => {
     const district_id = e
-    this.setState({  }, async () => {
-      let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
-        primaryKey: district_id,
-      })
+    this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
+      let sub_district =
+        await sub_district_model.getSubDistrictDropdownByDistrict({
+          primaryKey: district_id,
+        })
       console.log(sub_district)
       this.setState({
         sub_district,
@@ -165,7 +168,6 @@ class Insert extends React.Component {
 
   handZipCode = (e) => {
     const id = e
-    console.log("id", id)
     this.setState({ zip_code: "" }, async () => {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
@@ -180,31 +182,40 @@ class Insert extends React.Component {
   _onSubmit = (e) => {
     e.preventDefault()
     const { history } = this.props
-    const contactObject = {
+    const addressObject = {
+      address_table_uuid: this.state.address_table_uuid,
       province_table_id: this.state.province_table_id,
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
+     
+    }
+    
+    const contactObject = {
+      contact_table_uuid: this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
       description: this.state.description,
-      primaryKey: user_table_uuid,
+      employee_table_uuid: this.state.employee_table_uuid,
+      address_table_uuid: this.state.address_table_uuid,
     }
 
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
-      text: "ยืนยันเพิ่มรายการนี้",
+      text: "ยืนยันแก้ไขรายการนี้",
       icon: "warning",
       showCancelButton: true,
     }).then(
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res =
-            contact_model.createContactWithEmployeeTable(contactObject)
-          const { code, error_message, message } = res
-          if (code !== 400) {
+          //   const res = contact_model.editContactTable(contactObject)
+          const promise1 = contact_model.editContactTable(contactObject)
+          const promise2 = address_model.editAddressTable(addressObject)
+          const [res1, res2] = await Promise.all([promise1, promise2])
+
+          if (res1 && res2) {
             Swal.fire({
-              title: "เพิ่มรายการแล้ว !",
+              title: "บันทึกรายการแล้ว !",
               text: "",
               icon: "success",
             }).then(() => {
@@ -238,7 +249,7 @@ class Insert extends React.Component {
       sub_district,
       zip_code,
       contact,
-      address
+      address,
     } = this.state
 
     return (
@@ -292,7 +303,6 @@ class Insert extends React.Component {
                       </MenuItem>
                     ))}
                   </Select>
-
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>อำเภอ</label>
@@ -339,7 +349,11 @@ class Insert extends React.Component {
                     }}
                     disabled={!this.state.district_table_id}
                   >
-                  
+                    {sub_district.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
                   </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
