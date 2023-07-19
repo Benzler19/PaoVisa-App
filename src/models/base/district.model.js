@@ -8,4 +8,13 @@ export default class DistrictModel extends BaseFetch {
       body: JSON.stringify(data),
     });
 
+    getDistrictDropdownByProvince = (data) =>
+    this.authFetch({
+      url: "api/destrictTable/getDistrictDropdownByProvince",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+
+
+
 }

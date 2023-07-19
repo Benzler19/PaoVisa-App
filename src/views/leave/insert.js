@@ -28,12 +28,15 @@ import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
-import { LeaveModel, DocumentStatusModel, EmployeeModel, ContactModel } from "../../models";
-// import TextArea from "antd/es/input/TextArea";
+import { LeaveModel, DocumentStatusModel, EmployeeModel, ContactModel, SubDistrictModel, DistrictModel, ProvinceModel } from "../../models";
+import TextArea from "antd/es/input/TextArea";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
 const contact_model = new ContactModel();
+const district_model = new DistrictModel();
+const sub_district_model = new SubDistrictModel();
+const province_model = new ProvinceModel();
 let user_local = localStorage.getItem("session-user");
 const { employee_table_uuid } = JSON.parse(user_local);
 
@@ -59,6 +62,10 @@ class Insert extends React.Component {
       startdate: "",
       enddate: "",
       dayDiff: "",
+      // SubDistrictDropDown: [],
+      // DistrictDropDown: [],
+      ProvinceDropDown: [],
+      // ZipCodeDropDown: [],
     };
   }
 
@@ -69,14 +76,19 @@ class Insert extends React.Component {
     this.setState({ loading: true }, async () => {
       let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
       let employeeDropDown = await employee_model.getEmployeeDropDown();
+      // let subDistrictDropDown = await sub_district_model.getSubDistrictDropdownByDistrict();
+      // let districtDropDown = await district_model.getDistrictDropdownByProvince();
+      let provinceDropDown = await province_model.getProvinceDropDown();
+      // let zipCodeDropDown = await sub_district_model.getDropdownZipCode();
       let leave = await leave_model.getLeaveTableList();
+      console.log("provinceDropDown",provinceDropDown);
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
       const { status_name, status_code, document_status_table_uuid } =
         statusdraft[0];
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
-      const { first_name, last_name } = employee;
+      
       let contact = await contact_model.getContactTableByEmployee({
         primaryKey: employee_table_uuid,
       })
@@ -84,7 +96,12 @@ class Insert extends React.Component {
         contact_table_uuid,
         address_table_uuid,
         contact_telephone,
-        contact_email
+        contact_email,
+        province_table_uuid,
+        address_detail,
+        // district_table_uuid,
+        // sub_district_table_uuid,
+        // zip_code
       } = contact
 
       this.setState({
@@ -94,6 +111,10 @@ class Insert extends React.Component {
         status_code,
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
+        // SubDistrictDropDown: subDistrictDropDown,
+        // DistrictDropDown: districtDropDown,
+        ProvinceDropDown: provinceDropDown,
+        // ZipCodeDropDown: zipCodeDropDown,
         leave,
         employee_table_uuid,
         leave_type_table_uuid: "",
@@ -107,9 +128,14 @@ class Insert extends React.Component {
         assignment_name: "",
         assignment_description: "",
         contact_table_uuid,
+        address_table_uuid,
+        address_detail,
         contact_telephone,
         contact_email,
-
+        province_table_uuid,
+        // district_table_uuid,
+        // sub_district_table_uuid,
+        // zip_code
       }); 
       console.log("employee", employee);
     });
@@ -513,9 +539,9 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    // value={dayDiff}
+                    value={this.state.address_detail}
                     onChange={(e) => {
-                      // this.setState({ dayDiff: e.target.value });
+                      this.setState({ address_detail: e.target.value });
                     }}
                     multiline
                     rows={4}
@@ -523,64 +549,84 @@ class Insert extends React.Component {
                 </Grid>  
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>ตำบล</label>
-                  <TextField
+                  {/* <Select
                     style={{ marginTop: ".5rem" }}
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    // value={this.state.description}
-                    // onChange={(e) =>
-                    //   this.setState({ description: e.target.value })
-                    // }
-                  />
+                    value={this.state.sub_district_table_uuid || ""}
+                    onChange={(e) =>
+                      this.setState({ sub_district_table_uuid: e.target.value })
+                    }
+                  >
+                    {this.state.subDistrictDropDown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select> */}
                 </Grid> 
                 
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>อำเภอ</label>
-                  <TextField
+                  {/* <Select
                     style={{ marginTop: ".5rem" }}
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    // value={this.state.description}
-                    // onChange={(e) =>
-                    //   this.setState({ description: e.target.value })
-                    // }
-                  />
+                    value={this.state.district_table_uuid || ""}
+                    onChange={(e) =>
+                      this.setState({ district_table_uuid: e.target.value })
+                    }
+                  >
+                    {this.state.DistrictDropDown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>จังหวัด</label>
-                  <TextField
+                  <Select
                     style={{ marginTop: ".5rem" }}
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    // value={this.state.description}
-                    // onChange={(e) =>
-                    //   this.setState({ description: e.target.value })
-                    // }
-                  />
+                    value={this.state.province_table_uuid || ""}
+                    onChange={(e) =>
+                      this.setState({ province_table_uuid: e.target.value })
+                    }
+                  >
+                    {this.state.ProvinceDropDown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รหัสไปรษณีย์</label>
-                  <TextField
+                  {/* <Select
                     style={{ marginTop: ".5rem" }}
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    // value={this.state.description}
-                    // onChange={(e) =>
-                    //   this.setState({ description: e.target.value })
-                    // }
-                  />
+                    value={this.state.zip_code || ""}
+                    onChange={(e) =>
+                      this.setState({ district_table_uuid: e.target.value })
+                    }
+                  >
+                    {this.state.ZipCodeDropDown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>โทรศัพท์</label>
