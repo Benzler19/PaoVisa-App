@@ -103,7 +103,12 @@ class Insert extends React.Component {
       console.log("address",address);
 
       let province = await province_model.getProvinceDropDown()
-      let district = await district_model.getDistrictDropDown()
+      let district = await district_model.getDistrictDropdownByProvince({
+        primaryKey: district_table_id,
+      })
+      this.setState({
+        district,
+      })
       let sub_district = await sub_district_model.getSubDistrictDropDown()
       this.setState({
         contact,
