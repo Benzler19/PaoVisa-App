@@ -18,8 +18,9 @@ import AddIcon from "@mui/icons-material/Add";
 import { EmployeeModel } from "../../models";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
-import { LeaveModel } from "../../models";
+import { LeaveModel, AssignmentModel } from "../../models";
 const leave_model = new LeaveModel();
+const assignment_model = new AssignmentModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -31,6 +32,7 @@ class StickyHeadTable extends React.Component {
     super(props);
     this.state = {
       leave: [],
+      assignment: [],
       page: 0,
       rowsPerPage: 10,
     };
@@ -53,12 +55,14 @@ class StickyHeadTable extends React.Component {
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
       let leave = await leave_model.getLeaveTableList();
+      let assignment = await assignment_model.getAssignmentTableList();
       this.setState({
         leave,
+        assignment,
       });
     });
 
-  _onDelete = (code) => {
+  _onDelete = (code, assignment) => {
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลบรายการนี้",
@@ -68,8 +72,10 @@ class StickyHeadTable extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = await leave_model.deleteLeaveTable({ primaryKey: code });
-          if (res) {
+          const promise1 = await leave_model.deleteLeaveTable({ primaryKey: code });
+          const promise2 = await assignment_model.deleteAssignmentTable({ primaryKey: assignment });
+          const [res1, res2] = await Promise.all([promise1, promise2]);
+          if (res1 && res2) {
             Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" });
             this._fetchData();
           } else {
@@ -128,13 +134,14 @@ class StickyHeadTable extends React.Component {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {Array.isArray(this.state.leave)
+                {Array.isArray(this.state.leave) && Array.isArray(this.state.assignment)
                   ? this.state.leave
                       .slice(
                         page * rowsPerPage,
                         page * rowsPerPage + rowsPerPage
                       )
                       .map((row, index) => {
+                        const assignmentRow = this.state.assignment[index];
                         return (
                           <TableRow
                             hover
@@ -177,7 +184,7 @@ class StickyHeadTable extends React.Component {
                                 color="error"
                                 title="ลบข้อมูล"
                                 onClick={(e) =>
-                                  this._onDelete(row.leave_table_uuid)
+                                  this._onDelete(row.leave_table_uuid, assignmentRow.assignment_table_uuid)
                                 }
                               >
                                 <DeleteIcon />
