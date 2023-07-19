@@ -18,14 +18,28 @@ import {
   TextField,
   Select,
   MenuItem,
+  Autocomplete,
 } from "@mui/material"
 import DeleteIcon from "@mui/icons-material/Delete"
 import EditIcon from "@mui/icons-material/Edit"
 import AddIcon from "@mui/icons-material/Add"
-import { EmployeeModel } from "../../models"
+import {
+  EmployeeModel,
+  ProvinceModel,
+  DistrictModel,
+  SubDistrictModel,
+  ContactModel,
+} from "../../models"
 import Swal from "sweetalert2"
 import { Link } from "react-router-dom"
+let user_local = localStorage.getItem("session-user")
+const { user_table_uuid } = JSON.parse(user_local)
+console.log(user_table_uuid)
 const employee_model = new EmployeeModel()
+const province_model = new ProvinceModel()
+const district_model = new DistrictModel()
+const sub_district_model = new SubDistrictModel()
+const contact_model = new ContactModel()
 
 function createData(name, code, population, size) {
   const density = population / size
@@ -37,6 +51,10 @@ class Insert extends React.Component {
     super(props)
     this.state = {
       employee: [],
+      province: [],
+      district: [],
+      sub_district: [],
+      zip_code: [],
       DepartmentDropDown: [],
       page: 0,
       rowsPerPage: 10,
@@ -50,35 +68,75 @@ class Insert extends React.Component {
     this.setState({ loading: true }, async () => {
       let departmentDropDown = await employee_model.getDepartmentDropDown()
       console.log(departmentDropDown)
-      let employee = await employee_model.getEmployeeList()
+      let province = await province_model.getProvinceDropDown()
+
       this.setState({
         DepartmentDropDown: departmentDropDown,
-        employee,
-        employee_code: "",
-        first_name: "",
-        last_name: "",
-        birthday: "",
+
         citizen_id: "",
         department_table_uuid: "",
         contact_telephone: "",
         contact_email: "",
         startdate: "",
+        province,
       })
     })
+
+  handDistrict = (e) => {
+    const province_id = e
+    this.setState(
+      { district_table_id: "", sub_district_table_id: "", zip_code: "" },
+      async () => {
+        let district = await district_model.getDistrictDropdownByProvince({
+          primaryKey: province_id,
+        })
+        console.log(district)
+        this.setState({
+          district,
+        })
+      }
+    )
+  }
+
+  handSubDistrict = (e) => {
+    const district_id = e
+    console.log("district_id", district_id)
+    this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
+      let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
+        primaryKey: district_id,
+      })
+      console.log(sub_district)
+      this.setState({
+        sub_district,
+      })
+    })
+  }
+
+  handZipCode = (e) => {
+    const id = e
+    console.log("id", id)
+    this.setState({ zip_code: "" }, async () => {
+      let zip_code = await sub_district_model.getDropdownZipCode({
+        primaryKey: id,
+      })
+      console.log(zip_code)
+      this.setState({
+        zip_code,
+      })
+    })
+  }
 
   _onSubmit = (e) => {
     e.preventDefault()
     const { history } = this.props
-    const EmployeeObject = {
-      employee_code: this.state.employee_code,
-      first_name: this.state.first_name,
-      last_name: this.state.last_name,
-      birthday: this.state.birthday,
-      citizen_id: this.state.citizen_id,
-      department_table_uuid: this.state.department_table_uuid,
+    const contactObject = {
+      province_table_id: this.state.province_table_id,
+      district_table_id: this.state.district_table_id,
+      sub_district_table_id: this.state.sub_district_table_id,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
-      startdate: this.state.startdate,
+      description: this.state.description,
+      primaryKey: user_table_uuid,
     }
 
     Swal.fire({
@@ -91,7 +149,7 @@ class Insert extends React.Component {
         value &&
         this.setState({ loading: true }, async () => {
           const res =
-            employee_model.createEmployeeTableWithContact(EmployeeObject)
+            contact_model.createContactWithEmployeeTable(contactObject)
           const { code, error_message, message } = res
           if (code !== 400) {
             Swal.fire({
@@ -99,7 +157,7 @@ class Insert extends React.Component {
               text: "",
               icon: "success",
             }).then(() => {
-              history.push("/employee")
+              history.push("/contact")
             })
           } else {
             this.setState(
@@ -120,7 +178,15 @@ class Insert extends React.Component {
   }
 
   render() {
-    const { page, rowsPerPage } = this.state
+    const {
+      page,
+      rowsPerPage,
+      province,
+      employee,
+      district,
+      sub_district,
+      zip_code,
+    } = this.state
 
     return (
       <div
@@ -151,54 +217,84 @@ class Insert extends React.Component {
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>จังหวัด</label>
-                  <TextField
+                  <Select
                     style={{ marginTop: ".5rem" }}
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    value={this.state.province_table_id}
-                    onChange={(e) =>
-                      this.setState({ province_table_id: e.target.value })
-                    }
-                  />
+                    value={this.state.province_table_id || ""}
+                    onChange={(e) => {
+                      this.setState(
+                        { province_table_id: e.target.value },
+                        () => {
+                          this.handDistrict(e.target.value)
+                        }
+                      )
+                    }}
+                  >
+                    {province.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
 
-                  
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>อำเภอ</label>
-                  <TextField
+                  <Select
                     style={{ marginTop: ".5rem" }}
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    value={this.state.district_table_id}
-                    onChange={(e) =>
-                      this.setState({ district_table_id: e.target.value })
-                    }
-                  />
+                    value={this.state.district_table_id || ""}
+                    onChange={(e) => {
+                      this.setState(
+                        { district_table_id: e.target.value },
+                        () => {
+                          this.handSubDistrict(e.target.value)
+                        }
+                      )
+                    }}
+                    disabled={!this.state.province_table_id}
+                  >
+                    {district.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>ตำบล</label>
-                  <TextField
+                  <Select
                     style={{ marginTop: ".5rem" }}
-                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    value={this.state.sub_district_table_id}
-                    onChange={(e) =>
-                      this.setState({ sub_district_table_id: e.target.value })
-                    }
-                  />
+                    value={this.state.sub_district_table_id || ""}
+                    onChange={(e) => {
+                      this.setState(
+                        { sub_district_table_id: e.target.value },
+                        () => {
+                          this.handZipCode(e.target.value)
+                        }
+                      )
+                    }}
+                    disabled={!this.state.district_table_id}
+                  >
+                    {sub_district.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รหัสไปรษณีย์</label>
-
                   <TextField
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -206,14 +302,16 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.zip_code}
-                    
+                    value={this.state.zip_code.zip_code || ""}
+                    // onChange={(e) => {
+                    //   this.setState({ zip_code: e.target.value })
+                    // }}
+                    disabled
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เบอร์โทร</label>
                   <TextField
-                
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     fullWidth
@@ -241,25 +339,22 @@ class Insert extends React.Component {
                     }
                   />
                 </Grid>
-                <Grid item md={3} sm={6} xs={12}>
+                <Grid item md={6} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รายละเอียด</label>
-                  <Select
+                  <TextField
                     style={{ marginTop: ".5rem" }}
+                    margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    value={this.state.description || ""}
+                    value={this.state.description}
                     onChange={(e) =>
                       this.setState({ description: e.target.value })
                     }
-                  >
-                    {this.state.DepartmentDropDown.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
+                    multiline
+                    rows={4}
+                  />
                 </Grid>
 
                 <Grid container spacing={1}>
