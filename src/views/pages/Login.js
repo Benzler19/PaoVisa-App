@@ -112,6 +112,7 @@ const Login = () => {
                       onChange={(e) =>
                         setState({ ...state, user_name: e.target.value })
                       }
+                      required
                     />
 
                     <label
@@ -129,6 +130,7 @@ const Login = () => {
                         setState({ ...state, user_password: e.target.value })
                       }
                       toggleMask
+                      required
                     ></Password>
 {/* 
                     <Divider sx={{ my: 3 }} {...fadeInUp}>

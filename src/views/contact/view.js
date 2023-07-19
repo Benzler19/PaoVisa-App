@@ -22,7 +22,6 @@ import Authoring from "../../component/auth/Authoring"
 import CircularProgress from "@mui/material/CircularProgress"
 let user_local = localStorage.getItem("session-user")
 const { user_table_uuid } = JSON.parse(user_local)
-console.log("user_table_uuid", user_table_uuid)
 const contact_model = new ContactModel()
 function createData(name, code, population, size) {
   const density = population / size
@@ -64,6 +63,7 @@ class StickyHeadTable extends React.Component {
       let contact = await contact_model.getContactWithUser({
         primaryKey: user_table_uuid,
       })
+      console.log(contact);
       this.setState({
         contact
       })
@@ -187,7 +187,7 @@ class StickyHeadTable extends React.Component {
                                   color="warning"
                                   title="แก้ไขข้อมูล"
                                   component={Link}
-                                  to={`/employee/update/${row.contact_table_uuid}`}
+                                  to={`/contact/update/${row.contact_table_uuid}`}
                                 >
                                   <EditIcon />
                                 </IconButton>
