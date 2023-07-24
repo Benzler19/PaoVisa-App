@@ -15,6 +15,7 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
+import SearchIcon from "@mui/icons-material/Search";
 import { EmployeeModel } from "../../models";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
@@ -72,8 +73,12 @@ class StickyHeadTable extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const promise1 = await leave_model.deleteLeaveTable({ primaryKey: code });
-          const promise2 = await assignment_model.deleteAssignmentTable({ primaryKey: assignment });
+          const promise1 = await leave_model.deleteLeaveTable({
+            primaryKey: code,
+          });
+          const promise2 = await assignment_model.deleteAssignmentTable({
+            primaryKey: assignment,
+          });
           const [res1, res2] = await Promise.all([promise1, promise2]);
           if (res1 && res2) {
             Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" });
@@ -118,7 +123,7 @@ class StickyHeadTable extends React.Component {
           </Button>
         </Grid>
         <Paper sx={{ width: "100%", overflow: "hidden" }}>
-          <TableContainer sx={{ maxHeight: 440 }}>
+          <TableContainer sx={{ maxHeight: "100%" }}>
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 <TableRow>
@@ -134,7 +139,8 @@ class StickyHeadTable extends React.Component {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {Array.isArray(this.state.leave) && Array.isArray(this.state.assignment)
+                {Array.isArray(this.state.leave) &&
+                Array.isArray(this.state.assignment)
                   ? this.state.leave
                       .slice(
                         page * rowsPerPage,
@@ -170,21 +176,42 @@ class StickyHeadTable extends React.Component {
                               {row.status_name}
                             </TableCell>
                             <TableCell align="center">
-                              <IconButton
-                                aria-label="edit"
-                                color="warning"
-                                title="แก้ไขข้อมูล"
-                                component={Link}
-                                to={`/leave/update/${row.leave_table_uuid}`}
-                              >
-                                <EditIcon />
-                              </IconButton>
+                              {row.status_name !== "แบบร่าง" && (
+                                <>
+                                  <IconButton
+                                    aria-label="search"
+                                    color="disabled"
+                                    title="ข้อมูลการลา"
+                                    component={Link}
+                                    to={`/leave/detail/${row.leave_table_uuid}`}
+                                  >
+                                    <SearchIcon />
+                                  </IconButton>
+                                </>
+                              )}
+
+                              {row.status_name === "แบบร่าง" && (
+                                <>
+                                  <IconButton
+                                    aria-label="edit"
+                                    color="warning"
+                                    title="แก้ไขข้อมูล"
+                                    component={Link}
+                                    to={`/leave/update/${row.leave_table_uuid}`}
+                                  >
+                                    <EditIcon />
+                                  </IconButton>
+                                </>
+                              )}
                               <IconButton
                                 aria-label="delete"
                                 color="error"
                                 title="ลบข้อมูล"
                                 onClick={(e) =>
-                                  this._onDelete(row.leave_table_uuid, assignmentRow.assignment_table_uuid)
+                                  this._onDelete(
+                                    row.leave_table_uuid,
+                                    assignmentRow.assignment_table_uuid
+                                  )
                                 }
                               >
                                 <DeleteIcon />

@@ -5,7 +5,7 @@ import { Route, Switch } from 'react-router-dom'
 const View = React.lazy(() => import('./view'))
 const Insert = React.lazy(() => import('./insert'))
 const Update = React.lazy(() => import('./update'))
-// const Detail = React.lazy(() => import('./detail'))
+const Detail = React.lazy(() => import('./detail'))
 // const Detail = React.lazy(() => import('./detail'))
 const Leave = () => {
 //   const { permission_view,permission_edit,permission_add } = SESSION.PERMISSION
@@ -17,6 +17,7 @@ const Leave = () => {
       <Route path={`/leave/view`} render={props => <View {...props}  />} /> 
       <Route path={`/leave/insert`} render={props => <Insert {...props}  />} /> 
       <Route path={`/leave/update/:code`} render={props => <Update {...props}  />} /> 
+      <Route path={`/leave/detail/:code`} render={props => <Detail {...props}  />} /> 
       <Route path={`/`} render={props => <View {...props}  />} />
     </Switch>
   )
