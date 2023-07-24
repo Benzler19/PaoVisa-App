@@ -30,4 +30,10 @@ export default class AssignmentModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+  getAssignmentTableByLeave = (data) =>
+    this.authFetch({
+      url: "api/assignmentTable/getAssignmentTableByLeave",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }
