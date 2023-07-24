@@ -8,4 +8,5 @@ export default class ProvinceModel extends BaseFetch {
       body: JSON.stringify(data),
     });
 
+
 }
