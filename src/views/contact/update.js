@@ -19,6 +19,7 @@ import {
   Select,
   MenuItem,
   Autocomplete,
+  Checkbox,
 } from "@mui/material"
 import DeleteIcon from "@mui/icons-material/Delete"
 import EditIcon from "@mui/icons-material/Edit"
@@ -48,7 +49,7 @@ function createData(name, code, population, size) {
   const density = population / size
   return { name, code, population, size, density }
 }
-console.log("user_table_uuid", user_table_uuid)
+
 class Insert extends React.Component {
   constructor(props) {
     super(props)
@@ -63,6 +64,8 @@ class Insert extends React.Component {
       DepartmentDropDown: [],
       page: 0,
       rowsPerPage: 10,
+      contactAll: [],
+      is_primary: true,
     }
   }
 
@@ -71,14 +74,13 @@ class Insert extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
+      let contactAll = await contact_model.getContactWithUser({
+        primaryKey: user_table_uuid,
+      })
+      this.setState({
+        contactAll,
+      })
       let { code } = this.props.match.params
-      //   let user = await user_model.getUserTableById({
-      //     primaryKey: user_table_uuid,
-      //   })
-      //   const {
-      //     employee_table_uuid
-      //   }
-
       let contact = await contact_model.getContactTableById({
         primaryKey: code,
       })
@@ -90,9 +92,10 @@ class Insert extends React.Component {
         employee_table_uuid,
         leave_table_uuid,
         description,
+        is_primary,
       } = contact
 
-      console.log("contact",contact);
+      console.log("contact", contact)
 
       let address = await address_model.getAddressTableById({
         primaryKey: address_table_uuid,
@@ -133,6 +136,7 @@ class Insert extends React.Component {
         district_table_id,
         sub_district_table_id,
         zip_code,
+        is_primary,
       })
     })
 
@@ -187,9 +191,8 @@ class Insert extends React.Component {
       province_table_id: this.state.province_table_id,
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
-     
     }
-    
+
     const contactObject = {
       contact_table_uuid: this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
@@ -197,6 +200,7 @@ class Insert extends React.Component {
       description: this.state.description,
       employee_table_uuid: this.state.employee_table_uuid,
       address_table_uuid: this.state.address_table_uuid,
+      is_primary: this.state.is_primary,
     }
 
     Swal.fire({
@@ -238,6 +242,9 @@ class Insert extends React.Component {
         })
     )
   }
+  handleCheckboxChange = (event) => {
+    this.setState({ isChecked: event.target.checked })
+  }
 
   render() {
     const {
@@ -250,6 +257,8 @@ class Insert extends React.Component {
       zip_code,
       contact,
       address,
+      is_primary,
+      contactAll,
     } = this.state
 
     return (
@@ -402,7 +411,7 @@ class Insert extends React.Component {
                     }
                   />
                 </Grid>
-                <Grid item md={6} sm={6} xs={12}>
+                <Grid item md={4} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รายละเอียด</label>
                   <TextField
                     style={{ marginTop: ".5rem" }}
@@ -418,6 +427,29 @@ class Insert extends React.Component {
                     multiline
                     rows={4}
                   />
+                </Grid>
+                <Grid item md={2} sm={6} xs={12}>
+                  <div style={{ display: "flex", alignItems: "center" }}>
+                    <label style={{ textAlign: "left", marginRight: "10px" }}>
+                      ให้เป็นที่อยู่เริ่มต้น
+                    </label>
+                    <Checkbox
+                      checked={is_primary}
+                      onChange={(e) =>
+                        this.setState({ is_primary: e.target.checked })
+                      }
+                      disabled={
+                        !is_primary &&
+                        contactAll.some((data) => data.is_primary === true)
+                      }
+                    />
+                  </div>
+                  {contactAll.some((data) => data.is_primary === true) &&
+                    !is_primary && (
+                      <span style={{ color: "red" }}>
+                        มีข้อมูลเริ่มต้นอยู่แล้ว
+                      </span>
+                    )}
                 </Grid>
 
                 <Grid container spacing={1}>

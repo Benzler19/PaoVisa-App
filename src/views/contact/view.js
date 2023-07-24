@@ -37,6 +37,8 @@ class StickyHeadTable extends React.Component {
       page: 0,
       rowsPerPage: 10,
       loading: true,
+      contact: [],
+      is_primary: false,
     }
   }
 
@@ -64,7 +66,6 @@ class StickyHeadTable extends React.Component {
       let contact = await contact_model.getContactWithUser({
         primaryKey: user_table_uuid,
       })
-      console.log("contact",contact)
       this.setState({
         contact,
       })
@@ -153,6 +154,7 @@ class StickyHeadTable extends React.Component {
                     <TableCell align="center">เบอร์โทร</TableCell>
                     <TableCell align="center">อีเมลล์</TableCell>
                     <TableCell align="center">รายละเอียด</TableCell>
+                    <TableCell align="center"></TableCell>
                     <TableCell align="center">จัดการ</TableCell>
                   </TableRow>
                 </TableHead>
@@ -182,6 +184,9 @@ class StickyHeadTable extends React.Component {
                               </TableCell>
                               <TableCell align="center">
                                 {row.description}
+                              </TableCell>
+                              <TableCell align="center">
+                                {row.is_primary ? "ข้อมูลเริ่มต้น" : ""}
                               </TableCell>
                               <TableCell align="center">
                                 <IconButton

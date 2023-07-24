@@ -19,6 +19,7 @@ import {
   Select,
   MenuItem,
   Autocomplete,
+  Checkbox,
 } from "@mui/material"
 import DeleteIcon from "@mui/icons-material/Delete"
 import EditIcon from "@mui/icons-material/Edit"
@@ -58,6 +59,9 @@ class Insert extends React.Component {
       DepartmentDropDown: [],
       page: 0,
       rowsPerPage: 10,
+      isChecked: false,
+      contact: [],
+      is_primary: false,
     }
   }
 
@@ -66,13 +70,19 @@ class Insert extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
+      let contact = await contact_model.getContactWithUser({
+        primaryKey: user_table_uuid,
+      })
+      this.setState({
+        contact,
+      })
+      console.log("contact", contact)
       let departmentDropDown = await employee_model.getDepartmentDropDown()
-      console.log(departmentDropDown)
+
       let province = await province_model.getProvinceDropDown()
 
       this.setState({
         DepartmentDropDown: departmentDropDown,
-
         citizen_id: "",
         department_table_uuid: "",
         contact_telephone: "",
@@ -102,9 +112,10 @@ class Insert extends React.Component {
     const district_id = e
     console.log("district_id", district_id)
     this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
-      let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
-        primaryKey: district_id,
-      })
+      let sub_district =
+        await sub_district_model.getSubDistrictDropdownByDistrict({
+          primaryKey: district_id,
+        })
       console.log(sub_district)
       this.setState({
         sub_district,
@@ -126,6 +137,10 @@ class Insert extends React.Component {
     })
   }
 
+  handleCheckboxChange = (event) => {
+    this.setState({ isChecked: event.target.checked })
+  }
+
   _onSubmit = (e) => {
     e.preventDefault()
     const { history } = this.props
@@ -137,7 +152,9 @@ class Insert extends React.Component {
       contact_email: this.state.contact_email,
       description: this.state.description,
       primaryKey: user_table_uuid,
+      is_primary: this.state.is_primary,
     }
+    console.log("contactObject", contactObject)
 
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
@@ -151,6 +168,7 @@ class Insert extends React.Component {
           const res =
             contact_model.createContactWithEmployeeTable(contactObject)
           const { code, error_message, message } = res
+          console.log("res", res)
           if (code !== 400) {
             Swal.fire({
               title: "เพิ่มรายการแล้ว !",
@@ -186,6 +204,7 @@ class Insert extends React.Component {
       district,
       sub_district,
       zip_code,
+      is_primary,
     } = this.state
 
     return (
@@ -239,7 +258,6 @@ class Insert extends React.Component {
                       </MenuItem>
                     ))}
                   </Select>
-
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>อำเภอ</label>
@@ -339,7 +357,7 @@ class Insert extends React.Component {
                     }
                   />
                 </Grid>
-                <Grid item md={6} sm={6} xs={12}>
+                <Grid item md={4} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รายละเอียด</label>
                   <TextField
                     style={{ marginTop: ".5rem" }}
@@ -355,6 +373,29 @@ class Insert extends React.Component {
                     multiline
                     rows={4}
                   />
+                </Grid>
+                <Grid item md={2} sm={6} xs={12}>
+                  <div style={{ display: "flex", alignItems: "center" }}>
+                    <label style={{ textAlign: "left", marginRight: "10px" }}>
+                      ให้เป็นที่อยู่เริ่มต้น
+                    </label>
+                    <Checkbox
+                      checked={this.state.is_primary}
+                      onChange={(e) =>
+                        this.setState({ is_primary: e.target.checked })
+                      }
+                      disabled={this.state.contact.some(
+                        (data) => data.is_primary === true
+                      )}
+                    />
+                  </div>
+                  {this.state.contact.some(
+                    (data) => data.is_primary === true
+                  ) && (
+                    <span style={{ color: "red" }}>
+                      มีข้อมูลเริ่มต้นอยู่แล้ว
+                    </span>
+                  )}
                 </Grid>
 
                 <Grid container spacing={1}>
