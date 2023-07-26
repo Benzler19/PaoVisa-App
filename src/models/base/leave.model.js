@@ -48,10 +48,17 @@ export default class LeaveModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
-  
+
   createLeaveWithAssignmentAndContact = (data) =>
     this.authFetch({
       url: "api/leaveTable/createLeaveWithAssignmentAndContact",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+
+    getLeaveTableListWaitFromLead = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/getLeaveTableListWaitFromLead",
       method: "POST",
       body: JSON.stringify(data),
     });

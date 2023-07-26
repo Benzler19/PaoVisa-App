@@ -841,7 +841,7 @@ class Insert extends React.Component {
                       fullWidth
                       variant="contained"
                       sx={{ margin: 2 }}
-                      endIcon={<SendIcon />}
+                      // endIcon={<SendIcon />}
                       onClick={this._onSend}                  
                     >
                       ส่งเอกสาร

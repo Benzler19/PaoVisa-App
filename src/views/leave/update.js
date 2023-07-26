@@ -256,6 +256,8 @@ class Update extends React.Component {
       district_table_id: this.state.district_table_id,
       province_table_id: this.state.province_table_id,
     };
+    console.log("ContactObject",ContactObject);
+    console.log("AddressObject",AddressObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันแก้ไขรายการนี้",
