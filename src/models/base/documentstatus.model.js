@@ -12,4 +12,47 @@ export default class DocumentStatusModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+  InitialDataStatusLeadApprove = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusLeadApprove",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  InitialDataStatusLeadDisapproval = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusLeadDisapproval",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  InitialDataStatusWaitFromDirector = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusWaitFromDirector",
+      method: "POST",
+      body: JSON.stringify(data),
+    }); 
+    InitialDataStatusDirectorApprove = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusDirectorApprove",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  InitialDataStatusDirectorDisapproval = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusDirectorDisapproval",
+      method: "POST",
+      body: JSON.stringify(data),
+    });   
+    InitialDataStatusPresidentApprove = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusPresidentApprove",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  InitialDataStatusPresidentDisapproval = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusPresidentDisapproval",
+      method: "POST",
+      body: JSON.stringify(data),
+    }); 
+
 }

@@ -55,10 +55,27 @@ export default class LeaveModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
-
-    getLeaveTableListWaitFromLead = (data) =>
+  getLeaveTableListWaitFromLead = (data) =>
     this.authFetch({
       url: "api/leaveTable/getLeaveTableListWaitFromLead",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  getLeaveTableListWaitFromAdminofficer = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/getLeaveTableListWaitFromAdminofficer",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  getLeaveTableListWaitFromDirector = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/getLeaveTableListWaitFromDirector",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  getLeaveTableListWaitFromPresident = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/getLeaveTableListWaitFromPresident",
       method: "POST",
       body: JSON.stringify(data),
     });

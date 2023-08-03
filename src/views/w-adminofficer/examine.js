@@ -42,7 +42,7 @@ import {
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 const leave_model = new LeaveModel();
-const status_draft_model = new DocumentStatusModel();
+const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
 const assignment_model = new AssignmentModel();
 const address_model = new AddressModel();
@@ -69,6 +69,9 @@ class Update extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      leave_table_uuid: "",
+      lead_reason: "",
+      leadSelected: "",
     };
   }
 
@@ -244,30 +247,9 @@ class Update extends React.Component {
       president_reason: this.state.president_reason,
     };
     console.log("LeaveObject", LeaveObject);
-    const AssignmentObject = {
-      assignment_table_uuid: this.state.assignment_table_uuid,
-      employee_table_uuid: this.state.employee_assignment_uuid,
-      assignment_name: this.state.assignment_name,
-      description: this.state.assignment_description,
-      leave_table_uuid: this.state.leave_table_uuid,
-    };
-    const ContactObject = {
-      contact_telephone: this.state.contact_telephone,
-      contact_email: this.state.contact_email,
-      employee_table_uuid: this.state.employee_assignment_uuid,
-      leave_table_uuid: this.state.leave_table_uuid,
-      address_table_uuid: this.state.address_table_uuid,
-    };
-    const AddressObject = {
-      address_table_uuid: this.state.address_table_uuid,
-      address_detail: this.state.address_detail,
-      sub_district_table_id: this.state.sub_district_table_id,
-      district_table_id: this.state.district_table_id,
-      province_table_id: this.state.province_table_id,
-    };
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
-      text: "ยืนยันลงความเห็น",
+      text: "ยืนยันการตรวจสอบเอกสาร",
       icon: "warning",
       showCancelButton: true,
     }).then(
@@ -275,25 +257,22 @@ class Update extends React.Component {
         value &&
         this.setState({ loading: true }, async () => {
           try {
+            const statuswaitfromdirector = await status_model.InitialDataStatusWaitFromDirector();
+            console.log(statuswaitfromdirector,"statuswaitfromdirector");
+            const document_status_table_uuid = statuswaitfromdirector[0].document_status_table_uuid;
+            console.log(document_status_table_uuid,"document_status_table_uuid");
+            LeaveObject.document_status_table_uuid = document_status_table_uuid;
             const promise1 = leave_model.editLeaveTable(LeaveObject);
-            const promise2 =
-              assignment_model.editAssignmentTable(AssignmentObject);
-            const promise3 = contact_model.editContactTable(ContactObject);
-            const promise4 = address_model.editAddressTable(AddressObject);
-            const [res1, res2, res3, res4] = await Promise.all([
-              promise1,
-              promise2,
-              promise3,
-              promise4,
-            ]);
+            console.log("promise1", promise1);
+            const [res1] = await Promise.all([promise1]);
             //   const { code, error_message, message } = res
-            if (res1 && res2 && res3 && res4) {
+            if (res1) {
               Swal.fire({
-                title: "ลงความเห็นเสร็จสิ้น !",
+                title: "ตรวจสอบเสร็จสิ้น !",
                 text: "",
                 icon: "success",
               }).then(() => {
-                history.push("/leave");
+                history.push("/w-adminofficer");
               });
             } else {
               this.setState({ loading: false }, () => {
@@ -327,7 +306,6 @@ class Update extends React.Component {
     this.setState({
       dayDiff,
     });
-    console.log("dayDiff", dayDiff);
   };
 
   handleRadioChange = (event) => {
@@ -344,6 +322,7 @@ class Update extends React.Component {
       selectedValue === "halfmorning" || "halfafternoon"
         ? new Date().toISOString().substr(0, 10)
         : "";
+
     this.setState({
       selectedValue,
       starttime: defaultStartTime,
@@ -351,20 +330,44 @@ class Update extends React.Component {
       startdate: defaultStartDate,
       enddate: defaultEndDate,
     });
-    console.log("today", defaultStartDate);
   };
 
+//   handleRadioLead = async (event) => {
+//     const leadSelected = event.target.value;
+//     console.log("leadSelected", leadSelected);
+//     try {
+//       const statusleadapprove =
+//         await status_model.InitialDataStatusLeadApprove();
+//       const statusleaddisapproval =
+//         await status_model.InitialDataStatusLeadDisapproval();
+//       const leadApprove =
+//         leadSelected === "approve"
+//           ? statusleadapprove[0].document_status_table_uuid
+//           : "";
+//       const leadDisapproval =
+//         leadSelected === "disapproval"
+//           ? statusleaddisapproval[0].document_status_table_uuid
+//           : "";
+//       this.setState({
+//         leadSelected,
+//         document_status_table_uuid: leadApprove || leadDisapproval,
+//       });
+//     } catch (error) {}
+//   };
   handleTimeChange = (event) => {
     this.setState({
       starttime: event.target.value,
       endtime: event.target.value,
       startdate: event.target.value,
       enddate: event.target.value,
+    //   document_status_table_uuid: event.target.value,
     });
   };
+
   render() {
     const { page, rowsPerPage } = this.state;
-    const { selectedValue, dayDiff } = this.state;
+    const { selectedValue, dayDiff, leadSelected } = this.state;
+
     return (
       <div
         className="site-layout"
@@ -386,7 +389,7 @@ class Update extends React.Component {
                       fontSize: "20px",
                     }}
                   >
-                    แก้ไขข้อมูลการลา
+                    ตรวจสอบจำนวนวันลา
                   </label>
                 </Grid>
               </Grid>
@@ -556,6 +559,8 @@ class Update extends React.Component {
                       this.setState({ description: e.target.value })
                     }
                     disabled
+                    multiline
+                    rows={4}
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -574,349 +579,334 @@ class Update extends React.Component {
                     disabled
                   />
                 </Grid>
-                <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                  <Grid item xs={12}>
-                    <label
-                      style={{
-                        marginTop: "1rem",
-                        marginLeft: "1rem",
-                        fontSize: "20px",
-                      }}
-                    >
-                      การมอบหมายงาน
-                    </label>
-                  </Grid>
+              </Grid>
+              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                      fontSize: "20px",
+                    }}
+                  >
+                    การมอบหมายงาน
+                  </label>
                 </Grid>
-                <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                  <Grid item md={3} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>
-                      ผู้ได้รับมอบหมายงาน
-                    </label>
-                    <Select
-                      style={{ marginTop: ".5rem" }}
-                      fullWidth
-                      required
-                      id=""
-                      name=""
-                      value={this.state.employee_assignment_uuid || ""}
-                      onChange={(e) =>
-                        this.setState({
-                          employee_assignment_uuid: e.target.value,
-                        })
-                      }
-                      disabled
-                    >
-                      {this.state.EmployeeDropDown.map((option) => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </Grid>
-                  <Grid item md={3} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>งานที่มอบหมาย</label>
-                    <TextField
-                      style={{ marginTop: ".5rem" }}
-                      margin="normal"
-                      fullWidth
-                      required
-                      id=""
-                      name=""
-                      value={this.state.assignment_name}
-                      onChange={(e) => {
-                        this.setState({ assignment_name: e.target.value });
-                      }}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item md={3} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>รายละเอียด</label>
-                    <TextField
-                      style={{ marginTop: ".5rem" }}
-                      margin="normal"
-                      fullWidth
-                      required
-                      id=""
-                      name=""
-                      value={this.state.assignment_description}
-                      onChange={(e) =>
-                        this.setState({
-                          assignment_description: e.target.value,
-                        })
-                      }
-                      disabled
-                      multiline
-                      rows={4}
-                    />
-                  </Grid>
-                  <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                    <Grid item xs={12}>
-                      <label
-                        style={{
-                          marginTop: "1rem",
-                          marginLeft: "1rem",
-                          fontSize: "20px",
-                        }}
-                      >
-                        การติดต่อ
-                      </label>
-                    </Grid>
-                  </Grid>
-                  <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                    <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>ที่อยู่</label>
-                      <TextField
-                        style={{ marginTop: ".5rem" }}
-                        margin="normal"
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.address_detail}
-                        onChange={(e) => {
-                          this.setState({ address_detail: e.target.value });
-                        }}
-                        multiline
-                        rows={4}
-                        disabled
-                      />
-                    </Grid>
-                    <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>จังหวัด</label>
-                      <Select
-                        style={{ marginTop: ".5rem" }}
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.province_table_id || ""}
-                        onChange={(e) => {
-                          this.setState(
-                            { province_table_id: e.target.value },
-                            () => {
-                              this.handDistrict(e.target.value);
-                            }
-                          );
-                        }}
-                        disabled
-                      >
-                        {this.state.province.map((option) => (
-                          <MenuItem key={option.value} value={option.value}>
-                            {option.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </Grid>
-                    <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>อำเภอ</label>
-                      <Select
-                        style={{ marginTop: ".5rem" }}
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.district_table_id || ""}
-                        onChange={(e) => {
-                          this.setState(
-                            { district_table_id: e.target.value },
-                            () => {
-                              this.handSubDistrict(e.target.value);
-                            }
-                          );
-                        }}
-                        disabled
-                      >
-                        {this.state.district.map((option) => (
-                          <MenuItem key={option.value} value={option.value}>
-                            {option.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </Grid>
-                    <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>ตำบล</label>
-                      <Select
-                        style={{ marginTop: ".5rem" }}
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.sub_district_table_id || ""}
-                        onChange={(e) => {
-                          this.setState(
-                            { sub_district_table_id: e.target.value },
-                            () => {
-                              this.handZipCode(e.target.value);
-                            }
-                          );
-                        }}
-                        disabled
-                      >
-                        {this.state.sub_district.map((option) => (
-                          <MenuItem key={option.value} value={option.value}>
-                            {option.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </Grid>
-                    <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>รหัสไปรษณีย์</label>
-                      <TextField
-                        style={{ marginTop: ".5rem" }}
-                        margin="normal"
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.zip_code.zip_code || ""}
-                        // onChange={(e) => {
-                        //   this.setState({ zip_code: e.target.value });
-                        // }}
-                        disabled
-                      />
-                    </Grid>
-                    <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>โทรศัพท์</label>
-                      <TextField
-                        style={{ marginTop: ".5rem" }}
-                        margin="normal"
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.contact_telephone}
-                        onChange={(e) =>
-                          this.setState({ contact_telephone: e.target.value })
+              </Grid>
+              <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>
+                    ผู้ได้รับมอบหมายงาน
+                  </label>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.employee_assignment_uuid || ""}
+                    onChange={(e) =>
+                      this.setState({
+                        employee_assignment_uuid: e.target.value,
+                      })
+                    }
+                    disabled
+                  >
+                    {this.state.EmployeeDropDown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>งานที่มอบหมาย</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.assignment_name}
+                    onChange={(e) => {
+                      this.setState({ assignment_name: e.target.value });
+                    }}
+                    disabled
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.assignment_description}
+                    onChange={(e) =>
+                      this.setState({
+                        assignment_description: e.target.value,
+                      })
+                    }
+                    disabled
+                    multiline
+                    rows={4}
+                  />
+                </Grid>
+              </Grid>
+              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                      fontSize: "20px",
+                    }}
+                  >
+                    การติดต่อ
+                  </label>
+                </Grid>
+              </Grid>
+              <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>ที่อยู่</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.address_detail}
+                    onChange={(e) => {
+                      this.setState({ address_detail: e.target.value });
+                    }}
+                    multiline
+                    rows={4}
+                    disabled
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>จังหวัด</label>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.province_table_id || ""}
+                    onChange={(e) => {
+                      this.setState(
+                        { province_table_id: e.target.value },
+                        () => {
+                          this.handDistrict(e.target.value);
                         }
-                        disabled
-                      />
-                    </Grid>
-                    <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>อีเมล</label>
-                      <TextField
-                        style={{ marginTop: ".5rem" }}
-                        margin="normal"
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.contact_email}
-                        onChange={(e) =>
-                          this.setState({ contact_email: e.target.value })
+                      );
+                    }}
+                    disabled
+                  >
+                    {this.state.province.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>อำเภอ</label>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.district_table_id || ""}
+                    onChange={(e) => {
+                      this.setState(
+                        { district_table_id: e.target.value },
+                        () => {
+                          this.handSubDistrict(e.target.value);
                         }
-                        disabled
-                      />
-                    </Grid>
-                  </Grid>
-                  <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                    <Grid item xs={12}>
-                      <label
-                        style={{
-                          marginTop: "1rem",
-                          marginLeft: "1rem",
-                          fontSize: "20px",
-                        }}
-                      >
-                        ลงความเห็น
-                      </label>
-                    </Grid>
-                    <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                      <Grid item md={3} sm={6} xs={12}>
-                        <label style={{ textAlign: "left" }}>
-                          ความเห็นหัวหน้าฝ่าย
-                        </label>
-                        <TextField
-                          style={{ marginTop: ".5rem" }}
-                          margin="normal"
-                          fullWidth
-                          required
-                          id=""
-                          name=""
-                          value={this.state.lead_reason}
-                          onChange={(e) =>
-                            this.setState({
-                              lead_reason: e.target.value,
-                            })
-                          }
-                          multiline
-                          rows={4}
-                        />
-                      </Grid>
-                      <Grid item md={3} sm={6} xs={12}>
-                        <label style={{ textAlign: "left" }}>
-                          ความเห็นผู้อำนวยการฯ
-                        </label>
-                        <TextField
-                          style={{ marginTop: ".5rem" }}
-                          margin="normal"
-                          fullWidth
-                          required
-                          id=""
-                          name=""
-                          value={this.state.director_reason}
-                          onChange={(e) =>
-                            this.setState({
-                              director_reason: e.target.value,
-                            })
-                          }
-                          multiline
-                          rows={4}
-                        />
-                      </Grid>
-                      <Grid item md={3} sm={6} xs={12}>
-                        <label style={{ textAlign: "left" }}>
-                          ความเห็นนายกฯ
-                        </label>
-                        <TextField
-                          style={{ marginTop: ".5rem" }}
-                          margin="normal"
-                          fullWidth
-                          required
-                          id=""
-                          name=""
-                          value={this.state.president_reason}
-                          onChange={(e) =>
-                            this.setState({
-                              president_reason: e.target.value,
-                            })
-                          }
-                          multiline
-                          rows={4}
-                        />
-                      </Grid>
-                    </Grid>
-                  </Grid>
+                      );
+                    }}
+                    disabled
+                  >
+                    {this.state.district.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 </Grid>
-
-                <Grid container spacing={1}>
-                  <Grid item md={5} sm={3} xs={3}></Grid>
-                  <Grid item md={1} sm={3} xs={3}>
-                    <Button
-                      fullWidth
-                      color="success"
-                      type="submit"
-                      variant="contained"
-                      // endIcon={<SendIcon />}
-                      sx={{ margin: 2 }}
-                      onClick={this._onSubmit}
-                    >
-                      บันทึก
-                    </Button>
-                  </Grid>
-                  <Grid item md={1} sm={3} xs={3}>
-                    <Button
-                      fullWidth
-                      color="error"
-                      variant="contained"
-                      component={Link}
-                      to="/leave-approve-for-lead"
-                      sx={{ margin: 2 }}
-                    >
-                      ปิด
-                    </Button>
-                  </Grid>
-                  <Grid item md={5} sm={3} xs={3}></Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>ตำบล</label>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.sub_district_table_id || ""}
+                    onChange={(e) => {
+                      this.setState(
+                        { sub_district_table_id: e.target.value },
+                        () => {
+                          this.handZipCode(e.target.value);
+                        }
+                      );
+                    }}
+                    disabled
+                  >
+                    {this.state.sub_district.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>รหัสไปรษณีย์</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.zip_code.zip_code || ""}
+                    // onChange={(e) => {
+                    //   this.setState({ zip_code: e.target.value });
+                    // }}
+                    disabled
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>โทรศัพท์</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.contact_telephone}
+                    onChange={(e) =>
+                      this.setState({ contact_telephone: e.target.value })
+                    }
+                    disabled
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>อีเมล</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.contact_email}
+                    onChange={(e) =>
+                      this.setState({ contact_email: e.target.value })
+                    }
+                    disabled
+                  />
+                </Grid>
+              </Grid>
+              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                      fontSize: "20px",
+                    }}
+                  >
+                    ลงความเห็น
+                  </label>
+                </Grid>
+              </Grid>
+              <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                {/* <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>
+                    ตรวจสอบอนุมัติการลา
+                    <span style={{ color: "red" }}> *</span>
+                  </label>
+                  <RadioGroup
+                    name="use-radio-group"
+                    defaultValue=""
+                    value={leadSelected}
+                    onChange={this.handleRadioLead}
+                    id="required"
+                    asterisk
+                  >
+                    <FormControlLabel
+                      value="approve"
+                      label="อนุมัติ"
+                      control={<Radio />}
+                    />
+                    <FormControlLabel
+                      value="disapproval"
+                      label="ไม่อนุมัติ"
+                      control={<Radio />}
+                    />
+                  </RadioGroup>
+                </Grid> */}
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>
+                    ความเห็นหัวหน้าฝ่าย
+                    <span style={{ color: "red" }}> *</span>
+                  </label>
+                  <TextField
+                    asterisk
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.lead_reason}
+                    onChange={(e) =>
+                      this.setState({
+                        lead_reason: e.target.value,
+                      })
+                    }
+                    multiline
+                    rows={4}
+                    disabled
+                  />
+                </Grid>
+              </Grid>
+              <Grid container spacing={1}>
+                <Grid item md={5} sm={4} xs={false}></Grid>
+                <Grid item md={1} sm={2} xs={5}>
+                  <Button
+                    fullWidth
+                    color="success"
+                    type="submit"
+                    variant="contained"
+                    // endIcon={<SendIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={this._onSubmit}
+                  >
+                    บันทึก
+                  </Button>
+                </Grid>
+                <Grid item md={1} sm={2} xs={5}>
+                  <Button
+                    fullWidth
+                    color="error"
+                    variant="contained"
+                    component={Link}
+                    to="/w-adminofficer"
+                    sx={{ margin: 2 }}
+                  >
+                    ปิด
+                  </Button>
+                </Grid>
+                <Grid item md={5} sm={4} xs={false}></Grid>
               </Grid>
             </Card>
           </Box>

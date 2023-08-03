@@ -16,12 +16,10 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
-import { EmployeeModel } from "../../models";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import { LeaveModel, AssignmentModel } from "../../models";
 const leave_model = new LeaveModel();
-const assignment_model = new AssignmentModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -33,7 +31,7 @@ class StickyHeadTable extends React.Component {
     super(props);
     this.state = {
       leave: [],
-      assignment: [],
+      statusforlead: [],
       page: 0,
       rowsPerPage: 10,
     };
@@ -56,16 +54,14 @@ class StickyHeadTable extends React.Component {
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
       let leave = await leave_model.getLeaveTableList();
-      let assignment = await assignment_model.getAssignmentTableList();
       let statusforlead = await leave_model.getLeaveTableListWaitFromLead();
       this.setState({
         leave,
-        assignment,
-        statusforlead
+        statusforlead,
       });
     });
 
-  _onDelete = (code, assignment) => {
+  _onDelete = (code) => {
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลบรายการนี้",
@@ -78,11 +74,8 @@ class StickyHeadTable extends React.Component {
           const promise1 = await leave_model.deleteLeaveTable({
             primaryKey: code,
           });
-          const promise2 = await assignment_model.deleteAssignmentTable({
-            primaryKey: assignment,
-          });
-          const [res1, res2] = await Promise.all([promise1, promise2]);
-          if (res1 && res2) {
+          const [res1] = await Promise.all([promise1]);
+          if (res1) {
             Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" });
             this._fetchData();
           } else {
@@ -119,8 +112,7 @@ class StickyHeadTable extends React.Component {
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 <TableRow>
-                  <TableCell align="center">ชื่อ</TableCell>
-                  <TableCell align="center">นามสกุล</TableCell>
+                  <TableCell align="center">ชื่อ-สกุล</TableCell>
                   <TableCell align="center">วันที่ลาเริ่มต้น</TableCell>
                   <TableCell align="center">เวลาลาเริ่มต้น</TableCell>
                   <TableCell align="center">วันที่ลาสิ้นสุด</TableCell>
@@ -131,7 +123,7 @@ class StickyHeadTable extends React.Component {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {Array.isArray(this.state.statusforlead) 
+                {Array.isArray(this.state.statusforlead)
                   ? this.state.statusforlead
                       .slice(
                         page * rowsPerPage,
@@ -146,10 +138,7 @@ class StickyHeadTable extends React.Component {
                             key={index}
                           >
                             <TableCell align="center">
-                              {row.first_name}
-                            </TableCell>
-                            <TableCell align="center">
-                              {row.last_name}
+                              {`${row.first_name} ${row.last_name}`}
                             </TableCell>
                             <TableCell align="center">
                               {row.startdate}
@@ -165,16 +154,16 @@ class StickyHeadTable extends React.Component {
                             <TableCell align="center">
                               {row.status_name}
                             </TableCell>
-                            <TableCell align="center">                             
-                                  <IconButton
-                                    aria-label="edit"
-                                    color="warning"
-                                    title="ข้อมูลการลา"
-                                    component={Link}
-                                    to={`/leave-approve-for-lead/approve/${row.leave_table_uuid}`}
-                                  >
-                                    <EditIcon />
-                                  </IconButton>                                                                        
+                            <TableCell align="center">
+                              <IconButton
+                                aria-label="edit"
+                                color="warning"
+                                title="ข้อมูลการลา"
+                                component={Link}
+                                to={`/w-lead/approve/${row.leave_table_uuid}`}
+                              >
+                                <EditIcon />
+                              </IconButton>
                             </TableCell>
                           </TableRow>
                         );
@@ -186,7 +175,7 @@ class StickyHeadTable extends React.Component {
           <TablePagination
             rowsPerPageOptions={[10, 25, 100]}
             component="div"
-            count={this.state.leave.length}
+            count={this.state.statusforlead.length}
             rowsPerPage={rowsPerPage}
             page={page}
             onPageChange={this.handleChangePage}

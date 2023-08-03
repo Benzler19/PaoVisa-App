@@ -127,8 +127,7 @@ class StickyHeadTable extends React.Component {
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 <TableRow>
-                  <TableCell align="center">ชื่อ</TableCell>
-                  <TableCell align="center">นามสกุล</TableCell>
+                  <TableCell align="center">ชื่อ-สกุล</TableCell>
                   <TableCell align="center">วันที่ลาเริ่มต้น</TableCell>
                   <TableCell align="center">เวลาลาเริ่มต้น</TableCell>
                   <TableCell align="center">วันที่ลาสิ้นสุด</TableCell>
@@ -156,10 +155,7 @@ class StickyHeadTable extends React.Component {
                             key={index}
                           >
                             <TableCell align="center">
-                              {row.first_name}
-                            </TableCell>
-                            <TableCell align="center">
-                              {row.last_name}
+                            {`${row.first_name} ${row.last_name}`}
                             </TableCell>
                             <TableCell align="center">
                               {row.startdate}
