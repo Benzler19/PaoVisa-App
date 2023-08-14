@@ -29,8 +29,8 @@ export default class DocumentStatusModel extends BaseFetch {
       url: "api/documentStatusTable/InitialDataStatusWaitFromDirector",
       method: "POST",
       body: JSON.stringify(data),
-    }); 
-    InitialDataStatusDirectorApprove = (data) =>
+    });
+  InitialDataStatusDirectorApprove = (data) =>
     this.authFetch({
       url: "api/documentStatusTable/InitialDataStatusDirectorApprove",
       method: "POST",
@@ -41,8 +41,8 @@ export default class DocumentStatusModel extends BaseFetch {
       url: "api/documentStatusTable/InitialDataStatusDirectorDisapproval",
       method: "POST",
       body: JSON.stringify(data),
-    });   
-    InitialDataStatusPresidentApprove = (data) =>
+    });
+  InitialDataStatusPresidentApprove = (data) =>
     this.authFetch({
       url: "api/documentStatusTable/InitialDataStatusPresidentApprove",
       method: "POST",
@@ -53,6 +53,17 @@ export default class DocumentStatusModel extends BaseFetch {
       url: "api/documentStatusTable/InitialDataStatusPresidentDisapproval",
       method: "POST",
       body: JSON.stringify(data),
-    }); 
-
+    });
+  InitialDataStatusComplete = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusComplete",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  InitialDataStatusCancel = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusCancel",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }

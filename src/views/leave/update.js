@@ -99,6 +99,7 @@ class Update extends React.Component {
         first_name,
         last_name,
         description,
+        day_diff
       } = leave;
       console.log("leave", leave);
       let assignment = await assignment_model.getAssignmentTableByLeave({
@@ -157,6 +158,7 @@ class Update extends React.Component {
         enddate,
         starttime,
         endtime,
+        day_diff,
         employee_table_uuid,
         first_name,
         last_name,
@@ -410,13 +412,13 @@ class Update extends React.Component {
     const checkStartDate = new Date(this.state.startdate);
     const checkEndDate = new Date(this.state.enddate);
     var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
-    var dayDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
+    var day_diff = Math.floor(timeDiff / (1000 * 3600 * 24));
     console.log("checkStartDate", checkStartDate);
     console.log("checkEndDate", checkEndDate);
     this.setState({
-      dayDiff,
+      day_diff,
     });
-    console.log("dayDiff", dayDiff);
+    console.log("day_diff", day_diff);
   };
 
   handleRadioChange = (event) => {
@@ -441,7 +443,7 @@ class Update extends React.Component {
       endtime: defaultEndTime,
       startdate: defaultStartDate,
       enddate: defaultEndDate,
-      dayDiff: halfDay,
+      day_diff: halfDay,
     });
   };
 
@@ -451,12 +453,12 @@ class Update extends React.Component {
       endtime: event.target.value,
       startdate: event.target.value,
       enddate: event.target.value,
-      dayDiff: event.target.value,
+      day_diff: event.target.value,
     });
   };
   render() {
     const { page, rowsPerPage } = this.state;
-    const { selectedValue, dayDiff } = this.state;
+    const { selectedValue, day_diff } = this.state;
     return (
       <div
         className="site-layout"
@@ -650,9 +652,9 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={dayDiff}
+                    value={day_diff}
                     onChange={(e) => {
-                      this.setState({ dayDiff: e.target.value });
+                      this.setState({ day_diff: e.target.value });
                     }}
                     disabled
                   />

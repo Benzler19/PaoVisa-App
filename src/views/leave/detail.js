@@ -39,10 +39,11 @@ import {
   SubDistrictModel,
   DistrictModel,
   ProvinceModel,
+  CancelModel,
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 const leave_model = new LeaveModel();
-const status_draft_model = new DocumentStatusModel();
+const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
 const assignment_model = new AssignmentModel();
 const address_model = new AddressModel();
@@ -50,13 +51,14 @@ const contact_model = new ContactModel();
 const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
+const cancel_model = new CancelModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
   return { name, code, population, size, density };
 }
 
-class Update extends React.Component {
+class Detail extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -100,8 +102,8 @@ class Update extends React.Component {
         lead_reason,
         director_reason,
         president_reason,
+        day_diff,
       } = leave;
-      console.log("leave", leave);
       let assignment = await assignment_model.getAssignmentTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -111,7 +113,6 @@ class Update extends React.Component {
         assignment_name,
         description: assignment_description,
       } = assignment;
-      console.log("assignment", assignment);
       let contact = await contact_model.getContactTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -121,7 +122,6 @@ class Update extends React.Component {
         contact_telephone,
         contact_email,
       } = contact;
-      console.log("contact", contact);
       let address = await address_model.getAddressTableById({
         primaryKey: address_table_uuid,
       });
@@ -131,7 +131,19 @@ class Update extends React.Component {
         district_table_id,
         sub_district_table_id,
       } = address;
-      console.log("address", address);
+      let cancel = await cancel_model.getCancelTableByLeave({
+        primaryKey: leave_table_uuid,
+      });
+      const {
+        cancel_table_uuid,
+        new_startdate,
+        new_enddate,
+        new_starttime,
+        new_endtime,
+        new_daydiff,
+        cancel_description,
+      } = cancel;
+      console.log("cancel", cancel);
       let province = await province_model.getProvinceDropDown();
       let district = await district_model.getDistrictDropdownByProvince({
         primaryKey: address.province_table_id,
@@ -147,8 +159,6 @@ class Update extends React.Component {
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
-        leave,
-        assignment,
         status_name,
         status_code,
         leave_table_uuid,
@@ -162,6 +172,7 @@ class Update extends React.Component {
         last_name,
         document_status_table_uuid,
         description,
+        day_diff,
         assignment_table_uuid,
         employee_assignment_uuid,
         assignment_name,
@@ -181,6 +192,13 @@ class Update extends React.Component {
         lead_reason,
         director_reason,
         president_reason,
+        cancel_table_uuid,
+        new_startdate,
+        new_enddate,
+        new_starttime,
+        new_endtime,
+        cancel_description,
+        new_daydiff,
       });
     });
 
@@ -226,108 +244,15 @@ class Update extends React.Component {
     });
   };
 
-  _onSubmit = (e) => {
-    e.preventDefault();
-    const { history } = this.props;
-    const LeaveObject = {
-      leave_table_uuid: this.state.leave_table_uuid,
-      leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: this.state.startdate,
-      enddate: this.state.enddate,
-      starttime: this.state.starttime,
-      endtime: this.state.endtime,
-      employee_table_uuid: this.state.employee_table_uuid,
-      document_status_table_uuid: this.state.document_status_table_uuid,
-      description: this.state.description,
-      lead_reason: this.state.lead_reason,
-      director_reason: this.state.director_reason,
-      president_reason: this.state.president_reason,
-    };
-    console.log("LeaveObject", LeaveObject);
-    const AssignmentObject = {
-      assignment_table_uuid: this.state.assignment_table_uuid,
-      employee_table_uuid: this.state.employee_assignment_uuid,
-      assignment_name: this.state.assignment_name,
-      description: this.state.assignment_description,
-      leave_table_uuid: this.state.leave_table_uuid,
-    };
-    const ContactObject = {
-      contact_telephone: this.state.contact_telephone,
-      contact_email: this.state.contact_email,
-      employee_table_uuid: this.state.employee_assignment_uuid,
-      leave_table_uuid: this.state.leave_table_uuid,
-      address_table_uuid: this.state.address_table_uuid,
-    };
-    const AddressObject = {
-      address_table_uuid: this.state.address_table_uuid,
-      address_detail: this.state.address_detail,
-      sub_district_table_id: this.state.sub_district_table_id,
-      district_table_id: this.state.district_table_id,
-      province_table_id: this.state.province_table_id,
-    };
-    Swal.fire({
-      title: "คุณแน่ใจหรือไม่ ?",
-      text: "ยืนยันลงความเห็น",
-      icon: "warning",
-      showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          try {
-            const promise1 = leave_model.editLeaveTable(LeaveObject);
-            const promise2 =
-              assignment_model.editAssignmentTable(AssignmentObject);
-            const promise3 = contact_model.editContactTable(ContactObject);
-            const promise4 = address_model.editAddressTable(AddressObject);
-            const [res1, res2, res3, res4] = await Promise.all([
-              promise1,
-              promise2,
-              promise3,
-              promise4,
-            ]);
-            //   const { code, error_message, message } = res
-            if (res1 && res2 && res3 && res4) {
-              Swal.fire({
-                title: "ลงความเห็นเสร็จสิ้น !",
-                text: "",
-                icon: "success",
-              }).then(() => {
-                history.push("/leave");
-              });
-            } else {
-              this.setState({ loading: false }, () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                });
-              });
-            }
-          } catch (error) {
-            this.setState({ loading: false }, () => {
-              Swal.fire({
-                title: "เกิดข้อผิดพลาด !",
-                text: "ไม่สามารถดำเนินการได้ !",
-                icon: "error",
-              });
-            });
-          }
-        })
-    );
-  };
-
   calculateLeaveDays = () => {
     const checkStartDate = new Date(this.state.startdate);
     const checkEndDate = new Date(this.state.enddate);
     var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
-    var dayDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
-    console.log("checkStartDate", checkStartDate);
-    console.log("checkEndDate", checkEndDate);
+    var day_diff = Math.floor(timeDiff / (1000 * 3600 * 24));
     this.setState({
-      dayDiff,
+      day_diff,
     });
-    console.log("dayDiff", dayDiff);
+    console.log("day_diff", day_diff);
   };
 
   handleRadioChange = (event) => {
@@ -362,9 +287,22 @@ class Update extends React.Component {
       enddate: event.target.value,
     });
   };
+
+  statusCancel = async () => {
+    try {
+      const cancelData = await status_model.InitialDataStatusCancel();
+      const status_cancel = cancelData[0].document_status_table_uuid;
+      console.log("cancelData", cancelData);
+      console.log("status_cancel", status_cancel);
+      this.setState({
+        status_cancel,
+      });
+    } catch (error) {}
+  };
+
   render() {
     const { page, rowsPerPage } = this.state;
-    const { selectedValue, dayDiff } = this.state;
+    const { selectedValue, day_diff } = this.state;
     return (
       <div
         className="site-layout"
@@ -555,6 +493,8 @@ class Update extends React.Component {
                     onChange={(e) =>
                       this.setState({ description: e.target.value })
                     }
+                    multiline
+                    rows={4}
                     disabled
                   />
                 </Grid>
@@ -567,9 +507,9 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={dayDiff}
+                    value={day_diff}
                     onChange={(e) => {
-                      this.setState({ dayDiff: e.target.value });
+                      this.setState({ day_diff: e.target.value });
                     }}
                     disabled
                   />
@@ -889,7 +829,156 @@ class Update extends React.Component {
                   />
                 </Grid>
               </Grid>
-              <Grid container spacing={1} justifyContent="center" alignItems="center">
+              {this.state.document_status_table_uuid ===
+                "cf08bc12-d025-44a9-b550-96e7a71cc614" && (
+                <>
+                  <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                    <Grid item xs={12}>
+                      <label
+                        style={{
+                          marginTop: "1rem",
+                          marginLeft: "1rem",
+                          fontSize: "20px",
+                        }}
+                      >
+                        ยกเลิกการลา
+                      </label>
+                    </Grid>
+                  </Grid>
+                  <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>
+                        วันที่ลาเริ่มต้น
+                      </label>
+                      <TextField
+                        type="date"
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.new_startdate}
+                        onChange={(e) => {
+                          this.setState(
+                            { new_startdate: e.target.value },
+                            () => {
+                              this.calculateLeaveDays();
+                            }
+                          );
+                        }}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>
+                        วันที่ลาสิ้นสุด
+                      </label>
+                      <TextField
+                        type="date"
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.new_enddate}
+                        onChange={(e) => {
+                          this.setState({ new_enddate: e.target.value }, () => {
+                            this.calculateLeaveDays();
+                          });
+                        }}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>
+                        เวลาลาเริ่มต้น
+                      </label>
+                      <TextField
+                        type="time"
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.new_starttime}
+                        onChange={(e) => {
+                          this.setState(
+                            { new_starttime: e.target.value },
+                            () => {
+                              this.calculateLeaveDays();
+                            }
+                          );
+                        }}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
+                      <TextField
+                        type="time"
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.new_endtime}
+                        onChange={(e) => {
+                          this.setState({ new_endtime: e.target.value }, () => {
+                            this.calculateLeaveDays();
+                          });
+                        }}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                      <TextField
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.cancel_description}
+                        onChange={(e) =>
+                          this.setState({
+                            cancel_description: e.target.value,
+                          })
+                        }
+                        multiline
+                        rows={4}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>จำนวนวันลา</label>
+                      <TextField
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.new_daydiff}
+                        onChange={(e) => {
+                          this.setState({ new_daydiff: e.target.value });
+                        }}
+                        disabled
+                      />
+                    </Grid>
+                  </Grid>
+                </>
+              )}
+              <Grid
+                container
+                spacing={1}
+                justifyContent="center"
+                alignItems="center"
+              >
                 {/* <Grid item md={5} sm={3} xs={3}></Grid> */}
                 <Grid item>
                   <Button
@@ -913,4 +1002,4 @@ class Update extends React.Component {
   }
 }
 
-export default Update;
+export default Detail;

@@ -267,7 +267,6 @@ class Update extends React.Component {
         this.setState({ loading: true }, async () => {
           try {
             const promise1 = leave_model.editLeaveTable(LeaveObject);
-            console.log("promise1", promise1);
             const [res1] = await Promise.all([promise1]);
             //   const { code, error_message, message } = res
             if (res1) {
@@ -341,9 +340,9 @@ class Update extends React.Component {
     console.log("presidentelected", presidentSelected);
     try {
       const statuspresidentapprove =
-        await status_model.InitialDataStatusPresidentApprove();
+        await status_model.InitialDataStatusComplete();
       const statuspresidentdisapproval =
-        await status_model.InitialDataStatusPresidentDisapproval();
+        await status_model.InitialDataStatusComplete();
       const presidentApprove =
         presidentSelected === "approve"
           ? statuspresidentapprove[0].document_status_table_uuid

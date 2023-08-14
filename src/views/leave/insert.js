@@ -67,7 +67,7 @@ class Insert extends React.Component {
       rowsPerPage: 10,
       statusdraft: [],
       EmployeeDropDown: [],
-      dayDiff: "",
+      day_diff: "",
       sub_district: [],
       district: [],
       province: [],
@@ -210,13 +210,12 @@ class Insert extends React.Component {
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
       document_status_table_uuid: this.state.document_status_table_uuid,
+      day_diff: this.state.day_diff,
       employee_assignment_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
       assignment_description: this.state.assignment_description,
-      contact_table_uuid: this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
-      address_table_uuid: this.state.address_table_uuid,
       address_detail: this.state.address_detail,
       province_table_id: this.state.province_table_id,
       district_table_id: this.state.district_table_id,
@@ -272,15 +271,13 @@ class Insert extends React.Component {
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
+      day_diff: this.state.day_diff,
       document_status_table_uuid: this.state.document_status_table_uuid,
       employee_assignment_uuid: this.state.employee_assignment_uuid,
-      assignment_table_uuid: this.state.assignment_table_uuid,
       assignment_name: this.state.assignment_name,
       assignment_description: this.state.assignment_description,
-      contact_table_uuid: this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
-      address_table_uuid: this.state.address_table_uuid,
       address_detail: this.state.address_detail,
       province_table_id: this.state.province_table_id,
       district_table_id: this.state.district_table_id,
@@ -335,9 +332,12 @@ class Insert extends React.Component {
     const checkStartDate = new Date(this.state.startdate);
     const checkEndDate = new Date(this.state.enddate);
     var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
-    var dayDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
+    var halfDay = Math.floor(timeDiff / (1000 * 3600 * 24));
+    halfDay = halfDay + 1;
+    const day_diff = halfDay
     this.setState({
-      dayDiff,
+      halfDay,
+      day_diff
     });
   };
 
@@ -357,6 +357,7 @@ class Insert extends React.Component {
         : "";
     const halfDay =
       selectedValue === "halfmorning" || "halfafternoon" ? "ลาครึ่งวัน" : "";
+    const day_diff = selectedValue === "halfmorning" || "halfafternoon" ? "0.5" : "0";
 
     this.setState({
       selectedValue,
@@ -364,7 +365,9 @@ class Insert extends React.Component {
       endtime: defaultEndTime,
       startdate: defaultStartDate,
       enddate: defaultEndDate,
-      dayDiff: halfDay,
+      halfDay,
+      day_diff
+      
     });
   };
 
@@ -374,13 +377,13 @@ class Insert extends React.Component {
       endtime: event.target.value,
       startdate: event.target.value,
       enddate: event.target.value,
-      dayDiff: event.target.value,
+      day_diff: event.target.value,
     });
   };
 
   render() {
     const { page, rowsPerPage } = this.state;
-    const { selectedValue, dayDiff } = this.state;
+    const { selectedValue, halfDay } = this.state;
     return (
       <div
         className="site-layout"
@@ -579,9 +582,9 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={dayDiff}
+                    value={halfDay}
                     onChange={(e) => {
-                      this.setState({ dayDiff: e.target.value });
+                      this.setState({ day_diff: e.target.value });
                     }}
                     disabled
                   />

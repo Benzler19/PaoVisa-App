@@ -258,9 +258,7 @@ class Update extends React.Component {
         this.setState({ loading: true }, async () => {
           try {
             const statuswaitfromdirector = await status_model.InitialDataStatusWaitFromDirector();
-            console.log(statuswaitfromdirector,"statuswaitfromdirector");
             const document_status_table_uuid = statuswaitfromdirector[0].document_status_table_uuid;
-            console.log(document_status_table_uuid,"document_status_table_uuid");
             LeaveObject.document_status_table_uuid = document_status_table_uuid;
             const promise1 = leave_model.editLeaveTable(LeaveObject);
             console.log("promise1", promise1);
@@ -332,28 +330,6 @@ class Update extends React.Component {
     });
   };
 
-//   handleRadioLead = async (event) => {
-//     const leadSelected = event.target.value;
-//     console.log("leadSelected", leadSelected);
-//     try {
-//       const statusleadapprove =
-//         await status_model.InitialDataStatusLeadApprove();
-//       const statusleaddisapproval =
-//         await status_model.InitialDataStatusLeadDisapproval();
-//       const leadApprove =
-//         leadSelected === "approve"
-//           ? statusleadapprove[0].document_status_table_uuid
-//           : "";
-//       const leadDisapproval =
-//         leadSelected === "disapproval"
-//           ? statusleaddisapproval[0].document_status_table_uuid
-//           : "";
-//       this.setState({
-//         leadSelected,
-//         document_status_table_uuid: leadApprove || leadDisapproval,
-//       });
-//     } catch (error) {}
-//   };
   handleTimeChange = (event) => {
     this.setState({
       starttime: event.target.value,
@@ -366,7 +342,7 @@ class Update extends React.Component {
 
   render() {
     const { page, rowsPerPage } = this.state;
-    const { selectedValue, dayDiff, leadSelected } = this.state;
+    const { selectedValue, dayDiff } = this.state;
 
     return (
       <div
@@ -829,31 +805,6 @@ class Update extends React.Component {
                 </Grid>
               </Grid>
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                {/* <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>
-                    ตรวจสอบอนุมัติการลา
-                    <span style={{ color: "red" }}> *</span>
-                  </label>
-                  <RadioGroup
-                    name="use-radio-group"
-                    defaultValue=""
-                    value={leadSelected}
-                    onChange={this.handleRadioLead}
-                    id="required"
-                    asterisk
-                  >
-                    <FormControlLabel
-                      value="approve"
-                      label="อนุมัติ"
-                      control={<Radio />}
-                    />
-                    <FormControlLabel
-                      value="disapproval"
-                      label="ไม่อนุมัติ"
-                      control={<Radio />}
-                    />
-                  </RadioGroup>
-                </Grid> */}
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>
                     ความเห็นหัวหน้าฝ่าย

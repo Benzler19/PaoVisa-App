@@ -844,7 +844,6 @@ class Update extends React.Component {
                     value={leadSelected}
                     onChange={this.handleRadioLead}
                     id="required"
-                    asterisk
                   >
                     <FormControlLabel
                       value="approve"
@@ -864,7 +863,6 @@ class Update extends React.Component {
                     <span style={{ color: "red" }}> *</span>
                   </label>
                   <TextField
-                    asterisk
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     fullWidth

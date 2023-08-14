@@ -16,7 +16,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
-import { EmployeeModel } from "../../models";
+import EventBusyIcon from '@mui/icons-material/EventBusy';
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import { LeaveModel, AssignmentModel } from "../../models";
@@ -155,7 +155,7 @@ class StickyHeadTable extends React.Component {
                             key={index}
                           >
                             <TableCell align="center">
-                            {`${row.first_name} ${row.last_name}`}
+                              {`${row.first_name} ${row.last_name}`}
                             </TableCell>
                             <TableCell align="center">
                               {row.startdate}
@@ -182,7 +182,20 @@ class StickyHeadTable extends React.Component {
                                     to={`/leave/detail/${row.leave_table_uuid}`}
                                   >
                                     <SearchIcon />
-                                  </IconButton>
+                                  </IconButton> 
+                                </>
+                              )}
+                              {row.status_name == "เสร็จสิ้น" && (
+                                <>
+                                  <IconButton
+                                    aria-label="cancel"
+                                    color="error"
+                                    title="ยกเลิกการลา"
+                                    component={Link}
+                                    to={`/leave/cancel/${row.leave_table_uuid}`}
+                                  >
+                                    <EventBusyIcon />
+                                  </IconButton> 
                                 </>
                               )}
 
@@ -197,22 +210,25 @@ class StickyHeadTable extends React.Component {
                                   >
                                     <EditIcon />
                                   </IconButton>
+                                  <IconButton
+                                    aria-label="delete"
+                                    color="error"
+                                    title="ลบข้อมูล"
+                                    onClick={(e) =>
+                                      this._onDelete(
+                                        row.leave_table_uuid,
+                                        assignmentRow.assignment_table_uuid
+                                      )
+                                    }
+                                  >
+                                    <DeleteIcon />
+                                  </IconButton>
                                 </>
                               )}
-                              <IconButton
-                                aria-label="delete"
-                                color="error"
-                                title="ลบข้อมูล"
-                                onClick={(e) =>
-                                  this._onDelete(
-                                    row.leave_table_uuid,
-                                    assignmentRow.assignment_table_uuid
-                                  )
-                                }
-                              >
-                                <DeleteIcon />
-                              </IconButton>
                             </TableCell>
+                            {/* <TableCell align="center">
+                              {row.status_name}
+                            </TableCell> */}
                           </TableRow>
                         );
                       })
