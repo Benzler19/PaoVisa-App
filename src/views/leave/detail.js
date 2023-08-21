@@ -76,6 +76,13 @@ class Detail extends React.Component {
 
   async componentDidMount() {
     this._fetchData();
+    try {
+      const cancelData = await status_model.InitialDataStatusCancel();
+      const status_cancel = cancelData[0].document_status_table_uuid;
+      this.setState({
+        status_cancel,
+      });
+    } catch (error) {}
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
@@ -286,18 +293,6 @@ class Detail extends React.Component {
       startdate: event.target.value,
       enddate: event.target.value,
     });
-  };
-
-  statusCancel = async () => {
-    try {
-      const cancelData = await status_model.InitialDataStatusCancel();
-      const status_cancel = cancelData[0].document_status_table_uuid;
-      console.log("cancelData", cancelData);
-      console.log("status_cancel", status_cancel);
-      this.setState({
-        status_cancel,
-      });
-    } catch (error) {}
   };
 
   render() {
@@ -830,7 +825,7 @@ class Detail extends React.Component {
                 </Grid>
               </Grid>
               {this.state.document_status_table_uuid ===
-                "cf08bc12-d025-44a9-b550-96e7a71cc614" && (
+                this.state.status_cancel && (
                 <>
                   <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                     <Grid item xs={12}>

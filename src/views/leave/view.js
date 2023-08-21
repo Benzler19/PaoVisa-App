@@ -11,17 +11,30 @@ import {
   Button,
   Grid,
   IconButton,
+  Menu,
+  MenuItem,
+  Box,
+  Typography,
+  Tooltip,
+  Avatar,
+  Stack,
+  Divider,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
-import EventBusyIcon from '@mui/icons-material/EventBusy';
+import EventBusyIcon from "@mui/icons-material/EventBusy";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
-import { LeaveModel, AssignmentModel } from "../../models";
+import { LeaveModel, AssignmentModel, DocumentStatusModel } from "../../models";
+import icon_content from "../../assets/image/icon-content.png";
+import icon_detail from "../../assets/image/icon-magnifying-glass.png";
 const leave_model = new LeaveModel();
 const assignment_model = new AssignmentModel();
+const status_model = new DocumentStatusModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -36,6 +49,7 @@ class StickyHeadTable extends React.Component {
       assignment: [],
       page: 0,
       rowsPerPage: 10,
+      anchorEl: null,
     };
   }
 
@@ -50,8 +64,26 @@ class StickyHeadTable extends React.Component {
     });
   };
 
+  handleClick = (event) => {
+    this.setState({ anchorEl: event.currentTarget });
+  };
+
+  handleClose = () => {
+    this.setState({ anchorEl: null });
+  };
+
   async componentDidMount() {
     this._fetchData();
+    try {
+      const draftData = await status_model.InitialDataStatusDraft();
+      const status_draft = draftData[0].document_status_table_uuid;
+      const completeData = await status_model.InitialDataStatusComplete();
+      const status_complete = completeData[0].document_status_table_uuid;
+      this.setState({
+        status_draft,
+        status_complete,
+      });
+    } catch (error) {}
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
@@ -103,6 +135,8 @@ class StickyHeadTable extends React.Component {
 
   render() {
     const { page, rowsPerPage } = this.state;
+    const { anchorEl } = this.state;
+    const open = Boolean(anchorEl);
 
     return (
       <div
@@ -112,6 +146,11 @@ class StickyHeadTable extends React.Component {
           padding: "0 30px",
         }}
       >
+        <Grid sx={{ textAlign: "right" }}>
+          <IconButton>
+            <NotificationsIcon />
+          </IconButton>
+        </Grid>
         <Grid sx={{ textAlign: "right" }}>
           <Button
             variant="contained"
@@ -172,20 +211,127 @@ class StickyHeadTable extends React.Component {
                               {row.status_name}
                             </TableCell>
                             <TableCell align="center">
-                              {row.status_name !== "แบบร่าง" && (
-                                <>
-                                  <IconButton
-                                    aria-label="search"
-                                    color="disabled"
-                                    title="ข้อมูลการลา"
-                                    component={Link}
-                                    to={`/leave/detail/${row.leave_table_uuid}`}
-                                  >
-                                    <SearchIcon />
-                                  </IconButton> 
-                                </>
-                              )}
-                              {row.status_name == "เสร็จสิ้น" && (
+                              <Stack
+                                direction="row"
+                                spacing={2}
+                                alignItems="center"
+                                justifyContent="center"
+                              >
+                                <Avatar
+                                  alt="manage1"
+                                  src={icon_content}
+                                  aria-controls={open ? "menumanage" : undefined}
+                                  aria-expanded={open ? "true" : undefined}
+                                  aria-haspopup="true"
+                                  onClick={this.handleClick}
+                                />
+                                <Avatar
+                                  alt="detail"
+                                  src={icon_detail}
+                                  component={Link}
+                                  to={`/leave/detail/${row.leave_table_uuid}`}
+                                />
+                              </Stack>
+                              <Menu
+                                id="menumanage"
+                                anchorEl={anchorEl}
+                                open={open}
+                                onClose={this.handleClose}
+                                anchorOrigin={{
+                                  vertical: "bottom",
+                                  horizontal: "left",
+                                }}
+                                transformOrigin={{
+                                  vertical: "top",
+                                  horizontal: "left",
+                                }}
+                              >
+                                {/* {row.status_name === "แบบร่าง" && (
+                                  <> */}
+                                    <MenuItem
+                                      component={Link}
+                                      to={`/leave/update/${row.leave_table_uuid}`}
+                                      disableRipple
+                                    >
+                                      <EditIcon color="warning" />
+                                      แก้ไขข้อมูล
+                                    </MenuItem>
+                                    <Divider />
+                                    <MenuItem
+                                      onClick={(e) => {
+                                        this._onDelete(
+                                          row.leave_table_uuid,
+                                          assignmentRow.assignment_table_uuid
+                                        );
+                                        this.handleClose();
+                                      }}
+                                      disableRipple
+                                    >
+                                      <DeleteIcon color="error" />
+                                      ลบข้อมูล
+                                    </MenuItem>
+                                  {/* </>
+                                )}                               */}
+                                  {/* {row.status_name === "เสร็จสิ้น" && ( */}
+                                    <>
+                                    <MenuItem
+                                      component={Link}
+                                      to={`/leave/cancel/${row.leave_table_uuid}`}
+                                      onClick={this.handleClose}
+                                      disableRipple
+                                    >
+                                      <EventBusyIcon color="error" />
+                                      ยกเลิกการลา
+                                    </MenuItem>
+                                    </>
+                                  {/* )} */}
+                                </Menu>
+                                {/* {row.document_status_table_uuid ===
+                                  this.state.status_draft && (
+                                  <>
+                                    <MenuItem
+                                      component={Link}
+                                      to={`/leave/update/${row.leave_table_uuid}`}
+                                      disableRipple
+                                    >
+                                      <EditIcon color="warning"/>
+                                      แก้ไขข้อมูล
+                                    </MenuItem>
+                                    <MenuItem
+                                      onClick={(e) => {
+                                        this._onDelete(
+                                          row.leave_table_uuid,
+                                          assignmentRow.assignment_table_uuid
+                                        );
+                                        this.handleClose();
+                                      }}
+                                      disableRipple
+                                    >
+                                      <DeleteIcon color="error"/>
+                                      ลบข้อมูล
+                                    </MenuItem>
+                                  </>
+                                )} */}
+                              {/* </Menu> */}
+
+                              {/* {row.document_status_table_uuid !==
+                                this.state.status_draft && (
+                                <> */}
+
+                              {/* <IconButton
+                                aria-label="search"
+                                color="disabled"
+                                title="ข้อมูลการลา"
+                                component={Link}
+                                to={`/leave/detail/${row.leave_table_uuid}`}
+                              >
+                                <SearchIcon />
+                              </IconButton> */}
+
+                              {/* </>
+                              )} */}
+                              {/* {row.document_status_table_uuid ===
+                                this.state.status_complete && (
                                 <>
                                   <IconButton
                                     aria-label="cancel"
@@ -195,11 +341,12 @@ class StickyHeadTable extends React.Component {
                                     to={`/leave/cancel/${row.leave_table_uuid}`}
                                   >
                                     <EventBusyIcon />
-                                  </IconButton> 
+                                  </IconButton>
                                 </>
                               )}
 
-                              {row.status_name === "แบบร่าง" && (
+                              {row.document_status_table_uuid ===
+                                this.state.status_draft && (
                                 <>
                                   <IconButton
                                     aria-label="edit"
@@ -224,10 +371,10 @@ class StickyHeadTable extends React.Component {
                                     <DeleteIcon />
                                   </IconButton>
                                 </>
-                              )}
+                              )} */}
                             </TableCell>
                             {/* <TableCell align="center">
-                              {row.status_name}
+                              {row.document_status_table_uuid}
                             </TableCell> */}
                           </TableRow>
                         );

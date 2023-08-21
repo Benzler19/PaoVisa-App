@@ -24,6 +24,7 @@ import {
   FormLabel,
   Autocomplete
 } from "@mui/material";
+import { Calendar } from "primereact/calendar";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
@@ -70,7 +71,6 @@ class Update extends React.Component {
       district: [],
       province: [],
       zip_code: [],
-      // assignment_table_uuid: ""
     };
   }
 
@@ -239,6 +239,7 @@ class Update extends React.Component {
       document_status_table_uuid: this.state.document_status_table_uuid,
       description: this.state.description,
     };
+    console.log("LeaveObject",LeaveObject);
     const AssignmentObject = {
       assignment_table_uuid: this.state.assignment_table_uuid,
       employee_table_uuid: this.state.employee_assignment_uuid,
@@ -330,6 +331,7 @@ class Update extends React.Component {
       document_status_table_uuid: this.state.document_status_table_uuid,
       description: this.state.description,
     };
+    
     const AssignmentObject = {
       assignment_table_uuid: this.state.assignment_table_uuid,
       employee_table_uuid: this.state.employee_assignment_uuid,
@@ -456,6 +458,7 @@ class Update extends React.Component {
       day_diff: event.target.value,
     });
   };
+  
   render() {
     const { page, rowsPerPage } = this.state;
     const { selectedValue, day_diff } = this.state;
@@ -561,7 +564,22 @@ class Update extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
-                  <TextField
+                  <Calendar
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "600px", height: "55px" }}
+                    required
+                    value={this.state.startdate}
+                    onChange={(e) => {
+                      this.setState({ startdate: e.target.value }, () => {
+                        this.calculateLeaveDays();
+                      });
+                    }}
+                    showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
+                  />
+                  {/* <TextField
                     type="date"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -575,7 +593,7 @@ class Update extends React.Component {
                         this.calculateLeaveDays();
                       });
                     }}
-                  />
+                  /> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>

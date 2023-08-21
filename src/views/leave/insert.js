@@ -24,6 +24,7 @@ import {
   FormLabel,
   Autocomplete,
 } from "@mui/material";
+import { Calendar } from "primereact/calendar";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
@@ -84,9 +85,9 @@ class Insert extends React.Component {
       let employeeDropDown = await employee_model.getEmployeeDropDown();
       let leave = await leave_model.getLeaveTableList();
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
+      const startdate = new Date();
       const { status_name, status_code, document_status_table_uuid } =
         statusdraft[0];
-      const startdate = new Date().toISOString().slice(0, 10);
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
@@ -332,12 +333,10 @@ class Insert extends React.Component {
     const checkStartDate = new Date(this.state.startdate);
     const checkEndDate = new Date(this.state.enddate);
     var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
-    var halfDay = Math.floor(timeDiff / (1000 * 3600 * 24));
-    halfDay = halfDay + 1;
-    const day_diff = halfDay
+    var day_diff = Math.floor(timeDiff / (1000 * 3600 * 24));
+    day_diff = day_diff + 1;
     this.setState({
-      halfDay,
-      day_diff
+      halfDay: day_diff,
     });
   };
 
@@ -357,7 +356,8 @@ class Insert extends React.Component {
         : "";
     const halfDay =
       selectedValue === "halfmorning" || "halfafternoon" ? "ลาครึ่งวัน" : "";
-    const day_diff = selectedValue === "halfmorning" || "halfafternoon" ? "0.5" : "0";
+    const day_diff =
+      selectedValue === "halfmorning" || "halfafternoon" ? "0.5" : "";
 
     this.setState({
       selectedValue,
@@ -366,8 +366,7 @@ class Insert extends React.Component {
       startdate: defaultStartDate,
       enddate: defaultEndDate,
       halfDay,
-      day_diff
-      
+      day_diff,
     });
   };
 
@@ -488,25 +487,42 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
-                  <TextField
-                    type="date"
+                  <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
-                    fullWidth
+                    inputStyle={{ width: "600px", height: "55px" }}
                     required
-                    id=""
-                    name=""
                     value={this.state.startdate}
                     onChange={(e) => {
                       this.setState({ startdate: e.target.value }, () => {
                         this.calculateLeaveDays();
                       });
                     }}
+                    showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
+                    showTime={false}
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
-                  <TextField
+                  <Calendar
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "600px", height: "55px" }}
+                    required
+                    value={this.state.enddate}
+                    onChange={(e) => {
+                      this.setState({ enddate: e.target.value }, () => {
+                        this.calculateLeaveDays();
+                      });
+                    }}
+                    showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
+                    viewDate
+                  />
+                  {/* <TextField
                     type="date"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -520,11 +536,23 @@ class Insert extends React.Component {
                         this.calculateLeaveDays();
                       });
                     }}
-                  />
+                  /> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
-                  <TextField
+                  <Calendar
+                    id=""
+                    value={this.state.starttime}
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "600px", height: "55px" }}
+                    required
+                    onChange={(e) => {
+                      this.setState({ starttime: e.target.value });
+                    }}
+                    timeOnly
+                  />
+                  {/* <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -537,11 +565,23 @@ class Insert extends React.Component {
                       this.setState({ starttime: e.target.value });
                     }}
                     // disabled={!selectedValue}
-                  />
+                  /> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
-                  <TextField
+                  <Calendar
+                    id=""
+                    value={this.state.endtime}
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "600px", height: "55px" }}
+                    required
+                    onChange={(e) => {
+                      this.setState({ endtime: e.target.value });
+                    }}
+                    timeOnly
+                  />
+                  {/* <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -553,7 +593,7 @@ class Insert extends React.Component {
                     onChange={(e) => {
                       this.setState({ endtime: e.target.value });
                     }}
-                  />
+                  /> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รายละเอียด</label>

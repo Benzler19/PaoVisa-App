@@ -235,6 +235,14 @@ class Cancel extends React.Component {
   _onSubmit = (e) => {
     e.preventDefault();
     const { history } = this.props;
+    // if (this.state.new_enddate < this.state.new_startdate || this.state.new_endtime <= this.state.starttime) {
+    //   Swal.fire({
+    //     title: "เกิดข้อผิดพลาด!",
+    //     text: "กรุณาใส่วัน หรือเวลาให้ถูกต้อง",
+    //     icon: "warning",
+    //   });
+    //   return;
+    // }
     const CancelObject = {
       startdate: this.state.new_startdate,
       enddate: this.state.new_enddate,
@@ -259,6 +267,7 @@ class Cancel extends React.Component {
       lead_reason: this.state.lead_reason,
       director_reason: this.state.director_reason,
       president_reason: this.state.president_reason,
+      day_diff: this.state.old_daydiff,
     };
     console.log("CancelObject",CancelObject);
     console.log("LeaveObject",LeaveObject);
@@ -311,8 +320,8 @@ class Cancel extends React.Component {
   };
 
   calculateLeaveDays = () => {
-    const checkStartDate = new Date(this.state.startdate);
-    const checkEndDate = new Date(this.state.enddate);
+    const checkStartDate = new Date(this.state.new_startdate);
+    const checkEndDate = new Date(this.state.new_enddate);
     var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
     var day_diff = Math.floor(timeDiff / (1000 * 3600 * 24));
     console.log("checkStartDate", checkStartDate);
