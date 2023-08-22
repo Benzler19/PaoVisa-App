@@ -32,6 +32,7 @@ import { Link } from "react-router-dom";
 import { LeaveModel, AssignmentModel, DocumentStatusModel } from "../../models";
 import icon_content from "../../assets/image/icon-content.png";
 import icon_detail from "../../assets/image/icon-magnifying-glass.png";
+import dateFormat from "../../utils/date-format";
 const leave_model = new LeaveModel();
 const assignment_model = new AssignmentModel();
 const status_model = new DocumentStatusModel();
@@ -146,14 +147,15 @@ class StickyHeadTable extends React.Component {
           padding: "0 30px",
         }}
       >
-        <Grid sx={{ textAlign: "right" }}>
+        {/* <Grid sx={{ textAlign: "right" }}>
           <IconButton>
             <NotificationsIcon />
           </IconButton>
-        </Grid>
+        </Grid> */}
         <Grid sx={{ textAlign: "right" }}>
           <Button
-            variant="contained"
+            variant="outlined"
+            color="success"
             startIcon={<AddIcon />}
             component={Link}
             to="/leave/insert"
@@ -197,7 +199,7 @@ class StickyHeadTable extends React.Component {
                               {`${row.first_name} ${row.last_name}`}
                             </TableCell>
                             <TableCell align="center">
-                              {row.startdate}
+                              {dateFormat.toFormat(row.startdate, "YYYY-MM-DD")}
                             </TableCell>
                             <TableCell align="center">
                               {row.starttime}
@@ -220,7 +222,9 @@ class StickyHeadTable extends React.Component {
                                 <Avatar
                                   alt="manage1"
                                   src={icon_content}
-                                  aria-controls={open ? "menumanage" : undefined}
+                                  aria-controls={
+                                    open ? "menumanage" : undefined
+                                  }
                                   aria-expanded={open ? "true" : undefined}
                                   aria-haspopup="true"
                                   onClick={this.handleClick}
@@ -246,47 +250,39 @@ class StickyHeadTable extends React.Component {
                                   horizontal: "left",
                                 }}
                               >
-                                {/* {row.status_name === "แบบร่าง" && (
-                                  <> */}
-                                    <MenuItem
-                                      component={Link}
-                                      to={`/leave/update/${row.leave_table_uuid}`}
-                                      disableRipple
-                                    >
-                                      <EditIcon color="warning" />
-                                      แก้ไขข้อมูล
-                                    </MenuItem>
-                                    <Divider />
-                                    <MenuItem
-                                      onClick={(e) => {
-                                        this._onDelete(
-                                          row.leave_table_uuid,
-                                          assignmentRow.assignment_table_uuid
-                                        );
-                                        this.handleClose();
-                                      }}
-                                      disableRipple
-                                    >
-                                      <DeleteIcon color="error" />
-                                      ลบข้อมูล
-                                    </MenuItem>
-                                  {/* </>
-                                )}                               */}
-                                  {/* {row.status_name === "เสร็จสิ้น" && ( */}
-                                    <>
-                                    <MenuItem
-                                      component={Link}
-                                      to={`/leave/cancel/${row.leave_table_uuid}`}
-                                      onClick={this.handleClose}
-                                      disableRipple
-                                    >
-                                      <EventBusyIcon color="error" />
-                                      ยกเลิกการลา
-                                    </MenuItem>
-                                    </>
-                                  {/* )} */}
-                                </Menu>
-                                {/* {row.document_status_table_uuid ===
+                                <MenuItem
+                                  component={Link}
+                                  to={`/leave/update/${row.leave_table_uuid}`}
+                                  disableRipple
+                                >
+                                  <EditIcon color="warning" />
+                                  แก้ไขข้อมูล
+                                </MenuItem>
+                                <Divider />
+                                <MenuItem
+                                  onClick={(e) => {
+                                    this._onDelete(
+                                      row.leave_table_uuid,
+                                      assignmentRow.assignment_table_uuid
+                                    );
+                                    this.handleClose();
+                                  }}
+                                  disableRipple
+                                >
+                                  <DeleteIcon color="error" />
+                                  ลบข้อมูล
+                                </MenuItem>
+                                <MenuItem
+                                  component={Link}
+                                  to={`/leave/cancel/${row.leave_table_uuid}`}
+                                  // onClick={this.handleClose}
+                                  disableRipple
+                                >
+                                  <EventBusyIcon color="error" />
+                                  ยกเลิกการลา
+                                </MenuItem>
+                              </Menu>
+                              {/* {row.document_status_table_uuid ===
                                   this.state.status_draft && (
                                   <>
                                     <MenuItem

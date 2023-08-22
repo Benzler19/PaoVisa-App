@@ -1,32 +1,38 @@
-import React, { useState, useEffect } from "react"
-import AppBar from "@mui/material/AppBar"
-import Box from "@mui/material/Box"
-import Toolbar from "@mui/material/Toolbar"
-import IconButton from "@mui/material/IconButton"
-import Typography from "@mui/material/Typography"
-import Menu from "@mui/material/Menu"
-import MenuIcon from "@mui/icons-material/Menu"
-import Container from "@mui/material/Container"
-import Avatar from "@mui/material/Avatar"
-import Button from "@mui/material/Button"
-import Tooltip from "@mui/material/Tooltip"
-import MenuItem from "@mui/material/MenuItem"
-import AdbIcon from "@mui/icons-material/Adb"
-import icon_ta from "../assets/image/abg.png"
-import Card from "@mui/material/Card"
-import CardContent from "@mui/material/CardContent"
-import accessMenu from "./menu"
-import HomeIcon from "@mui/icons-material/Home"
-import PersonIcon from "@mui/icons-material/Person"
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth"
-import DescriptionIcon from "@mui/icons-material/Description"
-import ListAltIcon from "@mui/icons-material/ListAlt"
-import HowToVoteIcon from "@mui/icons-material/HowToVote"
-import DirectionsCarIcon from "@mui/icons-material/DirectionsCar"
-import WorkIcon from "@mui/icons-material/Work"
-import ContactPhoneIcon from "@mui/icons-material/ContactPhone"
-import AccountCircleIcon from "@mui/icons-material/AccountCircle"
-import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown"
+import React, { useState, useEffect } from "react";
+import AppBar from "@mui/material/AppBar";
+import Box from "@mui/material/Box";
+import Toolbar from "@mui/material/Toolbar";
+import IconButton from "@mui/material/IconButton";
+import Typography from "@mui/material/Typography";
+import Menu from "@mui/material/Menu";
+import MenuIcon from "@mui/icons-material/Menu";
+import Container from "@mui/material/Container";
+import Avatar from "@mui/material/Avatar";
+import Button from "@mui/material/Button";
+import Tooltip from "@mui/material/Tooltip";
+import MenuItem from "@mui/material/MenuItem";
+import AdbIcon from "@mui/icons-material/Adb";
+import icon_ta from "../assets/image/abg.png";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import accessMenu from "./menu";
+import HomeIcon from "@mui/icons-material/Home";
+import PersonIcon from "@mui/icons-material/Person";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import DescriptionIcon from "@mui/icons-material/Description";
+import ListAltIcon from "@mui/icons-material/ListAlt";
+import HowToVoteIcon from "@mui/icons-material/HowToVote";
+import DirectionsCarIcon from "@mui/icons-material/DirectionsCar";
+import WorkIcon from "@mui/icons-material/Work";
+import ContactPhoneIcon from "@mui/icons-material/ContactPhone";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import Divider from "@mui/material/Divider";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Logout from "@mui/icons-material/Logout";
+import { Link } from "react-router-dom";
+// let user_local = localStorage.getItem("session-user");
+// const { employee_table_uuid } = JSON.parse(user_local);
 const pages = [
   "หน้าหลัก",
   "ข้อมูลส่วนตัว",
@@ -36,38 +42,43 @@ const pages = [
   "อนุมัติยานพาหนะ",
   "การทำงาน",
   "ติดต่อเจ้าหน้าที่",
-]
+];
 const iconMap = {
   Products: <HomeIcon />,
   Pricing: <PersonIcon />,
   Blog: <CalendarMonthIcon />,
-}
-const settings = ["Profile", "Account", "Dashboard", "Logout"]
+};
+const settings = ["Profile", "Account", "Dashboard", "Logout"];
 
 const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
-  const [anchorElNav, setAnchorElNav] = useState(null)
-  const [anchorElUser, setAnchorElUser] = useState(null)
-  const [navigations, setNavigation] = useState([])
+  const [anchorElNav, setAnchorElNav] = useState(null);
+  const [anchorElUser, setAnchorElUser] = useState(null);
+  const [navigations, setNavigation] = useState([]);
 
   const handleOpenNavMenu = (event) => {
-    setAnchorElNav(event.currentTarget)
-  }
+    setAnchorElNav(event.currentTarget);
+  };
 
   const handleOpenUserMenu = (event) => {
-    setAnchorElUser(event.currentTarget)
-  }
+    setAnchorElUser(event.currentTarget);
+  };
 
   const handleCloseNavMenu = () => {
-    setAnchorElNav(null)
-  }
+    setAnchorElNav(null);
+  };
 
   const handleCloseUserMenu = () => {
-    setAnchorElUser(null)
-  }
+    setAnchorElUser(null);
+  };
 
-  const main_menu = accessMenu({ PERMISSIONS })
+  const logout = () => {
+    localStorage.clear();
+    window.location.reload();
+  };
 
-  console.log("navigations", navigations)
+  const main_menu = accessMenu({ PERMISSIONS });
+
+  console.log("navigations", navigations);
 
   return (
     <AppBar position="static" style={{ backgroundColor: "#FB7CA9" }}>
@@ -84,24 +95,26 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
               textDecoration: "none",
               height: "5rem",
             }}
+            component={Link}
+            to={"/"}
           >
             <Box sx={{ display: "flex", flexDirection: "column" }}>
               <CardContent sx={{ flex: "1 0 auto" }}>
-                <Typography variant="h6" noWrap component="a" href="/">
-                  <Avatar
-                    alt="Remy Sharp"
-                    src={icon_ta}
-                    sx={{ width: 56, height: 56 }}
-                  />
-                </Typography>
+                <Avatar
+                  alt="logo"
+                  src={icon_ta}
+                  sx={{ width: 56, height: 56 }}
+                />
               </CardContent>
             </Box>
-            <CardContent sx={{ flex: "1 0 auto" }}>
-              <Typography>องค์การบริหารส่วนจังหวัด</Typography>
-              <Typography>นครราชสีมา</Typography>
+            <CardContent sx={{ flex: "1 0 auto" }} align="center">
+              <Typography style={{ color: "#FB7CA9" }}>
+                องค์การบริหารส่วนจังหวัด
+              </Typography>
+              <Typography style={{ color: "#FB7CA9" }}>นครราชสีมา</Typography>
             </CardContent>
           </Card>
-          
+
           <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
             <IconButton
               size="large"
@@ -243,10 +256,20 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
               open={Boolean(anchorElUser)}
               onClose={handleCloseUserMenu}
             >
-              <MenuItem>
+              <MenuItem
+                // component={Link}
+                // to={`/employee/update/${employee_table_uuid}`}
+              >
+                <ListItemIcon>
+                  <PersonIcon fontSize="small" />
+                </ListItemIcon>
                 <Typography textAlign="center">ข้อมูลส่วนตัว</Typography>
               </MenuItem>
-              <MenuItem onClick={handleCloseUserMenu}>
+              <Divider />
+              <MenuItem onClick={logout}>
+                <ListItemIcon>
+                  <Logout fontSize="small" />
+                </ListItemIcon>
                 <Typography textAlign="center">ออกจากระบบ</Typography>
               </MenuItem>
             </Menu>
@@ -254,7 +277,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
         </Toolbar>
       </Container>
     </AppBar>
-  )
-}
+  );
+};
 
-export default ResponsiveAppBar
+export default ResponsiveAppBar;

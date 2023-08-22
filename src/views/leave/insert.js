@@ -25,12 +25,14 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
+import { InputMask } from "primereact/inputmask";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
+import dateFormat from "../../utils/date-format";
 import {
   LeaveModel,
   DocumentStatusModel,
@@ -73,6 +75,8 @@ class Insert extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      selectedValue: '',
+      starttime: null,
     };
   }
 
@@ -204,10 +208,10 @@ class Insert extends React.Component {
     const { history } = this.props;
     const LeaveObject = {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: this.state.startdate,
-      enddate: this.state.enddate,
-      starttime: this.state.starttime,
-      endtime: this.state.endtime,
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
+      starttime: dateFormat.toFormat(this.state.starttime, "HH:mm"),
+      endtime: dateFormat.toFormat(this.state.endtime, "HH:mm"),
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
       document_status_table_uuid: this.state.document_status_table_uuid,
@@ -266,10 +270,10 @@ class Insert extends React.Component {
     const { history } = this.props;
     const LeaveObject = {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: this.state.startdate,
-      enddate: this.state.enddate,
-      starttime: this.state.starttime,
-      endtime: this.state.endtime,
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
+      starttime: dateFormat.toFormat(this.state.starttime, "HH:mm"),
+      endtime: dateFormat.toFormat(this.state.endtime, "HH:mm"),
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
       day_diff: this.state.day_diff,
@@ -492,7 +496,7 @@ class Insert extends React.Component {
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
-                    value={this.state.startdate}
+                    value={new Date(this.state.startdate)}
                     onChange={(e) => {
                       this.setState({ startdate: e.target.value }, () => {
                         this.calculateLeaveDays();
@@ -501,7 +505,6 @@ class Insert extends React.Component {
                     showButtonBar
                     showIcon
                     dateFormat="dd/mm/yy"
-                    showTime={false}
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -511,7 +514,7 @@ class Insert extends React.Component {
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
-                    value={this.state.enddate}
+                    value={new Date(this.state.enddate)}
                     onChange={(e) => {
                       this.setState({ enddate: e.target.value }, () => {
                         this.calculateLeaveDays();
@@ -520,37 +523,24 @@ class Insert extends React.Component {
                     showButtonBar
                     showIcon
                     dateFormat="dd/mm/yy"
-                    viewDate
-                  />
-                  {/* <TextField
-                    type="date"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.enddate}
-                    onChange={(e) => {
-                      this.setState({ enddate: e.target.value }, () => {
-                        this.calculateLeaveDays();
-                      });
-                    }}
-                  /> */}
+                  />                 
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
                   <Calendar
-                    id=""
-                    value={this.state.starttime}
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
+                    id=""
+                    value={this.state.starttime}
                     onChange={(e) => {
                       this.setState({ starttime: e.target.value });
                     }}
                     timeOnly
+                    mask="--:--"
+                    placeholder="--:--"
+                    slotChar="--:--"
                   />
                   {/* <TextField
                     type="time"
@@ -628,6 +618,9 @@ class Insert extends React.Component {
                     }}
                     disabled
                   />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>แนบเอกสาร</label>
                 </Grid>
               </Grid>
               <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
