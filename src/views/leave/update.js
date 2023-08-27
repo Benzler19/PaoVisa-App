@@ -25,12 +25,14 @@ import {
   Autocomplete
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
+import { InputMask } from "primereact/inputmask";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
+import dateFormat from "../../utils/date-format"
 import {
   LeaveModel,
   DocumentStatusModel,
@@ -84,10 +86,14 @@ class Update extends React.Component {
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
       const { status_name, status_code, document_status_table_uuid } =
         statusdraft[0];
+      // const dateObj = new Date();
+      // const startdate = dateObj.toLocaleDateString('en-GB');
+      // console.log("startdate",startdate);
       let { code } = this.props.match.params;
       let leave = await leave_model.getLeaveTableById({
         primaryKey: code,
       });
+      console.log("leave",leave);
       const {
         leave_table_uuid,
         leave_type_table_uuid,
@@ -231,8 +237,8 @@ class Update extends React.Component {
     const LeaveObject = {
       leave_table_uuid: this.state.leave_table_uuid,
       leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: this.state.startdate,
-      enddate: this.state.enddate,
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
       starttime: this.state.starttime,
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
@@ -569,7 +575,7 @@ class Update extends React.Component {
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
-                    value={this.state.startdate}
+                    value={new Date(this.state.startdate)}
                     onChange={(e) => {
                       this.setState({ startdate: e.target.value }, () => {
                         this.calculateLeaveDays();
@@ -577,8 +583,9 @@ class Update extends React.Component {
                     }}
                     showButtonBar
                     showIcon
-                    dateFormat="dd/mm/yy"
+                    dateFormat="dd/mm/yy"           
                   />
+                  
                   {/* <TextField
                     type="date"
                     style={{ marginTop: ".5rem" }}
@@ -597,25 +604,37 @@ class Update extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
-                  <TextField
-                    type="date"
+                  <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
-                    fullWidth
+                    inputStyle={{ width: "600px", height: "55px" }}
                     required
-                    id=""
-                    name=""
-                    value={this.state.enddate}
+                    value={new Date(this.state.enddate)}
                     onChange={(e) => {
-                      this.setState({ enddate: e.target.value }, () => {
+                      this.setState({ startdate: e.target.value }, () => {
                         this.calculateLeaveDays();
                       });
                     }}
-                  />
+                    showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"           
+                  />                
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
-                  <TextField
+                  <Calendar
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "600px", height: "55px" }}
+                    required
+                    id=""
+                    value={this.state.starttime}
+                    onChange={(e) => {
+                      this.setState({ starttime: e.target.value });
+                    }}
+                    timeOnly
+                  />
+                  {/* <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -627,12 +646,23 @@ class Update extends React.Component {
                     onChange={(e) => {
                       this.setState({ starttime: e.target.value });
                     }}
-                    // disabled={!selectedValue}
-                  />
+                  /> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
-                  <TextField
+                  <Calendar
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "600px", height: "55px" }}
+                    required
+                    id=""
+                    value={this.state.endtime ? new Date(`1970-01-01T${this.state.endtime}:00`) : null}
+                    onChange={(e) => {
+                      this.setState({ endtime: e.target.value });
+                    }}
+                    timeOnly
+                  />
+                  {/* <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -644,7 +674,7 @@ class Update extends React.Component {
                     onChange={(e) => {
                       this.setState({ endtime: e.target.value });
                     }}
-                  />
+                  /> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รายละเอียด</label>

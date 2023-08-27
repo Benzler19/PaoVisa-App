@@ -25,12 +25,14 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
+import { InputMask } from "primereact/inputmask";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
+import dateFormat from "../../utils/date-format";
 import {
   LeaveModel,
   DocumentStatusModel,
@@ -204,8 +206,8 @@ class Insert extends React.Component {
     const { history } = this.props;
     const LeaveObject = {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: this.state.startdate,
-      enddate: this.state.enddate,
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
       starttime: this.state.starttime,
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
@@ -266,8 +268,8 @@ class Insert extends React.Component {
     const { history } = this.props;
     const LeaveObject = {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: this.state.startdate,
-      enddate: this.state.enddate,
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
       starttime: this.state.starttime,
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
@@ -408,6 +410,63 @@ class Insert extends React.Component {
                   </label>
                 </Grid>
               </Grid>
+              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    ลามาแล้ว
+                  </label>  
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    วัน
+                  </label>  
+                </Grid>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    ลาครั้งนี้
+                  </label>                
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    วัน
+                  </label>  
+                </Grid>   
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    รวมเป็น
+                  </label>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    วัน
+                  </label>  
+                </Grid>     
+              </Grid>
+
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>ชื่อ-สกุล</label>
@@ -492,7 +551,7 @@ class Insert extends React.Component {
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
-                    value={this.state.startdate}
+                    value={new Date(this.state.startdate)}
                     onChange={(e) => {
                       this.setState({ startdate: e.target.value }, () => {
                         this.calculateLeaveDays();
@@ -501,26 +560,6 @@ class Insert extends React.Component {
                     showButtonBar
                     showIcon
                     dateFormat="dd/mm/yy"
-                    showTime={false}
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
-                  <Calendar
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    inputStyle={{ width: "600px", height: "55px" }}
-                    required
-                    value={this.state.enddate}
-                    onChange={(e) => {
-                      this.setState({ enddate: e.target.value }, () => {
-                        this.calculateLeaveDays();
-                      });
-                    }}
-                    showButtonBar
-                    showIcon
-                    dateFormat="dd/mm/yy"
-                    viewDate
                   />
                   {/* <TextField
                     type="date"
@@ -530,23 +569,41 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.enddate}
+                    value={this.state.startdate}
                     onChange={(e) => {
-                      this.setState({ enddate: e.target.value }, () => {
+                      this.setState({ startdate: e.target.value }, () => {
                         this.calculateLeaveDays();
                       });
                     }}
                   /> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
+                  <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
                   <Calendar
-                    id=""
-                    value={this.state.starttime}
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
+                    value={new Date(this.state.enddate)}
+                    onChange={(e) => {
+                      this.setState({ enddate: e.target.value }, () => {
+                        this.calculateLeaveDays();
+                      });
+                    }}
+                    showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
+                  <Calendar
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "600px", height: "55px" }}
+                    required
+                    id=""
+                    value={this.state.starttime}
                     onChange={(e) => {
                       this.setState({ starttime: e.target.value });
                     }}
@@ -570,12 +627,16 @@ class Insert extends React.Component {
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
                   <Calendar
-                    id=""
-                    value={this.state.endtime}
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
+                    id=""
+                    value={
+                      this.state.endtime
+                        ? new Date(`1970-01-01T${this.state.endtime}:00`)
+                        : null
+                    }
                     onChange={(e) => {
                       this.setState({ endtime: e.target.value });
                     }}
@@ -629,6 +690,14 @@ class Insert extends React.Component {
                     disabled
                   />
                 </Grid>
+                {this.state.leave_type_table_uuid ===
+                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>
+                      แนบใบรับรองแพทย์
+                    </label>
+                  </Grid>
+                )}
               </Grid>
               <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                 <Grid item xs={12}>
