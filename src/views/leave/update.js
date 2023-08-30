@@ -1,4 +1,6 @@
 import React from "react";
+import Resizer from "react-image-file-resizer";
+import { triggerBase64Download } from 'react-base64-downloader'; 
 import {
   Paper,
   Table,
@@ -22,7 +24,7 @@ import {
   RadioGroup,
   FormControlLabel,
   FormLabel,
-  Autocomplete
+  Autocomplete,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import { InputMask } from "primereact/inputmask";
@@ -30,9 +32,10 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
-import dateFormat from "../../utils/date-format"
+import dateFormat from "../../utils/date-format";
 import {
   LeaveModel,
   DocumentStatusModel,
@@ -43,6 +46,7 @@ import {
   SubDistrictModel,
   DistrictModel,
   ProvinceModel,
+  AttachmentModel,
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 const leave_model = new LeaveModel();
@@ -54,6 +58,7 @@ const contact_model = new ContactModel();
 const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
+const attachment_model = new AttachmentModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -86,14 +91,10 @@ class Update extends React.Component {
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
       const { status_name, status_code, document_status_table_uuid } =
         statusdraft[0];
-      // const dateObj = new Date();
-      // const startdate = dateObj.toLocaleDateString('en-GB');
-      // console.log("startdate",startdate);
       let { code } = this.props.match.params;
       let leave = await leave_model.getLeaveTableById({
         primaryKey: code,
       });
-      console.log("leave",leave);
       const {
         leave_table_uuid,
         leave_type_table_uuid,
@@ -105,11 +106,11 @@ class Update extends React.Component {
         first_name,
         last_name,
         description,
-        day_diff
+        day_diff,
       } = leave;
       console.log("leave", leave);
       let assignment = await assignment_model.getAssignmentTableByLeave({
-        primaryKey: leave_table_uuid,
+        primaryKey: code,
       });
       const {
         assignment_table_uuid,
@@ -119,7 +120,7 @@ class Update extends React.Component {
       } = assignment;
       console.log("assignment", assignment);
       let contact = await contact_model.getContactTableByLeave({
-        primaryKey: leave_table_uuid,
+        primaryKey: code,
       });
       const {
         contact_table_uuid,
@@ -149,7 +150,13 @@ class Update extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: sub_district_table_id,
       });
-
+      let attachment = await attachment_model.getAttachmentTableByLeave({
+        ref_uuid: code,
+      });
+      const {
+        attachment_table_uuid,
+        ref_uuid,
+      } = attachment;
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -186,6 +193,9 @@ class Update extends React.Component {
         district,
         sub_district,
         zip_code,
+        attachment_table_uuid,
+        ref_uuid,
+        base64StringFirst: attachment.file_content,
       });
     });
 
@@ -245,7 +255,7 @@ class Update extends React.Component {
       document_status_table_uuid: this.state.document_status_table_uuid,
       description: this.state.description,
     };
-    console.log("LeaveObject",LeaveObject);
+    console.log("LeaveObject", LeaveObject);
     const AssignmentObject = {
       assignment_table_uuid: this.state.assignment_table_uuid,
       employee_table_uuid: this.state.employee_assignment_uuid,
@@ -253,7 +263,7 @@ class Update extends React.Component {
       description: this.state.assignment_description,
       leave_table_uuid: this.state.leave_table_uuid,
     };
-    console.log("AssignmentObject",AssignmentObject);
+    console.log("AssignmentObject", AssignmentObject);
     const ContactObject = {
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
@@ -268,8 +278,14 @@ class Update extends React.Component {
       district_table_id: this.state.district_table_id,
       province_table_id: this.state.province_table_id,
     };
+    const AttachmentObject = {
+      attachment_table_uuid: this.state.attachment_table_uuid,
+      file_content: this.state.base64StringFirst,
+      ref_uuid: this.state.ref_uuid,
+    };
     console.log("ContactObject", ContactObject);
     console.log("AddressObject", AddressObject);
+    console.log("AttachmentObject", AttachmentObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันแก้ไขรายการนี้",
@@ -285,15 +301,17 @@ class Update extends React.Component {
               assignment_model.editAssignmentTable(AssignmentObject);
             const promise3 = contact_model.editContactTable(ContactObject);
             const promise4 = address_model.editAddressTable(AddressObject);
-            const [res1, res2, res3, res4] = await Promise.all([
+            const promise5 =
+              attachment_model.editAttachmentTable(AttachmentObject);
+            const [res1, res2, res3, res4, res5] = await Promise.all([
               promise1,
               promise2,
               promise3,
               promise4,
+              promise5,
             ]);
-
             //   const { code, error_message, message } = res
-            if (res1 && res2 && res3 && res4) {
+            if (res1 && res2 && res3 && res4 && res5) {
               Swal.fire({
                 title: "แก้ไขเอกสารแล้ว !",
                 text: "",
@@ -329,15 +347,14 @@ class Update extends React.Component {
     const LeaveObject = {
       leave_table_uuid: this.state.leave_table_uuid,
       leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: this.state.startdate,
-      enddate: this.state.enddate,
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
       starttime: this.state.starttime,
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
       document_status_table_uuid: this.state.document_status_table_uuid,
       description: this.state.description,
     };
-    
     const AssignmentObject = {
       assignment_table_uuid: this.state.assignment_table_uuid,
       employee_table_uuid: this.state.employee_assignment_uuid,
@@ -359,6 +376,11 @@ class Update extends React.Component {
       district_table_id: this.state.district_table_id,
       province_table_id: this.state.province_table_id,
     };
+    const AttachmentObject = {
+      attachment_table_uuid: this.state.attachment_table_uuid,
+      file_content: this.state.base64StringFirst,
+      ref_uuid: this.state.ref_uuid,
+    };
     Swal.fire({
       title: "ยืนยันส่งเอกสารหรือไม่ ?",
       text: "ยืนยันส่งเอกสาร",
@@ -379,14 +401,17 @@ class Update extends React.Component {
               assignment_model.editAssignmentTable(AssignmentObject);
             const promise3 = contact_model.editContactTable(ContactObject);
             const promise4 = address_model.editAddressTable(AddressObject);
-            const [res1, res2, res3, res4] = await Promise.all([
+            const promise5 =
+              attachment_model.editAttachmentTable(AttachmentObject);
+            const [res1, res2, res3, res4, res5] = await Promise.all([
               promise1,
               promise2,
               promise3,
               promise4,
+              promise5,
             ]);
             //   const { code, error_message, message } = res
-            if (res1 && res2 && res3 && res4) {
+            if (res1 && res2 && res3 && res4 && res5) {
               Swal.fire({
                 title: "ส่งเอกสารแล้ว !",
                 text: "",
@@ -415,6 +440,9 @@ class Update extends React.Component {
         })
     );
   };
+  _onSend = (e) => {
+
+  }
 
   calculateLeaveDays = () => {
     const checkStartDate = new Date(this.state.startdate);
@@ -464,7 +492,27 @@ class Update extends React.Component {
       day_diff: event.target.value,
     });
   };
-  
+
+  resizeFile = (event) =>
+    new Promise((resolve) => {
+      const file = event.target.files[0];
+      Resizer.imageFileResizer(
+        file,
+        300,
+        300,
+        "JPEG",
+        100,
+        0,
+        (uri) => {
+          this.setState({
+            base64StringFirst: uri,
+          });
+          resolve(uri);
+        },
+        "base64"
+      );
+    });
+
   render() {
     const { page, rowsPerPage } = this.state;
     const { selectedValue, day_diff } = this.state;
@@ -583,9 +631,9 @@ class Update extends React.Component {
                     }}
                     showButtonBar
                     showIcon
-                    dateFormat="dd/mm/yy"           
+                    dateFormat="dd/mm/yy"
                   />
-                  
+
                   {/* <TextField
                     type="date"
                     style={{ marginTop: ".5rem" }}
@@ -617,8 +665,8 @@ class Update extends React.Component {
                     }}
                     showButtonBar
                     showIcon
-                    dateFormat="dd/mm/yy"           
-                  />                
+                    dateFormat="dd/mm/yy"
+                  />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
@@ -656,7 +704,11 @@ class Update extends React.Component {
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
                     id=""
-                    value={this.state.endtime ? new Date(`1970-01-01T${this.state.endtime}:00`) : null}
+                    value={
+                      this.state.endtime
+                        ? new Date(`1970-01-01T${this.state.endtime}:00`)
+                        : null
+                    }
                     onChange={(e) => {
                       this.setState({ endtime: e.target.value });
                     }}
@@ -689,6 +741,8 @@ class Update extends React.Component {
                     onChange={(e) =>
                       this.setState({ description: e.target.value })
                     }
+                    multiline
+                    rows={4}
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -707,7 +761,44 @@ class Update extends React.Component {
                     disabled
                   />
                 </Grid>
-              </Grid>
+                {/* {this.state.leave_type_table_uuid ===
+                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
+                    <>  */}
+                    <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>แนบใบรับรองแพทย์</label>
+                  <TextField
+                    type="file"
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.file_content}
+                    onChange={this.resizeFile}
+                  />
+                  <Button
+                    // fullWidth
+                    color="secondary"
+                    variant="outlined"
+                    startIcon={<FileDownloadIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
+                  >
+                    ดาวน์โหลด
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <img
+                    style={{ marginTop: "2rem" }}
+                    src={this.state.base64StringFirst}
+                    width="150rem"
+                    height="150rem"
+                  />
+                </Grid>
+                {/* </>
+              )}     */}
+              </Grid>  
               <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                 <Grid item xs={12}>
                   <label

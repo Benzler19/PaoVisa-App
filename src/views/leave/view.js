@@ -13,12 +13,14 @@ import {
   IconButton,
   Menu,
   MenuItem,
+  MenuList,
   Box,
   Typography,
   Tooltip,
   Avatar,
   Stack,
   Divider,
+  Popper,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -36,7 +38,6 @@ import dateFormat from "../../utils/date-format";
 const leave_model = new LeaveModel();
 const assignment_model = new AssignmentModel();
 const status_model = new DocumentStatusModel();
-
 function createData(name, code, population, size) {
   const density = population / size;
   return { name, code, population, size, density };
@@ -65,8 +66,12 @@ class StickyHeadTable extends React.Component {
     });
   };
 
-  handleClick = (event) => {
-    this.setState({ anchorEl: event.currentTarget });
+  handleClick = (event, row, assignmentRow) => {
+    this.setState({
+      anchorEl: event.currentTarget,
+      idLeaveSet: row.leave_table_uuid,
+      idAssignmentSet: assignmentRow.assignment_table_uuid,
+    });
   };
 
   handleClose = () => {
@@ -199,12 +204,14 @@ class StickyHeadTable extends React.Component {
                               {`${row.first_name} ${row.last_name}`}
                             </TableCell>
                             <TableCell align="center">
-                              {dateFormat.toFormat(row.startdate, "YYYY-MM-DD")}
+                              {dateFormat.toFormat(row.startdate, "DD-MM-YYYY")}
                             </TableCell>
                             <TableCell align="center">
                               {row.starttime}
                             </TableCell>
-                            <TableCell align="center">{row.enddate}</TableCell>
+                            <TableCell align="center">
+                              {dateFormat.toFormat(row.enddate, "DD-MM-YYYY")}
+                            </TableCell>
                             <TableCell align="center">{row.endtime}</TableCell>
                             <TableCell align="center">
                               {row.leave_type}
@@ -227,7 +234,9 @@ class StickyHeadTable extends React.Component {
                                   }
                                   aria-expanded={open ? "true" : undefined}
                                   aria-haspopup="true"
-                                  onClick={this.handleClick}
+                                  onClick={(event) =>
+                                    this.handleClick(event, row, assignmentRow)
+                                  }
                                 />
                                 <Avatar
                                   alt="detail"
@@ -249,10 +258,11 @@ class StickyHeadTable extends React.Component {
                                   vertical: "top",
                                   horizontal: "left",
                                 }}
-                              >
+                              >                               
                                 <MenuItem
+                                  onClick={this.handleClose}
                                   component={Link}
-                                  to={`/leave/update/${row.leave_table_uuid}`}
+                                  to={`/leave/update/${this.state.idLeaveSet}`}
                                   disableRipple
                                 >
                                   <EditIcon color="warning" />
@@ -262,10 +272,9 @@ class StickyHeadTable extends React.Component {
                                 <MenuItem
                                   onClick={(e) => {
                                     this._onDelete(
-                                      row.leave_table_uuid,
-                                      assignmentRow.assignment_table_uuid
+                                      this.state.idLeaveSet,
+                                      this.state.idAssignmentSet
                                     );
-                                    this.handleClose();
                                   }}
                                   disableRipple
                                 >
@@ -274,14 +283,14 @@ class StickyHeadTable extends React.Component {
                                 </MenuItem>
                                 <MenuItem
                                   component={Link}
-                                  to={`/leave/cancel/${row.leave_table_uuid}`}
-                                  // onClick={this.handleClose}
+                                  to={`/leave/cancel/${this.state.idLeaveSet}`}
                                   disableRipple
                                 >
                                   <EventBusyIcon color="error" />
                                   ยกเลิกการลา
                                 </MenuItem>
                               </Menu>
+
                               {/* {row.document_status_table_uuid ===
                                   this.state.status_draft && (
                                   <>
@@ -369,9 +378,6 @@ class StickyHeadTable extends React.Component {
                                 </>
                               )} */}
                             </TableCell>
-                            {/* <TableCell align="center">
-                              {row.document_status_table_uuid}
-                            </TableCell> */}
                           </TableRow>
                         );
                       })

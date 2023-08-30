@@ -1,4 +1,6 @@
 import React from "react";
+import Resizer from "react-image-file-resizer";
+import { triggerBase64Download } from 'react-base64-downloader'; 
 import {
   Paper,
   Table,
@@ -27,6 +29,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import {
@@ -40,6 +43,7 @@ import {
   DistrictModel,
   ProvinceModel,
   CancelModel,
+  AttachmentModel,
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 const leave_model = new LeaveModel();
@@ -52,6 +56,7 @@ const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
 const cancel_model = new CancelModel();
+const attachment_model = new AttachmentModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -162,7 +167,9 @@ class Detail extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: sub_district_table_id,
       });
-
+      let attachment = await attachment_model.getAttachmentTableByLeave({
+        ref_uuid: code,
+      });
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -206,6 +213,7 @@ class Detail extends React.Component {
         new_endtime,
         cancel_description,
         new_daydiff,
+        base64StringFirst: attachment.file_content,
       });
     });
 
@@ -509,6 +517,44 @@ class Detail extends React.Component {
                     disabled
                   />
                 </Grid>
+                {this.state.leave_type_table_uuid ===
+                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
+                    <> 
+                    <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>แนบใบรับรองแพทย์</label>
+                  <TextField
+                    type="file"
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.file_content}
+                    onChange={this.resizeFile}
+                    disabled
+                  />
+                  <Button
+                    // fullWidth
+                    color="secondary"
+                    variant="outlined"
+                    startIcon={<FileDownloadIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
+                  >
+                    ดาวน์โหลด
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <img
+                    style={{ marginTop: "2rem" }}
+                    src={this.state.base64StringFirst}
+                    width="150rem"
+                    height="150rem"
+                  />
+                </Grid>
+                </>
+              )}    
               </Grid>
               <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                 <Grid item xs={12}>

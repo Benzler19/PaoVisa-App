@@ -1,4 +1,5 @@
 import React from "react";
+import Resizer from "react-image-file-resizer";
 import {
   Paper,
   Table,
@@ -23,13 +24,17 @@ import {
   FormControlLabel,
   FormLabel,
   Autocomplete,
+  Avatar,
+  InputAdornment,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
-import { InputMask } from "primereact/inputmask";
+import { FileUpload } from "primereact/fileupload";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import dateFormat from "../../utils/date-format";
@@ -42,8 +47,8 @@ import {
   DistrictModel,
   ProvinceModel,
   AddressModel,
+  AttachmentModel,
 } from "../../models";
-import TextArea from "antd/es/input/TextArea";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
@@ -52,8 +57,9 @@ const address_model = new AddressModel();
 const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
+const attachment_model = new AttachmentModel();
 let user_local = localStorage.getItem("session-user");
-const { employee_table_uuid } = JSON.parse(user_local);
+const { employee_table_uuid, user_name } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -75,6 +81,7 @@ class Insert extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      base64StringFirst: "",
     };
   }
 
@@ -88,12 +95,17 @@ class Insert extends React.Component {
       let leave = await leave_model.getLeaveTableList();
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
       const startdate = new Date();
+      const year = startdate.getFullYear();;
       const { status_name, status_code, document_status_table_uuid } =
         statusdraft[0];
+      const sumdaydiff = await leave_model.initialDataDayOfLeave({
+        primaryKey: employee_table_uuid,
+        year: year
+      });
+      console.log("sumdaydiff",sumdaydiff);
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
-
       let contact = await contact_model.getContactfromCreateLeave({
         primaryKey: employee_table_uuid,
       });
@@ -156,6 +168,7 @@ class Insert extends React.Component {
         sub_district,
         zip_code,
         startdate,
+        sumdaydiff,
       });
     });
 
@@ -224,6 +237,7 @@ class Insert extends React.Component {
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
       zip_code: this.state.zip_code.id,
+      file_content: this.state.base64StringFirst,
     };
     console.log("LeaveObject", LeaveObject);
     Swal.fire({
@@ -238,7 +252,7 @@ class Insert extends React.Component {
           const res =
             leave_model.createLeaveWithAssignmentAndContact(LeaveObject);
           const { code, error_message, message } = res;
-          if (code !== 400) {
+          if (code != 400) {
             Swal.fire({
               title: "เพิ่มรายการแล้ว !",
               text: "",
@@ -286,6 +300,7 @@ class Insert extends React.Component {
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
       zip_code: this.state.zip_code.id,
+      file_content: this.state.base64StringFirst,
     };
     console.log("LeaveObject", LeaveObject);
     Swal.fire({
@@ -334,11 +349,14 @@ class Insert extends React.Component {
   calculateLeaveDays = () => {
     const checkStartDate = new Date(this.state.startdate);
     const checkEndDate = new Date(this.state.enddate);
+    const sumDayLeave = this.state.sumdaydiff;
     var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
     var day_diff = Math.floor(timeDiff / (1000 * 3600 * 24));
     day_diff = day_diff + 1;
+    var totalDayLeave = sumDayLeave+day_diff;
     this.setState({
       halfDay: day_diff,
+      totalDayLeave
     });
   };
 
@@ -382,6 +400,26 @@ class Insert extends React.Component {
     });
   };
 
+  resizeFile = (event) =>
+    new Promise((resolve) => {
+      const file = event.target.files[0];
+      Resizer.imageFileResizer(
+        file,
+        300,
+        300,
+        "JPEG",
+        100,
+        0,
+        (uri) => {
+          this.setState({
+            base64StringFirst: uri,
+          });
+          resolve(uri);
+        },
+        "base64"
+      );
+    });
+
   render() {
     const { page, rowsPerPage } = this.state;
     const { selectedValue, halfDay } = this.state;
@@ -410,8 +448,8 @@ class Insert extends React.Component {
                   </label>
                 </Grid>
               </Grid>
-              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                <Grid item xs={12}>
+              <Grid sx={{ paddingTop: "1rem" }}  spacing={1}>
+                <Grid item md={5}>
                   <label
                     style={{
                       marginTop: "1rem",
@@ -419,7 +457,22 @@ class Insert extends React.Component {
                     }}
                   >
                     ลามาแล้ว
-                  </label>  
+                  </label>
+                  <TextField
+                  style={{ marginTop: ".001rem", marginLeft: "1rem", width:"8ch" }}
+                  sx={{input: {textAlign: "center"}}}
+                  margin="normal"
+                  variant="standard"
+                  size="small"
+                  required
+                  id=""
+                  name=""
+                  value={this.state.sumdaydiff}
+                  // onChange={(e) => {
+                  //   this.setState({ day_diff: e.target.value });
+                  // }}
+                  disabled
+                  />
                   <label
                     style={{
                       marginTop: "1rem",
@@ -427,9 +480,9 @@ class Insert extends React.Component {
                     }}
                   >
                     วัน
-                  </label>  
+                  </label>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid item xs={6}>
                   <label
                     style={{
                       marginTop: "1rem",
@@ -437,7 +490,22 @@ class Insert extends React.Component {
                     }}
                   >
                     ลาครั้งนี้
-                  </label>                
+                  </label>
+                  <TextField
+                  style={{ marginTop: ".001rem", marginLeft: "1rem", width:"8ch"}}
+                  sx={{input: {textAlign: "center"}}}
+                  margin="normal"
+                  variant="standard"
+                  size="small"
+                  required
+                  id=""
+                  name=""
+                  value={halfDay}
+                  onChange={(e) => {
+                    this.setState({ day_diff: e.target.value });
+                  }}
+                  disabled
+                  />
                   <label
                     style={{
                       marginTop: "1rem",
@@ -445,8 +513,8 @@ class Insert extends React.Component {
                     }}
                   >
                     วัน
-                  </label>  
-                </Grid>   
+                  </label>
+                </Grid>
                 <Grid item xs={12}>
                   <label
                     style={{
@@ -456,6 +524,21 @@ class Insert extends React.Component {
                   >
                     รวมเป็น
                   </label>
+                  <TextField
+                  style={{ marginTop: ".001rem", marginLeft: "1rem", width:"8ch" }}
+                  sx={{input: {textAlign: "center"}}}
+                  margin="normal"
+                  variant="standard"
+                  size="small"
+                  required
+                  id=""
+                  name=""
+                  value={this.state.totalDayLeave}
+                  // onChange={(e) => {
+                  //   this.setState({ day_diff: e.target.value });
+                  // }}
+                  disabled
+                  />
                   <label
                     style={{
                       marginTop: "1rem",
@@ -463,8 +546,8 @@ class Insert extends React.Component {
                     }}
                   >
                     วัน
-                  </label>  
-                </Grid>     
+                  </label>
+                </Grid>
               </Grid>
 
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
@@ -632,11 +715,7 @@ class Insert extends React.Component {
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
                     id=""
-                    value={
-                      this.state.endtime
-                        ? new Date(`1970-01-01T${this.state.endtime}:00`)
-                        : null
-                    }
+                    value={this.state.endtime}
                     onChange={(e) => {
                       this.setState({ endtime: e.target.value });
                     }}
@@ -674,30 +753,95 @@ class Insert extends React.Component {
                     rows={4}
                   />
                 </Grid>
+                {/* {this.state.leave_type_table_uuid ===
+                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
+                    <> */}
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>จำนวนวันลา</label>
+                  <label style={{ textAlign: "left" }}>แนบใบรับรองแพทย์</label>
                   <TextField
+                    type="file"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     fullWidth
                     required
                     id=""
                     name=""
-                    value={halfDay}
-                    onChange={(e) => {
-                      this.setState({ day_diff: e.target.value });
-                    }}
-                    disabled
+                    value={this.state.file_content}
+                    onChange={this.resizeFile}
+                    // InputProps={{
+                    //   startAdornment: (
+                    //     <InputAdornment position="start">
+                    //       <CloudUploadOutlinedIcon />
+                    //       <input
+                    //         type="file"
+                    //         accept=".png,.jpg,.jpeg"
+                    //         tabIndex={ -1 }
+                    //         onChange={this.resizeFile}
+                            
+                    //         style={{
+                    //           // position: "absolute",
+                    //           // top: 0,
+                    //           // right: 0,
+                    //           // bottom: 0,
+                    //           // left: 0,
+                    //           opacity: 0,
+                              
+                    //         }}
+                    //       />
+                          
+                    //     </InputAdornment>
+                    //   ),
+                    // }}
                   />
+                  {/* <Button
+                    // fullWidth
+                    // component="label"
+                    // type="file"
+                    color="secondary"
+                    variant="outlined"
+                    startIcon={<CloudUploadOutlinedIcon />}
+                    sx={{ margin: 2 }}
+                    onChange={this.resizeFile}
+                    // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
+                  >
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg"
+                      multiple
+                      // upload
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
+                        opacity: 0,
+                      }}
+                    />
+                    อัปโหลด
+                  </Button> */}
                 </Grid>
-                {this.state.leave_type_table_uuid ===
-                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
-                  <Grid item md={3} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>
-                      แนบใบรับรองแพทย์
-                    </label>
-                  </Grid>
-                )}
+                <Grid item md={3} sm={6} xs={12}>
+                  <img
+                    style={{ marginTop: "2rem" }}
+                    src={this.state.base64StringFirst}
+                    width="150rem"
+                    height="150rem"
+                  />
+                  {/* <FileUpload
+                    style={{ marginTop: ".5rem" }}
+                    name="demo[]"
+                    url={"/api/upload"}
+                    multiple
+                    accept=".jpg,.png,.jpeg"
+                    maxFileSize={1000000}
+                    customUpload
+                    value={this.state.file_content}
+                    emptyTemplate={<p className="m-0">กรุณาแนบใบรับรองแพทย์</p>}
+                  /> */}
+                </Grid>
+                {/* </>
+                )} */}
               </Grid>
               <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                 <Grid item xs={12}>
