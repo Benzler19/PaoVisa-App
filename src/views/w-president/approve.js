@@ -1,4 +1,6 @@
 import React from "react";
+import Resizer from "react-image-file-resizer";
+import { triggerBase64Download } from "react-base64-downloader";
 import {
   Paper,
   Table,
@@ -27,6 +29,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import {
@@ -39,6 +42,7 @@ import {
   SubDistrictModel,
   DistrictModel,
   ProvinceModel,
+  AttachmentModel,
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 const leave_model = new LeaveModel();
@@ -50,6 +54,7 @@ const contact_model = new ContactModel();
 const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
+const attachment_model = new AttachmentModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -103,8 +108,15 @@ class Update extends React.Component {
         lead_reason,
         director_reason,
         president_reason,
+        day_diff, leaveDay,
       } = leave;
       console.log("leave", leave);
+      const year = new Date(leave.startdate).getFullYear();
+      const sumdaydiff = await leave_model.initialDataDayOfLeave({
+        primaryKey: employee_table_uuid,
+        year: year,
+      });
+      const totalDayLeave = sumdaydiff + leaveDay;
       let assignment = await assignment_model.getAssignmentTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -146,7 +158,10 @@ class Update extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: sub_district_table_id,
       });
-
+      let attachment = await attachment_model.getAttachmentTableByLeave({
+        ref_uuid: code,
+      });
+      const { attachment_table_uuid, ref_uuid } = attachment;
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -165,6 +180,7 @@ class Update extends React.Component {
         last_name,
         document_status_table_uuid,
         description,
+        leaveDay,
         assignment_table_uuid,
         employee_assignment_uuid,
         assignment_name,
@@ -254,6 +270,7 @@ class Update extends React.Component {
       lead_reason: this.state.lead_reason,
       director_reason: this.state.director_reason,
       president_reason: this.state.president_reason,
+      day_diff: this.state.day_diff,
     };
     console.log("LeaveObject", LeaveObject);
     Swal.fire({
@@ -302,12 +319,15 @@ class Update extends React.Component {
   calculateLeaveDays = () => {
     const checkStartDate = new Date(this.state.startdate);
     const checkEndDate = new Date(this.state.enddate);
+    const sumDayLeave = this.state.sumdaydiff;
     var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
-    var dayDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
-    console.log("checkStartDate", checkStartDate);
-    console.log("checkEndDate", checkEndDate);
+    var day_diff = Math.floor(timeDiff / (1000 * 3600 * 24));
+    day_diff = day_diff + 1;
+    var totalDayLeave = sumDayLeave + day_diff;
     this.setState({
-      dayDiff,
+      leaveDay: day_diff,
+      totalDayLeave,
+      day_diff,
     });
   };
 
@@ -357,19 +377,29 @@ class Update extends React.Component {
       });
     } catch (error) {}
   };
-  handleTimeChange = (event) => {
-    this.setState({
-      starttime: event.target.value,
-      endtime: event.target.value,
-      startdate: event.target.value,
-      enddate: event.target.value,
-      document_status_table_uuid: event.target.value,
-    });
-  };
+  resizeFile = (event) =>
+  new Promise((resolve) => {
+    const file = event.target.files[0];
+    Resizer.imageFileResizer(
+      file,
+      300,
+      300,
+      "JPEG",
+      100,
+      0,
+      (uri) => {
+        this.setState({
+          base64StringFirst: uri,
+        });
+        resolve(uri);
+      },
+      "base64"
+    );
+  });
 
   render() {
     const { page, rowsPerPage } = this.state;
-    const { selectedValue, dayDiff, presidentSelected } = this.state;
+    const { selectedValue, leaveDay, presidentSelected } = this.state;
 
     return (
       <div
@@ -392,7 +422,117 @@ class Update extends React.Component {
                       fontSize: "20px",
                     }}
                   >
-                    แก้ไขข้อมูลการลา
+                    ตรวจสอบอนุมัติการลา
+                  </label>
+                </Grid>
+              </Grid>
+              <Grid sx={{ paddingTop: "1rem" }} spacing={1}>
+                <Grid item md={5}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    ลามาแล้ว
+                  </label>
+                  <TextField
+                    style={{
+                      marginTop: ".001rem",
+                      marginLeft: "1rem",
+                      width: "8ch",
+                    }}
+                    sx={{ input: { textAlign: "center" } }}
+                    margin="normal"
+                    variant="standard"
+                    size="small"
+                    required
+                    id=""
+                    name=""
+                    value={this.state.sumdaydiff}
+                    disabled
+                  />
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    วัน
+                  </label>
+                </Grid>
+                <Grid item xs={6}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    ลาครั้งนี้
+                  </label>
+                  <TextField
+                    style={{
+                      marginTop: ".001rem",
+                      marginLeft: "1rem",
+                      width: "8ch",
+                    }}
+                    sx={{ input: { textAlign: "center" } }}
+                    margin="normal"
+                    variant="standard"
+                    size="small"
+                    required
+                    id=""
+                    name=""
+                    value={leaveDay}
+                    onChange={(e) => {
+                      this.setState({ day_diff: e.target.value });
+                    }}
+                    disabled
+                  />
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    วัน
+                  </label>
+                </Grid>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    รวมเป็น
+                  </label>
+                  <TextField
+                    style={{
+                      marginTop: ".001rem",
+                      marginLeft: "1rem",
+                      width: "8ch",
+                    }}
+                    sx={{ input: { textAlign: "center" } }}
+                    margin="normal"
+                    variant="standard"
+                    size="small"
+                    required
+                    id=""
+                    name=""
+                    value={this.state.totalDayLeave}
+                    // onChange={(e) => {
+                    //   this.setState({ day_diff: e.target.value });
+                    // }}
+                    disabled
+                  />
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                    }}
+                  >
+                    วัน
                   </label>
                 </Grid>
               </Grid>
@@ -567,19 +707,30 @@ class Update extends React.Component {
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>จำนวนวันลา</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
+                  <label style={{ textAlign: "left" }}>ใบรับรองแพทย์</label>
+                  <Button
                     fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={dayDiff}
-                    onChange={(e) => {
-                      this.setState({ dayDiff: e.target.value });
-                    }}
-                    disabled
+                    color="secondary"
+                    variant="outlined"
+                    startIcon={<FileDownloadIcon />}
+                    style={{ marginTop: ".5rem" }}
+                    // sx={{ margin: 2 }}
+                    onClick={() =>
+                      triggerBase64Download(
+                        this.state.base64StringFirst,
+                        "ใบรับรองแพทย์"
+                      )
+                    }
+                  >
+                    ดาวน์โหลด
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <img
+                    style={{ marginTop: "2rem" }}
+                    src={this.state.base64StringFirst}
+                    width="150rem"
+                    height="150rem"
                   />
                 </Grid>
               </Grid>

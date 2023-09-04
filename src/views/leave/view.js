@@ -67,10 +67,12 @@ class StickyHeadTable extends React.Component {
   };
 
   handleClick = (event, row, assignmentRow) => {
+    console.log("row", row.document_status_table_uuid);
     this.setState({
       anchorEl: event.currentTarget,
       idLeaveSet: row.leave_table_uuid,
       idAssignmentSet: assignmentRow.assignment_table_uuid,
+      idDocStatusSet: row.document_status_table_uuid,
     });
   };
 
@@ -226,18 +228,38 @@ class StickyHeadTable extends React.Component {
                                 alignItems="center"
                                 justifyContent="center"
                               >
-                                <Avatar
-                                  alt="manage1"
-                                  src={icon_content}
-                                  aria-controls={
-                                    open ? "menumanage" : undefined
-                                  }
-                                  aria-expanded={open ? "true" : undefined}
-                                  aria-haspopup="true"
-                                  onClick={(event) =>
-                                    this.handleClick(event, row, assignmentRow)
-                                  }
-                                />
+                                {(row.document_status_table_uuid ===
+                                  this.state.status_draft ||
+                                  row.document_status_table_uuid ===
+                                    this.state.status_complete) && (
+                                  <>
+                                    <Avatar
+                                      alt="manage1"
+                                      src={icon_content}
+                                      aria-controls={
+                                        open ? "menumanage" : undefined
+                                      }
+                                      aria-expanded={open ? "true" : undefined}
+                                      aria-haspopup="true"
+                                      onClick={(event) =>
+                                        this.handleClick(
+                                          event,
+                                          row,
+                                          assignmentRow
+                                        )
+                                      }
+                                    />
+                                  </>
+                                )}
+                                {(row.document_status_table_uuid !=
+                                  this.state.status_draft &&
+                                  row.document_status_table_uuid !=
+                                    this.state.status_complete) && (
+                                  <>
+                                    <Avatar alt="manage1" src={icon_content} />
+                                  </>
+                                )}
+
                                 <Avatar
                                   alt="detail"
                                   src={icon_detail}
@@ -258,37 +280,47 @@ class StickyHeadTable extends React.Component {
                                   vertical: "top",
                                   horizontal: "left",
                                 }}
-                              >                               
-                                <MenuItem
-                                  onClick={this.handleClose}
-                                  component={Link}
-                                  to={`/leave/update/${this.state.idLeaveSet}`}
-                                  disableRipple
-                                >
-                                  <EditIcon color="warning" />
-                                  แก้ไขข้อมูล
-                                </MenuItem>
-                                <Divider />
-                                <MenuItem
-                                  onClick={(e) => {
-                                    this._onDelete(
-                                      this.state.idLeaveSet,
-                                      this.state.idAssignmentSet
-                                    );
-                                  }}
-                                  disableRipple
-                                >
-                                  <DeleteIcon color="error" />
-                                  ลบข้อมูล
-                                </MenuItem>
-                                <MenuItem
-                                  component={Link}
-                                  to={`/leave/cancel/${this.state.idLeaveSet}`}
-                                  disableRipple
-                                >
-                                  <EventBusyIcon color="error" />
-                                  ยกเลิกการลา
-                                </MenuItem>
+                              >
+                                {this.state.idDocStatusSet ===
+                                  this.state.status_draft && (
+                                  <>
+                                    <MenuItem
+                                      onClick={this.handleClose}
+                                      component={Link}
+                                      to={`/leave/update/${this.state.idLeaveSet}`}
+                                      disableRipple
+                                    >
+                                      <EditIcon color="warning" />
+                                      แก้ไขข้อมูล
+                                    </MenuItem>
+                                    <Divider />
+                                    <MenuItem
+                                      onClick={(e) => {
+                                        this._onDelete(
+                                          this.state.idLeaveSet,
+                                          this.state.idAssignmentSet
+                                        );
+                                      }}
+                                      disableRipple
+                                    >
+                                      <DeleteIcon color="error" />
+                                      ลบข้อมูล
+                                    </MenuItem>
+                                  </>
+                                )}
+                                {this.state.idDocStatusSet ===
+                                  this.state.status_complete && (
+                                  <>
+                                    <MenuItem
+                                      component={Link}
+                                      to={`/leave/cancel/${this.state.idLeaveSet}`}
+                                      disableRipple
+                                    >
+                                      <EventBusyIcon color="error" />
+                                      ยกเลิกการลา
+                                    </MenuItem>
+                                  </>
+                                )}
                               </Menu>
 
                               {/* {row.document_status_table_uuid ===

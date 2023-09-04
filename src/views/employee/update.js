@@ -1,4 +1,5 @@
-import React from "react"
+import React from "react";
+import Resizer from "react-image-file-resizer";
 import {
   Paper,
   Table,
@@ -18,24 +19,27 @@ import {
   TextField,
   Select,
   MenuItem,
-} from "@mui/material"
-import DeleteIcon from "@mui/icons-material/Delete"
-import EditIcon from "@mui/icons-material/Edit"
-import AddIcon from "@mui/icons-material/Add"
-import { 
-  ContactModel, 
-  EmployeeModel,  
+} from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import AddIcon from "@mui/icons-material/Add";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import {
+  ContactModel,
+  EmployeeModel,
   PrefixModel,
   PositionModel,
   BureausModel,
   SubDistrictModel,
   DistrictModel,
   ProvinceModel,
-  AddressModel, } from "../../models"
-import Swal from "sweetalert2"
-import { Link } from "react-router-dom"
-const employee_model = new EmployeeModel()
-const contact_model = new ContactModel()
+  AddressModel,
+  AttachmentModel
+} from "../../models";
+import Swal from "sweetalert2";
+import { Link } from "react-router-dom";
+const employee_model = new EmployeeModel();
+const contact_model = new ContactModel();
 const prefix_model = new PrefixModel();
 const position_model = new PositionModel();
 const bureaus_model = new BureausModel();
@@ -43,15 +47,16 @@ const address_model = new AddressModel();
 const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
+const attachment_model = new AttachmentModel();
 
 function createData(name, code, population, size) {
-  const density = population / size
-  return { name, code, population, size, density }
+  const density = population / size;
+  return { name, code, population, size, density };
 }
 
 class Update extends React.Component {
   constructor(props) {
-    super(props)
+    super(props);
     this.state = {
       employee: [],
       DepartmentDropDown: [],
@@ -64,24 +69,24 @@ class Update extends React.Component {
       zip_code: [],
       page: 0,
       rowsPerPage: 10,
-    }
+    };
   }
 
   async componentDidMount() {
-    this._fetchData()
+    this._fetchData();
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let departmentDropDown = await employee_model.getDepartmentDropDown()
+      let departmentDropDown = await employee_model.getDepartmentDropDown();
       let prefixDropdown = await prefix_model.getPrefixDropdown();
       let positionDropdown = await position_model.getPositionDropdown();
       let bureausDropdown = await bureaus_model.getBureausDropdown();
       // console.log(departmentDropDown)
-      let { code } = this.props.match.params
+      let { code } = this.props.match.params;
 
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: code,
-      })
+      });
       const {
         employee_table_uuid,
         employee_code,
@@ -94,22 +99,22 @@ class Update extends React.Component {
         employee_type,
         position_table_uuid,
         bureaus_table_uuid,
-        prefix_table_uuid
-      } = employee
+        prefix_table_uuid,
+      } = employee;
 
       let contact = await contact_model.getContactTableByEmployee({
         primaryKey: employee_table_uuid,
-      })
+      });
       const {
         contact_table_uuid,
         address_table_uuid,
         contact_telephone,
         contact_email,
-      } = contact
+      } = contact;
       let address = await address_model.getAddressTableById({
         primaryKey: address_table_uuid,
       });
-      console.log("address_table_uuid",address_table_uuid);
+      console.log("address_table_uuid", address_table_uuid);
       const {
         address_detail,
         province_table_id,
@@ -127,7 +132,14 @@ class Update extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: sub_district_table_id,
       });
-      
+      let attachment = await attachment_model.getAttachmentTableByLeave({
+        ref_uuid: code,
+      });
+      const {
+        attachment_table_uuid,
+        ref_uuid,
+      } = attachment;
+
       this.setState({
         employee,
         contact,
@@ -157,57 +169,60 @@ class Update extends React.Component {
         sub_district,
         zip_code,
         address_table_uuid,
-        address_detail
-      })
-    })
+        address_detail,
+        attachment_table_uuid,
+        ref_uuid,
+        base64StringFirst: attachment.file_content,
+      });
+    });
 
-    handDistrict = (e) => {
-      const province_id = e;
-      this.setState(
-        { district_table_id: "", sub_district_table_id: "", zip_code: "" },
-        async () => {
-          let district = await district_model.getDistrictDropdownByProvince({
-            primaryKey: province_id,
-          });
-          console.log(district);
-          this.setState({
-            district,
-          });
-        }
-      );
-    };
-    handSubDistrict = (e) => {
-      const district_id = e;
-      this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
-        let sub_district =
-          await sub_district_model.getSubDistrictDropdownByDistrict({
-            primaryKey: district_id,
-          });
-        console.log(sub_district);
+  handDistrict = (e) => {
+    const province_id = e;
+    this.setState(
+      { district_table_id: "", sub_district_table_id: "", zip_code: "" },
+      async () => {
+        let district = await district_model.getDistrictDropdownByProvince({
+          primaryKey: province_id,
+        });
+        console.log(district);
         this.setState({
-          sub_district,
+          district,
         });
+      }
+    );
+  };
+  handSubDistrict = (e) => {
+    const district_id = e;
+    this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
+      let sub_district =
+        await sub_district_model.getSubDistrictDropdownByDistrict({
+          primaryKey: district_id,
+        });
+      console.log(sub_district);
+      this.setState({
+        sub_district,
       });
-    };
-  
-    handZipCode = (e) => {
-      const id = e;
-      this.setState({ zip_code: "" }, async () => {
-        let zip_code = await sub_district_model.getDropdownZipCode({
-          primaryKey: id,
-        });
-        console.log(zip_code);
-        this.setState({
-          zip_code,
-        });
+    });
+  };
+
+  handZipCode = (e) => {
+    const id = e;
+    this.setState({ zip_code: "" }, async () => {
+      let zip_code = await sub_district_model.getDropdownZipCode({
+        primaryKey: id,
       });
-    };  
+      console.log(zip_code);
+      this.setState({
+        zip_code,
+      });
+    });
+  };
 
   _onSubmit = (e) => {
-    e.preventDefault()
-    const { history } = this.props
+    e.preventDefault();
+    const { history } = this.props;
     const EmployeeObject = {
-      employee_table_uuid : this.state.employee_table_uuid,
+      employee_table_uuid: this.state.employee_table_uuid,
       employee_code: this.state.employee_code,
       first_name: this.state.first_name,
       last_name: this.state.last_name,
@@ -218,16 +233,17 @@ class Update extends React.Component {
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
       bureaus_table_uuid: this.state.bureaus_table_uuid,
-    }
+    };
+    console.log("EmployeeObject",EmployeeObject);
     const ContactObject = {
-      contact_table_uuid : this.state.contact_table_uuid,
+      contact_table_uuid: this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
       employee_table_uuid: this.state.employee_table_uuid,
       ref_uuid: this.state.employee_table_uuid,
       address_table_uuid: this.state.address_table_uuid,
-      is_primary: true
-    }
+      is_primary: true,
+    };
     const AddressObject = {
       address_table_uuid: this.state.address_table_uuid,
       address_detail: this.state.address_detail,
@@ -235,6 +251,12 @@ class Update extends React.Component {
       district_table_id: this.state.district_table_id,
       province_table_id: this.state.province_table_id,
     };
+    const AttachmentObject = {
+      attachment_table_uuid: this.state.attachment_table_uuid,
+      file_content: this.state.base64StringFirst,
+      ref_uuid: this.state.ref_uuid,
+    };
+    console.log("AttachmentObject",AttachmentObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันแก้ไขรายการนี้",
@@ -248,9 +270,15 @@ class Update extends React.Component {
             const promise1 = employee_model.editEmployeeTable(EmployeeObject);
             const promise2 = contact_model.editContactTable(ContactObject);
             const promise3 = address_model.editAddressTable(AddressObject);
-            const [res1, res2, res3] = await Promise.all([promise1, promise2, promise3]);
-            
-            if (res1 && res2 && res3) {
+            const promise4 = attachment_model.editAttachmentTable(AttachmentObject);
+            const [res1, res2, res3, res4] = await Promise.all([
+              promise1,
+              promise2,
+              promise3,
+              promise4,
+            ]);
+
+            if (res1 && res2 && res3 && res4) {
               Swal.fire({
                 title: "แก้ไขข้อมูลแล้ว !",
                 text: "",
@@ -277,12 +305,31 @@ class Update extends React.Component {
             });
           }
         })
-        
-    )
-  }
+    );
+  };
+
+  resizeFile = (event) =>
+    new Promise((resolve) => {
+      const file = event.target.files[0];
+      Resizer.imageFileResizer(
+        file,
+        300,
+        300,
+        "JPEG",
+        100,
+        0,
+        (uri) => {
+          this.setState({
+            base64StringFirst: uri,
+          });
+          resolve(uri);
+        },
+        "base64"
+      );
+    });
 
   render() {
-    const { page, rowsPerPage } = this.state
+    const { page, rowsPerPage } = this.state;
 
     return (
       <div
@@ -467,9 +514,7 @@ class Update extends React.Component {
                       </MenuItem>
                     ))}
                   </Select>
-                </Grid>      
-
-                
+                </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่บรรจุ</label>
                   <TextField
@@ -485,6 +530,58 @@ class Update extends React.Component {
                       this.setState({ startdate: e.target.value })
                     }
                   />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>
+                    เพิ่มรูปภาพประจำตัว
+                  </label>
+                  <Button
+                    fullWidth
+                    style={{ marginTop: ".5rem"}}
+                    // component="label"
+                    // type="file"
+                    color="secondary"
+                    variant="outlined"
+                    startIcon={<CloudUploadOutlinedIcon />}
+                    // sx={{ margin: 2 }}
+                    onChange={this.resizeFile}
+                    // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
+                  >
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg"
+                      multiple
+                      // upload
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
+                        opacity: 0,
+                      }}
+                    />
+                    อัปโหลด
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <img
+                    style={{ marginTop: "2rem" }}
+                    src={this.state.base64StringFirst}
+                    width="150rem"
+                    height="150rem"
+                  />
+                  {/* <FileUpload
+                    style={{ marginTop: ".5rem" }}
+                    name="demo[]"
+                    url={"/api/upload"}
+                    multiple
+                    accept=".jpg,.png,.jpeg"
+                    maxFileSize={1000000}
+                    customUpload
+                    value={this.state.file_content}
+                    emptyTemplate={<p className="m-0">กรุณาแนบใบรับรองแพทย์</p>}
+                  /> */}
                 </Grid>
                 <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                   <Grid item xs={12}>
@@ -641,6 +738,86 @@ class Update extends React.Component {
                     />
                   </Grid>
                 </Grid>
+                <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                  <Grid item xs={12}>
+                    <label
+                      style={{
+                        marginTop: "1rem",
+                        marginLeft: "1rem",
+                        fontSize: "20px",
+                      }}
+                    >
+                      ลายเซ็น
+                    </label>
+                  </Grid>
+                </Grid>
+                <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>เพิ่มลายเซ็น</label>
+                    <TextField
+                      type="file"
+                      style={{ marginTop: ".5rem" }}
+                      margin="normal"
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      // value={this.state.file_content}
+                      // onChange={this.resizeFile}
+                      // InputProps={{
+                      //   startAdornment: (
+                      //     <InputAdornment position="start">
+                      //       <CloudUploadOutlinedIcon />
+                      //       <input
+                      //         type="file"
+                      //         accept=".png,.jpg,.jpeg"
+                      //         tabIndex={ -1 }
+                      //         onChange={this.resizeFile}
+
+                      //         style={{
+                      //           // position: "absolute",
+                      //           // top: 0,
+                      //           // right: 0,
+                      //           // bottom: 0,
+                      //           // left: 0,
+                      //           opacity: 0,
+
+                      //         }}
+                      //       />
+
+                      //     </InputAdornment>
+                      //   ),
+                      // }}
+                    />
+                    {/* <Button
+                      // fullWidth
+                      // component="label"
+                      // type="file"
+                      color="secondary"
+                      variant="outlined"
+                      startIcon={<CloudUploadOutlinedIcon />}
+                      sx={{ margin: 2 }}
+                      onChange={this.resizeFile}
+                      // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
+                    >
+                      <input
+                        type="file"
+                        accept=".png,.jpg,.jpeg"
+                        multiple
+                        // upload
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          right: 0,
+                          bottom: 0,
+                          left: 0,
+                          opacity: 0,
+                        }}
+                      />
+                      อัปโหลด
+                    </Button> */}
+                  </Grid>
+                </Grid>
                 <Grid container spacing={1}>
                   <Grid item md={5} sm={3} xs={3}></Grid>
                   <Grid item md={1} sm={3} xs={3}>
@@ -675,8 +852,8 @@ class Update extends React.Component {
           </Box>
         </Paper>
       </div>
-    )
+    );
   }
 }
 
-export default Update
+export default Update;

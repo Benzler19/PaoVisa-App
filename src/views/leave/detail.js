@@ -94,6 +94,7 @@ class Detail extends React.Component {
       let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
       let employeeDropDown = await employee_model.getEmployeeDropDown();
       let { code } = this.props.match.params;
+      console.log("code", code);
       let leave = await leave_model.getLeaveTableById({
         primaryKey: code,
       });
