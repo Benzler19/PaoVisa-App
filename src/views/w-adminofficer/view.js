@@ -11,6 +11,12 @@ import {
   Button,
   Grid,
   IconButton,
+  Box,
+  Tab,
+  Tabs,
+  // TabContext,
+  // TabList,
+  // TabPanel,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -18,8 +24,9 @@ import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
-import { LeaveModel, AssignmentModel } from "../../models";
+import { LeaveModel, DocumentStatusModel } from "../../models";
 const leave_model = new LeaveModel();
+const status_model = new DocumentStatusModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -34,6 +41,7 @@ class StickyHeadTable extends React.Component {
       statusforadminofficer: [],
       page: 0,
       rowsPerPage: 10,
+      value: "1",
     };
   }
 
@@ -48,22 +56,33 @@ class StickyHeadTable extends React.Component {
     });
   };
 
+  handleChangeTab = (event, newValue) => {
+    this.setState({ value: newValue });
+  };
+
   async componentDidMount() {
     this._fetchData();
+    try {
+      const draftData = await status_model.InitialDataStatusDraft();
+      const status_draft = draftData[0].document_status_table_uuid;
+      this.setState({
+        status_draft,
+      });
+    } catch (error) {}
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
       let leave = await leave_model.getLeaveTableList();
-      let statusforadminofficer = await leave_model.getLeaveTableListWaitFromAdminofficer();
+      let statusforadminofficer =
+        await leave_model.getLeaveTableListWaitFromAdminofficer();
       this.setState({
         leave,
-        statusforadminofficer
+        statusforadminofficer,
       });
     });
 
   render() {
-    const { page, rowsPerPage } = this.state;
-
+    const { page, rowsPerPage, value } = this.state;
     return (
       <div
         className="site-layout"
@@ -72,6 +91,15 @@ class StickyHeadTable extends React.Component {
           padding: "0 30px",
         }}
       >
+        {/* <Tabs
+            value={value}
+            onChange={this.handleChangeTab(null, "2")}
+            aria-label="lab API tabs example"
+          >
+            <Tab label="Item One" value="1" />
+            <Tab label="Item Two" value="2" />
+            <Tab label="Item Three" value="3" />
+          </Tabs> */}
         <Paper sx={{ width: "100%", overflow: "hidden" }}>
           <TableContainer sx={{ maxHeight: "100%" }}>
             <Table stickyHeader aria-label="sticky table">
@@ -102,6 +130,8 @@ class StickyHeadTable extends React.Component {
                             tabIndex={0}
                             key={index}
                           >
+                            {/* {row.document_status_table_uuid != this.state.status_draft && (
+                              <> */}
                             <TableCell align="center">
                               {`${row.first_name} ${row.last_name}`}
                             </TableCell>
@@ -130,6 +160,9 @@ class StickyHeadTable extends React.Component {
                                 <EditIcon />
                               </IconButton>
                             </TableCell>
+
+                            {/* </>
+                            )} */}
                           </TableRow>
                         );
                       })
@@ -146,6 +179,7 @@ class StickyHeadTable extends React.Component {
             onPageChange={this.handleChangePage}
             onRowsPerPageChange={this.handleChangeRowsPerPage}
           />
+          
         </Paper>
       </div>
     );

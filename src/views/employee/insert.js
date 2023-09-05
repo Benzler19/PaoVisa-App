@@ -1,4 +1,5 @@
 import React from "react";
+import Resizer from "react-image-file-resizer";
 import {
   Paper,
   Table,
@@ -22,6 +23,7 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import {
   EmployeeModel,
   PrefixModel,
@@ -83,7 +85,7 @@ class Insert extends React.Component {
       // this.setState({
       //   contact,
       // })
-      let province = await province_model.getProvinceDropDown()
+      let province = await province_model.getProvinceDropDown();
       this.setState({
         DepartmentDropDown: departmentDropDown,
         PrefixDropdown: prefixDropdown,
@@ -103,50 +105,50 @@ class Insert extends React.Component {
       });
     });
 
-    handDistrict = (e) => {
-      const province_id = e
-      this.setState(
-        { district_table_id: "", sub_district_table_id: "", zip_code: "" },
-        async () => {
-          let district = await district_model.getDistrictDropdownByProvince({
-            primaryKey: province_id,
-          })
-          console.log(district)
-          this.setState({
-            district,
-          })
-        }
-      )
-    }
-
-    handSubDistrict = (e) => {
-      const district_id = e
-      console.log("district_id", district_id)
-      this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
-        let sub_district =
-          await sub_district_model.getSubDistrictDropdownByDistrict({
-            primaryKey: district_id,
-          })
-        console.log(sub_district)
+  handDistrict = (e) => {
+    const province_id = e;
+    this.setState(
+      { district_table_id: "", sub_district_table_id: "", zip_code: "" },
+      async () => {
+        let district = await district_model.getDistrictDropdownByProvince({
+          primaryKey: province_id,
+        });
+        console.log(district);
         this.setState({
-          sub_district,
-        })
-      })
-    }
+          district,
+        });
+      }
+    );
+  };
 
-    handZipCode = (e) => {
-      const id = e
-      console.log("id", id)
-      this.setState({ zip_code: "" }, async () => {
-        let zip_code = await sub_district_model.getDropdownZipCode({
-          primaryKey: id,
-        })
-        console.log(zip_code)
-        this.setState({
-          zip_code,
-        })
-      })
-    }
+  handSubDistrict = (e) => {
+    const district_id = e;
+    console.log("district_id", district_id);
+    this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
+      let sub_district =
+        await sub_district_model.getSubDistrictDropdownByDistrict({
+          primaryKey: district_id,
+        });
+      console.log(sub_district);
+      this.setState({
+        sub_district,
+      });
+    });
+  };
+
+  handZipCode = (e) => {
+    const id = e;
+    console.log("id", id);
+    this.setState({ zip_code: "" }, async () => {
+      let zip_code = await sub_district_model.getDropdownZipCode({
+        primaryKey: id,
+      });
+      console.log(zip_code);
+      this.setState({
+        zip_code,
+      });
+    });
+  };
 
   _onSubmit = (e) => {
     e.preventDefault();
@@ -157,7 +159,7 @@ class Insert extends React.Component {
       last_name: this.state.last_name,
       birthday: this.state.birthday,
       citizen_id: this.state.citizen_id,
-      department_table_uuid: this.state.department_table_uuid,    
+      department_table_uuid: this.state.department_table_uuid,
       startdate: this.state.startdate,
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
@@ -168,10 +170,11 @@ class Insert extends React.Component {
       province_table_id: this.state.province_table_id,
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
-      zip_code: this.state.zip_code.id, 
+      zip_code: this.state.zip_code.id,
+      file_content: this.state.base64StringFirst,
     };
 
-    console.log("EmployeeObject",EmployeeObject);
+    console.log("EmployeeObject", EmployeeObject);
 
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
@@ -182,7 +185,8 @@ class Insert extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = employee_model.createEmployeeTableWithContact(EmployeeObject);
+          const res =
+            employee_model.createEmployeeTableWithContact(EmployeeObject);
           const { code, error_message, message } = res;
           if (code !== 400) {
             Swal.fire({
@@ -209,6 +213,26 @@ class Insert extends React.Component {
         })
     );
   };
+
+  resizeFile = (event) =>
+    new Promise((resolve) => {
+      const file = event.target.files[0];
+      Resizer.imageFileResizer(
+        file,
+        300,
+        300,
+        "JPEG",
+        100,
+        0,
+        (uri) => {
+          this.setState({
+            base64StringFirst: uri,
+          });
+          resolve(uri);
+        },
+        "base64"
+      );
+    });
 
   render() {
     const { page, rowsPerPage } = this.state;
@@ -413,6 +437,47 @@ class Insert extends React.Component {
                     }
                   />
                 </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>
+                    เพิ่มรูปภาพประจำตัว
+                  </label>
+                  <Button
+                    fullWidth
+                    style={{ marginTop: ".5rem" }}
+                    // component="label"
+                    // type="file"
+                    color="secondary"
+                    variant="outlined"
+                    startIcon={<CloudUploadOutlinedIcon />}
+                    // sx={{ margin: 2 }}
+                    onChange={this.resizeFile}
+                    // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
+                  >
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg"
+                      multiple
+                      // upload
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
+                        opacity: 0,
+                      }}
+                    />
+                    อัปโหลดรูปภาพประจำตัว
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <img
+                    style={{ marginTop: "2rem" }}
+                    src={this.state.base64StringFirst}
+                    width="150rem"
+                    height="150rem"
+                  />
+                </Grid>
                 <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                   <Grid item xs={12}>
                     <label
@@ -565,6 +630,95 @@ class Insert extends React.Component {
                       onChange={(e) =>
                         this.setState({ contact_email: e.target.value })
                       }
+                    />
+                  </Grid>
+                </Grid>
+                <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                  <Grid item xs={12}>
+                    <label
+                      style={{
+                        marginTop: "1rem",
+                        marginLeft: "1rem",
+                        fontSize: "20px",
+                      }}
+                    >
+                      ลายเซ็น
+                    </label>
+                  </Grid>
+                </Grid>
+                <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>เพิ่มลายเซ็น</label>
+                    {/* <TextField
+                      type="file"
+                      style={{ marginTop: ".5rem" }}
+                      margin="normal"
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.file_content}
+                      onChange={this.resizeFile}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <CloudUploadOutlinedIcon />
+                            <input
+                              type="file"
+                              accept=".png,.jpg,.jpeg"
+                              tabIndex={ -1 }
+                              onChange={this.resizeFile}
+
+                              style={{
+                                // position: "absolute",
+                                // top: 0,
+                                // right: 0,
+                                // bottom: 0,
+                                // left: 0,
+                                opacity: 0,
+
+                              }}
+                            />
+
+                          </InputAdornment>
+                        ),
+                      }}
+                    /> */}
+                    <Button
+                      fullWidth
+                      style={{ marginTop: ".5rem" }}
+                      // component="label"
+                      // type="file"
+                      color="secondary"
+                      variant="outlined"
+                      startIcon={<CloudUploadOutlinedIcon />}
+                      // sx={{ margin: 2 }}
+                      //    onChange={this.resizeFile}
+                      // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
+                    >
+                      <input
+                        type="file"
+                        accept=".png"
+                        multiple
+                        // upload
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          right: 0,
+                          bottom: 0,
+                          left: 0,
+                          opacity: 0,
+                        }}
+                      />
+                      อัปโหลดลายเซ็น
+                    </Button>
+                  </Grid>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <img
+                      style={{ marginTop: "2rem" }}
+                      // src={this.state.base64StringFirst}
+                      width="150rem"
+                      height="150rem"
                     />
                   </Grid>
                 </Grid>

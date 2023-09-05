@@ -1,4 +1,5 @@
 import React from "react";
+import Resizer from "react-image-file-resizer";
 import {
   Paper,
   Table,
@@ -23,13 +24,17 @@ import {
   FormControlLabel,
   FormLabel,
   Autocomplete,
+  Avatar,
+  InputAdornment,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
-import { InputMask } from "primereact/inputmask";
+import { FileUpload } from "primereact/fileupload";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import dateFormat from "../../utils/date-format";
@@ -42,8 +47,8 @@ import {
   DistrictModel,
   ProvinceModel,
   AddressModel,
+  AttachmentModel,
 } from "../../models";
-import TextArea from "antd/es/input/TextArea";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
@@ -52,8 +57,9 @@ const address_model = new AddressModel();
 const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
+const attachment_model = new AttachmentModel();
 let user_local = localStorage.getItem("session-user");
-const { employee_table_uuid } = JSON.parse(user_local);
+const { employee_table_uuid, user_name } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -75,6 +81,7 @@ class Insert extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      base64StringFirst: "",
     };
   }
 
@@ -88,14 +95,20 @@ class Insert extends React.Component {
       let leave = await leave_model.getLeaveTableList();
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
       const startdate = new Date();
+      const year = startdate.getFullYear();
       const { status_name, status_code, document_status_table_uuid } =
         statusdraft[0];
+      const sumdaydiff = await leave_model.initialDataDayOfLeave({
+        primaryKey: employee_table_uuid,
+        year: year,
+      });
+      console.log("sumdaydiff", sumdaydiff);
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
-
       let contact = await contact_model.getContactfromCreateLeave({
         primaryKey: employee_table_uuid,
+        
       });
       const {
         contact_table_uuid,
@@ -156,6 +169,7 @@ class Insert extends React.Component {
         sub_district,
         zip_code,
         startdate,
+        sumdaydiff,
       });
     });
 
@@ -208,8 +222,8 @@ class Insert extends React.Component {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
-      starttime: this.state.starttime,
-      endtime: this.state.endtime,
+      starttime: dateFormat.toFormat(this.state.starttime, "HH:ss"),
+      endtime: dateFormat.toFormat(this.state.endtime, "HH:ss"),
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
       document_status_table_uuid: this.state.document_status_table_uuid,
@@ -224,6 +238,7 @@ class Insert extends React.Component {
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
       zip_code: this.state.zip_code.id,
+      file_content: this.state.base64StringFirst,
     };
     console.log("LeaveObject", LeaveObject);
     Swal.fire({
@@ -238,7 +253,7 @@ class Insert extends React.Component {
           const res =
             leave_model.createLeaveWithAssignmentAndContact(LeaveObject);
           const { code, error_message, message } = res;
-          if (code !== 400) {
+          if (code != 400) {
             Swal.fire({
               title: "เพิ่มรายการแล้ว !",
               text: "",
@@ -270,8 +285,8 @@ class Insert extends React.Component {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
-      starttime: this.state.starttime,
-      endtime: this.state.endtime,
+      starttime: dateFormat.toFormat(this.state.starttime, "HH:ss"),
+      endtime: dateFormat.toFormat(this.state.endtime, "HH:ss"),
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
       day_diff: this.state.day_diff,
@@ -286,6 +301,7 @@ class Insert extends React.Component {
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
       zip_code: this.state.zip_code.id,
+      file_content: this.state.base64StringFirst,
     };
     console.log("LeaveObject", LeaveObject);
     Swal.fire({
@@ -334,11 +350,15 @@ class Insert extends React.Component {
   calculateLeaveDays = () => {
     const checkStartDate = new Date(this.state.startdate);
     const checkEndDate = new Date(this.state.enddate);
-    var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
-    var day_diff = Math.floor(timeDiff / (1000 * 3600 * 24));
+    const sumDayLeave = this.state.sumdaydiff;
+    var day_diff = Math.abs(checkEndDate.getDate() - checkStartDate.getDate());
     day_diff = day_diff + 1;
+    console.log("day_diff",day_diff);
+    var totalDayLeave = sumDayLeave + day_diff;
     this.setState({
-      halfDay: day_diff,
+      leaveDay: day_diff,
+      totalDayLeave,
+      day_diff,
     });
   };
 
@@ -356,35 +376,47 @@ class Insert extends React.Component {
       selectedValue === "halfmorning" || "halfafternoon"
         ? new Date().toISOString().substr(0, 10)
         : "";
-    const halfDay =
+    const leaveDay =
       selectedValue === "halfmorning" || "halfafternoon" ? "ลาครึ่งวัน" : "";
     const day_diff =
       selectedValue === "halfmorning" || "halfafternoon" ? "0.5" : "";
-
+    const sumDayLeave = this.state.sumdaydiff;
+    var totalDayLeave = sumDayLeave + 0.5;
     this.setState({
       selectedValue,
       starttime: defaultStartTime,
       endtime: defaultEndTime,
       startdate: defaultStartDate,
       enddate: defaultEndDate,
-      halfDay,
+      leaveDay,
       day_diff,
+      totalDayLeave,
     });
   };
 
-  handleTimeChange = (event) => {
-    this.setState({
-      starttime: event.target.value,
-      endtime: event.target.value,
-      startdate: event.target.value,
-      enddate: event.target.value,
-      day_diff: event.target.value,
+  resizeFile = (event) =>
+    new Promise((resolve) => {
+      const file = event.target.files[0];
+      Resizer.imageFileResizer(
+        file,
+        300,
+        300,
+        "JPEG",
+        100,
+        0,
+        (uri) => {
+          this.setState({
+            base64StringFirst: uri,
+          });
+          resolve(uri);
+        },
+        "base64"
+      );
     });
-  };
 
   render() {
     const { page, rowsPerPage } = this.state;
-    const { selectedValue, halfDay } = this.state;
+    const { selectedValue, leaveDay } = this.state;
     return (
       <div
         className="site-layout"
@@ -410,8 +442,8 @@ class Insert extends React.Component {
                   </label>
                 </Grid>
               </Grid>
-              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                <Grid item xs={12}>
+              <Grid sx={{ paddingTop: "1rem" }} spacing={1}>
+                <Grid item md={5}>
                   <label
                     style={{
                       marginTop: "1rem",
@@ -419,7 +451,23 @@ class Insert extends React.Component {
                     }}
                   >
                     ลามาแล้ว
-                  </label>  
+                  </label>
+                  <TextField
+                    style={{
+                      marginTop: ".001rem",
+                      marginLeft: "1rem",
+                      width: "8ch",
+                    }}
+                    sx={{ input: { textAlign: "center" } }}
+                    margin="normal"
+                    variant="standard"
+                    size="small"
+                    required
+                    id=""
+                    name=""
+                    value={this.state.sumdaydiff}
+                    disabled
+                  />
                   <label
                     style={{
                       marginTop: "1rem",
@@ -427,9 +475,9 @@ class Insert extends React.Component {
                     }}
                   >
                     วัน
-                  </label>  
+                  </label>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid item xs={6}>
                   <label
                     style={{
                       marginTop: "1rem",
@@ -437,7 +485,31 @@ class Insert extends React.Component {
                     }}
                   >
                     ลาครั้งนี้
-                  </label>                
+                  </label>
+                  <TextField
+                    style={{
+                      marginTop: ".001rem",
+                      marginLeft: "1rem",
+                      width: "8ch",
+                    }}
+                    sx={{ input: { textAlign: "center" } }}
+                    margin="normal"
+                    variant="standard"
+                    size="small"
+                    required
+                    id=""
+                    name=""
+                    value={leaveDay}
+                    onChange={(e) => {
+                      this.setState({ day_diff: e.target.value });
+                    }}
+                    // onChange={(e) => {
+                    //   this.setState({ day_diff: e.target.value }, () => {
+                    //     this.calculateLeaveDays();
+                    //   });
+                    // }}
+                    disabled
+                  />
                   <label
                     style={{
                       marginTop: "1rem",
@@ -445,8 +517,8 @@ class Insert extends React.Component {
                     }}
                   >
                     วัน
-                  </label>  
-                </Grid>   
+                  </label>
+                </Grid>
                 <Grid item xs={12}>
                   <label
                     style={{
@@ -456,6 +528,25 @@ class Insert extends React.Component {
                   >
                     รวมเป็น
                   </label>
+                  <TextField
+                    style={{
+                      marginTop: ".001rem",
+                      marginLeft: "1rem",
+                      width: "8ch",
+                    }}
+                    sx={{ input: { textAlign: "center" } }}
+                    margin="normal"
+                    variant="standard"
+                    size="small"
+                    required
+                    id=""
+                    name=""
+                    value={this.state.totalDayLeave}
+                    // onChange={(e) => {
+                    //   this.setState({ day_diff: e.target.value });
+                    // }}
+                    disabled
+                  />
                   <label
                     style={{
                       marginTop: "1rem",
@@ -463,8 +554,8 @@ class Insert extends React.Component {
                     }}
                   >
                     วัน
-                  </label>  
-                </Grid>     
+                  </label>
+                </Grid>
               </Grid>
 
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
@@ -549,7 +640,7 @@ class Insert extends React.Component {
                   <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
-                    inputStyle={{ width: "600px", height: "55px" }}
+                    inputStyle={{ width: "60rem", height: "3.4rem" }}
                     required
                     value={new Date(this.state.startdate)}
                     onChange={(e) => {
@@ -557,32 +648,18 @@ class Insert extends React.Component {
                         this.calculateLeaveDays();
                       });
                     }}
-                    showButtonBar
+                    // showButtonBar
                     showIcon
                     dateFormat="dd/mm/yy"
+                    minDate={new Date()}
                   />
-                  {/* <TextField
-                    type="date"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.startdate}
-                    onChange={(e) => {
-                      this.setState({ startdate: e.target.value }, () => {
-                        this.calculateLeaveDays();
-                      });
-                    }}
-                  /> */}
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
                   <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
-                    inputStyle={{ width: "600px", height: "55px" }}
+                    inputStyle={{ width: "60rem", height: "3.4rem" }}
                     required
                     value={new Date(this.state.enddate)}
                     onChange={(e) => {
@@ -590,9 +667,10 @@ class Insert extends React.Component {
                         this.calculateLeaveDays();
                       });
                     }}
-                    showButtonBar
+                    // showButtonBar
                     showIcon
                     dateFormat="dd/mm/yy"
+                    minDate={new Date(this.state.startdate)}
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -609,7 +687,7 @@ class Insert extends React.Component {
                     }}
                     timeOnly
                   />
-                  {/* <TextField
+                  <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -621,8 +699,7 @@ class Insert extends React.Component {
                     onChange={(e) => {
                       this.setState({ starttime: e.target.value });
                     }}
-                    // disabled={!selectedValue}
-                  /> */}
+                  />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
@@ -632,17 +709,13 @@ class Insert extends React.Component {
                     inputStyle={{ width: "600px", height: "55px" }}
                     required
                     id=""
-                    value={
-                      this.state.endtime
-                        ? new Date(`1970-01-01T${this.state.endtime}:00`)
-                        : null
-                    }
+                    value={this.state.endtime}
                     onChange={(e) => {
                       this.setState({ endtime: e.target.value });
                     }}
                     timeOnly
                   />
-                  {/* <TextField
+                  <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -654,70 +727,121 @@ class Insert extends React.Component {
                     onChange={(e) => {
                       this.setState({ endtime: e.target.value });
                     }}
-                  /> */}
+                  />
                 </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                {(this.state.leave_type_table_uuid ===
+                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" ||
+                  this.state.leave_type_table_uuid ===
+                    "cb9d9ad4-9098-4c19-a38e-51603c7ba9ef") && (
+                    <>
+                      <Grid item md={3} sm={6} xs={12}>
+                        <label style={{ textAlign: "left" }}>รายละเอียด</label>
 
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.description}
-                    onChange={(e) =>
-                      this.setState({ description: e.target.value })
-                    }
-                    multiline
-                    rows={4}
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>จำนวนวันลา</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={halfDay}
-                    onChange={(e) => {
-                      this.setState({ day_diff: e.target.value });
-                    }}
-                    disabled
-                  />
-                </Grid>
+                        <TextField
+                          style={{ marginTop: ".5rem" }}
+                          margin="normal"
+                          fullWidth
+                          required
+                          id=""
+                          name=""
+                          value={this.state.description}
+                          onChange={(e) =>
+                            this.setState({ description: e.target.value })
+                          }
+                          multiline
+                          rows={4}
+                        />
+                      </Grid>
+                    </>
+                  )}
+
                 {this.state.leave_type_table_uuid ===
                   "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
-                  <Grid item md={3} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>
-                      แนบใบรับรองแพทย์
-                    </label>
-                  </Grid>
+                  <>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>
+                        แนบใบรับรองแพทย์
+                      </label>
+                      <Button
+                        fullWidth
+                        style={{ marginTop: ".5rem" }}
+                        // component="label"
+                        // type="file"
+                        color="secondary"
+                        variant="outlined"
+                        startIcon={<CloudUploadOutlinedIcon />}
+                        // sx={{ margin: 2 }}
+                        onChange={this.resizeFile}
+                      >
+                        <input
+                          type="file"
+                          accept=".png,.jpg,.jpeg"
+                          multiple
+                          // upload
+                          style={{
+                            position: "absolute",
+                            top: 0,
+                            right: 0,
+                            bottom: 0,
+                            left: 0,
+                            opacity: 0,
+                          }}
+                        />
+                        อัปโหลดใบรับรองแพทย์
+                      </Button>
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <img
+                        style={{ marginTop: "2rem" }}
+                        src={this.state.base64StringFirst}
+                        width="150rem"
+                        height="150rem"
+                      />
+                    </Grid>
+                  </>
                 )}
               </Grid>
-              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                <Grid item xs={12}>
-                  <label
-                    style={{
-                      marginTop: "1rem",
-                      marginLeft: "1rem",
-                      fontSize: "20px",
-                    }}
-                  >
-                    การมอบหมายงาน
-                  </label>
-                </Grid>
-              </Grid>
-              <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>
-                    ผู้ได้รับมอบหมายงาน
-                  </label>
-                  <Autocomplete
+              {this.state.leave_type_table_uuid ===
+                "be6e6ef4-8894-44a8-b95c-68531b63c9ac" && (
+                <>
+                  <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                    <Grid item xs={12}>
+                      <label
+                        style={{
+                          marginTop: "1rem",
+                          marginLeft: "1rem",
+                          fontSize: "20px",
+                        }}
+                      >
+                        การมอบหมายงาน
+                      </label>
+                    </Grid>
+                  </Grid>
+                  <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>
+                        ผู้ได้รับมอบหมายงาน
+                      </label>
+                      <Select
+                        style={{ marginTop: ".5rem" }}
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.employee_assignment_uuid || ""}
+                        onChange={(e) =>
+                          this.setState({
+                            employee_assignment_uuid: e.target.value,
+                          })
+                        }
+                      >
+                        {this.state.EmployeeDropDown.map((option) => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                      {/* <Autocomplete
                     style={{ marginTop: ".5rem" }}
                     disablePortal
                     margin="normal"
@@ -736,43 +860,46 @@ class Insert extends React.Component {
                         employee_assignment_uuid: newValue?.value || "",
                       })
                     }
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>งานที่มอบหมาย</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.assignment_name}
-                    onChange={(e) => {
-                      this.setState({ assignment_name: e.target.value });
-                    }}
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>รายละเอียด</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.assignment_description}
-                    onChange={(e) =>
-                      this.setState({
-                        assignment_description: e.target.value,
-                      })
-                    }
-                    multiline
-                    rows={4}
-                  />
-                </Grid>
-              </Grid>
+                  /> */}
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>งานที่มอบหมาย</label>
+                      <TextField
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.assignment_name}
+                        onChange={(e) => {
+                          this.setState({ assignment_name: e.target.value });
+                        }}
+                      />
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                      <TextField
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.assignment_description}
+                        onChange={(e) =>
+                          this.setState({
+                            assignment_description: e.target.value,
+                          })
+                        }
+                        multiline
+                        rows={4}
+                      />
+                    </Grid>
+                  </Grid>
+                </>
+              )}
+
               <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                 <Grid item xs={12}>
                   <label

@@ -61,6 +61,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
 
   const handleOpenUserMenu = (event) => {
     setAnchorElUser(event.currentTarget);
+    console.log("setAnchorElUser",setAnchorElUser);
   };
 
   const handleCloseNavMenu = () => {
@@ -180,36 +181,64 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 {page}
               </Button>
             ))} */}
-
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              sx={{
+                flexGrow: 1,
+                my: 0,
+                color: "white",
+                display: "flex",
+                flexDirection: "column",
+                // alignItems: "center",
+                // justifyContent: "center",
+              }}
               startIcon={<HomeIcon />}
+              href="/"
             >
-              หน้าหลัก
+              <span style={{ marginTop: "auto" }}>หน้าหลัก</span>
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              sx={{
+                flexGrow: 1,
+                my: 0,
+                color: "white",
+                display: "flex",
+                flexDirection: "column",
+              }}
               startIcon={<PersonIcon />}
+              href="/employee"
             >
-              ข้อมูลส่วนตัว
+              <span style={{ marginTop: "auto" }}>ข้อมูลส่วนตัว</span>
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              sx={{
+                flexGrow: 1,
+                my: 0,
+                color: "white",
+                display: "flex",
+                flexDirection: "column",
+              }}
               startIcon={<CalendarMonthIcon />}
             >
-              ปฏิทินการประชุม
+              <span style={{ marginTop: "auto" }}>ปฏิทินการประชุม</span>
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              sx={{
+                flexGrow: 1,
+                my: 0,
+                color: "white",
+                display: "flex",
+                flexDirection: "column",
+              }}
               startIcon={<ListAltIcon />}
+              href="/leave"
             >
-              การลา
+              <span style={{ marginTop: "auto" }}>การลา</span>
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "flex", flexDirection: "column", }}
               startIcon={<HowToVoteIcon />}
             >
-              การลงมติ
+              <span style={{ marginTop: "auto" }}>การลงมติ</span>
             </Button>
             <Button
               sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
@@ -257,8 +286,8 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
               onClose={handleCloseUserMenu}
             >
               <MenuItem
-                // component={Link}
-                // to={`/employee/update/${employee_table_uuid}`}
+              // component={Link}
+              // to={`/employee/update/${employee_table_uuid}`}
               >
                 <ListItemIcon>
                   <PersonIcon fontSize="small" />

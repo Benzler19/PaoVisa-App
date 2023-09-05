@@ -79,4 +79,10 @@ export default class LeaveModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+  initialDataDayOfLeave = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/initialDataDayOfLeave",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }
