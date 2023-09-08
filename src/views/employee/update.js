@@ -20,6 +20,7 @@ import {
   Select,
   MenuItem,
 } from "@mui/material";
+import { Calendar } from "primereact/calendar";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
@@ -37,6 +38,7 @@ import {
   AttachmentModel
 } from "../../models";
 import Swal from "sweetalert2";
+import dateFormat from "../../utils/date-format";
 import { Link } from "react-router-dom";
 const employee_model = new EmployeeModel();
 const contact_model = new ContactModel();
@@ -226,10 +228,10 @@ class Update extends React.Component {
       employee_code: this.state.employee_code,
       first_name: this.state.first_name,
       last_name: this.state.last_name,
-      birthday: this.state.birthday,
+      birthday: dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
       citizen_id: this.state.citizen_id,
       department_table_uuid: this.state.department_table_uuid,
-      startdate: this.state.startdate,
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
       bureaus_table_uuid: this.state.bureaus_table_uuid,
@@ -283,6 +285,8 @@ class Update extends React.Component {
                 title: "แก้ไขข้อมูลแล้ว !",
                 text: "",
                 icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
               }).then(() => {
                 history.push("/employee");
               });
@@ -426,7 +430,7 @@ class Update extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันเกิด</label>
-                  <TextField
+                  {/* <TextField
                     type="date"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -438,6 +442,19 @@ class Update extends React.Component {
                     onChange={(e) =>
                       this.setState({ birthday: e.target.value })
                     }
+                  /> */}
+                   <Calendar
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "60rem", height: "3.45rem" }}
+                    required
+                    value={new Date(this.state.birthday)}
+                    onChange={(e) => {
+                      this.setState({ birthday: e.target.value })
+                    }}
+                    // showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -517,18 +534,18 @@ class Update extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่บรรจุ</label>
-                  <TextField
+                   <Calendar
                     style={{ marginTop: ".5rem" }}
-                    type="date"
                     margin="normal"
-                    fullWidth
+                    inputStyle={{ width: "60rem", height: "3.45rem" }}
                     required
-                    id=""
-                    name=""
-                    value={this.state.startdate}
-                    onChange={(e) =>
+                    value={new Date(this.state.startdate)}
+                    onChange={(e) => {
                       this.setState({ startdate: e.target.value })
-                    }
+                    }}
+                    // showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -537,7 +554,7 @@ class Update extends React.Component {
                   </label>
                   <Button
                     fullWidth
-                    style={{ marginTop: ".5rem"}}
+                    style={{ marginTop: ".5rem" }}
                     // component="label"
                     // type="file"
                     color="secondary"
@@ -561,7 +578,7 @@ class Update extends React.Component {
                         opacity: 0,
                       }}
                     />
-                    อัปโหลด
+                    อัปโหลดรูปภาพประจำตัว
                   </Button>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -571,18 +588,7 @@ class Update extends React.Component {
                     width="150rem"
                     height="150rem"
                   />
-                  {/* <FileUpload
-                    style={{ marginTop: ".5rem" }}
-                    name="demo[]"
-                    url={"/api/upload"}
-                    multiple
-                    accept=".jpg,.png,.jpeg"
-                    maxFileSize={1000000}
-                    customUpload
-                    value={this.state.file_content}
-                    emptyTemplate={<p className="m-0">กรุณาแนบใบรับรองแพทย์</p>}
-                  /> */}
-                </Grid>
+                </Grid>         
                 <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                   <Grid item xs={12}>
                     <label
@@ -754,55 +760,21 @@ class Update extends React.Component {
                 <Grid container sx={{ padding: "1rem" }} spacing={1}>
                   <Grid item md={3} sm={6} xs={12}>
                     <label style={{ textAlign: "left" }}>เพิ่มลายเซ็น</label>
-                    <TextField
-                      type="file"
-                      style={{ marginTop: ".5rem" }}
-                      margin="normal"
+                    <Button
                       fullWidth
-                      required
-                      id=""
-                      name=""
-                      // value={this.state.file_content}
-                      // onChange={this.resizeFile}
-                      // InputProps={{
-                      //   startAdornment: (
-                      //     <InputAdornment position="start">
-                      //       <CloudUploadOutlinedIcon />
-                      //       <input
-                      //         type="file"
-                      //         accept=".png,.jpg,.jpeg"
-                      //         tabIndex={ -1 }
-                      //         onChange={this.resizeFile}
-
-                      //         style={{
-                      //           // position: "absolute",
-                      //           // top: 0,
-                      //           // right: 0,
-                      //           // bottom: 0,
-                      //           // left: 0,
-                      //           opacity: 0,
-
-                      //         }}
-                      //       />
-
-                      //     </InputAdornment>
-                      //   ),
-                      // }}
-                    />
-                    {/* <Button
-                      // fullWidth
+                      style={{ marginTop: ".5rem" }}
                       // component="label"
                       // type="file"
                       color="secondary"
                       variant="outlined"
                       startIcon={<CloudUploadOutlinedIcon />}
-                      sx={{ margin: 2 }}
-                      onChange={this.resizeFile}
+                      // sx={{ margin: 2 }}
+                      //    onChange={this.resizeFile}
                       // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
                     >
                       <input
                         type="file"
-                        accept=".png,.jpg,.jpeg"
+                        accept=".png"
                         multiple
                         // upload
                         style={{
@@ -814,8 +786,16 @@ class Update extends React.Component {
                           opacity: 0,
                         }}
                       />
-                      อัปโหลด
-                    </Button> */}
+                      อัปโหลดลายเซ็น
+                    </Button>
+                  </Grid>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <img
+                      style={{ marginTop: "2rem" }}
+                      // src={this.state.base64StringFirst}
+                      width="150rem"
+                      height="150rem"
+                    />
                   </Grid>
                 </Grid>
                 <Grid container spacing={1}>

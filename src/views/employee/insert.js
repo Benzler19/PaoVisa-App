@@ -20,6 +20,7 @@ import {
   Select,
   MenuItem,
 } from "@mui/material";
+import { Calendar } from "primereact/calendar";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
@@ -36,6 +37,7 @@ import {
   AddressModel,
 } from "../../models";
 import Swal from "sweetalert2";
+import dateFormat from "../../utils/date-format";
 import { Link } from "react-router-dom";
 import { prefixed } from "quill";
 const employee_model = new EmployeeModel();
@@ -157,10 +159,10 @@ class Insert extends React.Component {
       employee_code: this.state.employee_code,
       first_name: this.state.first_name,
       last_name: this.state.last_name,
-      birthday: this.state.birthday,
+      birthday: dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
       citizen_id: this.state.citizen_id,
       department_table_uuid: this.state.department_table_uuid,
-      startdate: this.state.startdate,
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
       bureaus_table_uuid: this.state.bureaus_table_uuid,
@@ -193,6 +195,8 @@ class Insert extends React.Component {
               title: "เพิ่มรายการแล้ว !",
               text: "",
               icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
             }).then(() => {
               history.push("/employee");
             });
@@ -316,7 +320,6 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>นามสกุล</label>
-
                   <TextField
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -332,23 +335,24 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันเกิด</label>
-                  <TextField
-                    type="date"
+                  <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
-                    fullWidth
+                    inputStyle={{ width: "60rem", height: "3.45rem" }}
                     required
-                    id=""
-                    name=""
                     value={this.state.birthday}
-                    onChange={(e) =>
+                    onChange={(e) => {
                       this.setState({ birthday: e.target.value })
-                    }
+                    }}
+                    // showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รหัสบัตรประชาชน</label>
                   <TextField
+                    // type="number"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     fullWidth
@@ -359,8 +363,9 @@ class Insert extends React.Component {
                     onChange={(e) =>
                       this.setState({ citizen_id: e.target.value })
                     }
-                  />
-                </Grid>
+                    inputProps={{ maxLength: 13 }}
+                    />
+                </Grid>      
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>สังกัดสำนัก/กอง</label>
                   <Select
@@ -423,18 +428,18 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่เริ่มบรรจุ</label>
-                  <TextField
+                  <Calendar
                     style={{ marginTop: ".5rem" }}
-                    type="date"
                     margin="normal"
-                    fullWidth
+                    inputStyle={{ width: "60rem", height: "3.45rem" }}
                     required
-                    id=""
-                    name=""
                     value={this.state.startdate}
-                    onChange={(e) =>
+                    onChange={(e) => {
                       this.setState({ startdate: e.target.value })
-                    }
+                    }}
+                    // showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -615,11 +620,13 @@ class Insert extends React.Component {
                       onChange={(e) =>
                         this.setState({ contact_telephone: e.target.value })
                       }
+                      inputProps={{ maxLength: 10 }}
                     />
                   </Grid>
                   <Grid item md={3} sm={6} xs={12}>
                     <label style={{ textAlign: "left" }}>อีเมล</label>
                     <TextField
+                      type="email"
                       style={{ marginTop: ".5rem" }}
                       margin="normal"
                       fullWidth

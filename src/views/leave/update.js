@@ -256,8 +256,8 @@ class Update extends React.Component {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
-      starttime: dateFormat.toFormat(this.state.starttime, "HH:ss"),
-      endtime: dateFormat.toFormat(this.state.endtime, "HH:ss"),
+      starttime: this.state.starttime,
+      endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
       document_status_table_uuid: this.state.document_status_table_uuid,
       description: this.state.description,
@@ -324,6 +324,8 @@ class Update extends React.Component {
                 title: "แก้ไขเอกสารแล้ว !",
                 text: "",
                 icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
               }).then(() => {
                 history.push("/leave");
               });
@@ -357,8 +359,8 @@ class Update extends React.Component {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
-      starttime: dateFormat.toFormat(this.state.starttime, "HH:ss"),
-      endtime: dateFormat.toFormat(this.state.endtime, "HH:ss"),
+      starttime: this.state.starttime,
+      endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
       document_status_table_uuid: this.state.document_status_table_uuid,
       description: this.state.description,
@@ -425,6 +427,8 @@ class Update extends React.Component {
                 title: "ส่งเอกสารแล้ว !",
                 text: "",
                 icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
               }).then(() => {
                 history.push("/leave");
               });
@@ -788,7 +792,7 @@ class Update extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
-                  <Calendar
+                  {/* <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
@@ -799,7 +803,7 @@ class Update extends React.Component {
                       this.setState({ starttime: e.target.value });
                     }}
                     timeOnly
-                  />
+                  /> */}
                   <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
@@ -816,7 +820,7 @@ class Update extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
-                  <Calendar
+                  {/* <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
@@ -827,7 +831,7 @@ class Update extends React.Component {
                       this.setState({ endtime: e.target.value });
                     }}
                     timeOnly
-                  />
+                  /> */}
                   <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
@@ -846,27 +850,27 @@ class Update extends React.Component {
                   "d3b02d8f-4452-4c5d-b383-030965c7bb9e" ||
                   this.state.leave_type_table_uuid ===
                     "cb9d9ad4-9098-4c19-a38e-51603c7ba9ef") && (
-                    <>
-                      <Grid item md={3} sm={6} xs={12}>
-                        <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                  <>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>รายละเอียด</label>
 
-                        <TextField
-                          style={{ marginTop: ".5rem" }}
-                          margin="normal"
-                          fullWidth
-                          required
-                          id=""
-                          name=""
-                          value={this.state.description}
-                          onChange={(e) =>
-                            this.setState({ description: e.target.value })
-                          }
-                          multiline
-                          rows={4}
-                        />
-                      </Grid>
-                    </>
-                  )}
+                      <TextField
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.description}
+                        onChange={(e) =>
+                          this.setState({ description: e.target.value })
+                        }
+                        multiline
+                        rows={4}
+                      />
+                    </Grid>
+                  </>
+                )}
 
                 {this.state.leave_type_table_uuid ===
                   "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (

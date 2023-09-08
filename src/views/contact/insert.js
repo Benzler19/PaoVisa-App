@@ -145,6 +145,7 @@ class Insert extends React.Component {
     e.preventDefault()
     const { history } = this.props
     const contactObject = {
+      address_detail: this.state.address_detail,
       province_table_id: this.state.province_table_id,
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
@@ -174,6 +175,8 @@ class Insert extends React.Component {
               title: "เพิ่มรายการแล้ว !",
               text: "",
               icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
             }).then(() => {
               history.push("/contact")
             })
@@ -330,6 +333,7 @@ class Insert extends React.Component {
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เบอร์โทร</label>
                   <TextField
+                    type= "number"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     fullWidth
@@ -343,7 +347,7 @@ class Insert extends React.Component {
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>อีเมลล์</label>
+                  <label style={{ textAlign: "left" }}>อีเมล</label>
                   <TextField
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -366,9 +370,9 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.description}
+                    value={this.state.address_detail}
                     onChange={(e) =>
-                      this.setState({ description: e.target.value })
+                      this.setState({ address_detail: e.target.value })
                     }
                     multiline
                     rows={4}

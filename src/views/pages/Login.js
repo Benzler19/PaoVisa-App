@@ -169,7 +169,7 @@ const Login = () => {
                         <Button
                           type="submit"
                           label="เข้าสู่ระบบ"
-                          icon="pi-user"
+                          icon="pi pi-user"
                           color="primary"
                           // loading={loading}
                           // onClick={load}

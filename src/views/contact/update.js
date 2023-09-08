@@ -128,6 +128,7 @@ class Insert extends React.Component {
         employee_table_uuid,
         leave_table_uuid,
         description,
+        address_detail,
         province,
         district,
         sub_district,
@@ -188,11 +189,12 @@ class Insert extends React.Component {
     const { history } = this.props
     const addressObject = {
       address_table_uuid: this.state.address_table_uuid,
+      address_detail: this.state.address_detail,
       province_table_id: this.state.province_table_id,
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
     }
-
+    console.log("addressObject",addressObject);
     const contactObject = {
       contact_table_uuid: this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
@@ -222,6 +224,8 @@ class Insert extends React.Component {
               title: "บันทึกรายการแล้ว !",
               text: "",
               icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
             }).then(() => {
               history.push("/contact")
             })
@@ -288,6 +292,24 @@ class Insert extends React.Component {
               </Grid>
 
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>ที่อยู่</label>
+                  <TextField
+                    type= "number"
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.address_detail}
+                    onChange={(e) =>
+                      this.setState({ address_detail: e.target.value })
+                    }
+                    multiline
+                    rows={3}
+                  />
+                </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>จังหวัด</label>
                   <Select

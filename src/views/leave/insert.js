@@ -222,8 +222,8 @@ class Insert extends React.Component {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
-      starttime: dateFormat.toFormat(this.state.starttime, "HH:ss"),
-      endtime: dateFormat.toFormat(this.state.endtime, "HH:ss"),
+      starttime: this.state.starttime,
+      endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
       document_status_table_uuid: this.state.document_status_table_uuid,
@@ -258,6 +258,8 @@ class Insert extends React.Component {
               title: "เพิ่มรายการแล้ว !",
               text: "",
               icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
             }).then(() => {
               history.push("/leave");
             });
@@ -285,8 +287,8 @@ class Insert extends React.Component {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
-      starttime: dateFormat.toFormat(this.state.starttime, "HH:ss"),
-      endtime: dateFormat.toFormat(this.state.endtime, "HH:ss"),
+      starttime: this.state.starttime,
+      endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
       day_diff: this.state.day_diff,
@@ -326,6 +328,8 @@ class Insert extends React.Component {
               title: "ส่งเอกสารแล้ว !",
               text: "",
               icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
             }).then(() => {
               history.push("/leave");
             });
@@ -651,7 +655,6 @@ class Insert extends React.Component {
                     // showButtonBar
                     showIcon
                     dateFormat="dd/mm/yy"
-                    minDate={new Date()}
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -675,7 +678,7 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
-                  <Calendar
+                  {/* <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
@@ -686,7 +689,7 @@ class Insert extends React.Component {
                       this.setState({ starttime: e.target.value });
                     }}
                     timeOnly
-                  />
+                  /> */}
                   <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
@@ -703,7 +706,7 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาสิ้นสุด</label>
-                  <Calendar
+                  {/* <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
@@ -714,7 +717,7 @@ class Insert extends React.Component {
                       this.setState({ endtime: e.target.value });
                     }}
                     timeOnly
-                  />
+                  /> */}
                   <TextField
                     type="time"
                     style={{ marginTop: ".5rem" }}
