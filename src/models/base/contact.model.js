@@ -81,4 +81,10 @@ export default class ContactModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+    editContactWithEmployeeTable = (data) =>
+    this.authFetch({
+      url: "api/contactTable/editContactWithEmployeeTable",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }

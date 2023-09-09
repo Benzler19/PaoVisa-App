@@ -66,6 +66,8 @@ class Insert extends React.Component {
       rowsPerPage: 10,
       contactAll: [],
       is_primary: false,
+      is_primary2: false,
+
     }
   }
 
@@ -194,7 +196,6 @@ class Insert extends React.Component {
       district_table_id: this.state.district_table_id,
       sub_district_table_id: this.state.sub_district_table_id,
     }
-    console.log("addressObject",addressObject);
     const contactObject = {
       contact_table_uuid: this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
@@ -202,7 +203,8 @@ class Insert extends React.Component {
       description: this.state.description,
       employee_table_uuid: this.state.employee_table_uuid,
       address_table_uuid: this.state.address_table_uuid,
-      is_primary: this.state.is_primary,
+      primaryKey: user_table_uuid,
+      is_primary: this.state.is_primary2,
     }
 
     Swal.fire({
@@ -215,7 +217,7 @@ class Insert extends React.Component {
         value &&
         this.setState({ loading: true }, async () => {
           //   const res = contact_model.editContactTable(contactObject)
-          const promise1 = contact_model.editContactTable(contactObject)
+          const promise1 = contact_model.editContactWithEmployeeTable(contactObject)
           const promise2 = address_model.editAddressTable(addressObject)
           const [res1, res2] = await Promise.all([promise1, promise2])
 
@@ -263,6 +265,7 @@ class Insert extends React.Component {
       address,
       is_primary,
       contactAll,
+      is_primary2
     } = this.state
 
     return (
@@ -456,22 +459,19 @@ class Insert extends React.Component {
                       ให้เป็นที่อยู่เริ่มต้น
                     </label>
                     <Checkbox
-                      checked={is_primary}
+                      checked={is_primary ? is_primary : is_primary2}
                       onChange={(e) =>
-                        this.setState({ is_primary: e.target.checked })
+                        this.setState({ is_primary2: e.target.checked })
                       }
-                      // disabled={
-                      //   !is_primary &&
-                      //   contactAll.some((data) => data.is_primary === true)
-                      // }
+                      disabled={this.state.is_primary}
                     />
                   </div>
-                  {/* {contactAll.some((data) => data.is_primary === true) &&
-                    !is_primary && (
+                  {contactAll.some((data) => data.is_primary === true) &&
+                    this.state.is_primary && (
                       <span style={{ color: "red" }}>
-                        มีข้อมูลเริ่มต้นอยู่แล้ว
+                        โปรดตั้งข้อมูลติดต่ออื่นให้เป็นข้อมูลหลัก หากต้องการเปลี่ยนแปลง
                       </span>
-                    )} */}
+                    )}
                 </Grid>
 
                 <Grid container spacing={1}>

@@ -338,7 +338,7 @@ class Insert extends React.Component {
                     margin="normal"
                     fullWidth
                     required
-                    type="number" 
+                    // type="number" 
                     maxLength={10}
                     id=""
                     name=""
