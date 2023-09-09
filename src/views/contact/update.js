@@ -65,7 +65,7 @@ class Insert extends React.Component {
       page: 0,
       rowsPerPage: 10,
       contactAll: [],
-      is_primary: true,
+      is_primary: false,
     }
   }
 
@@ -438,18 +438,18 @@ class Insert extends React.Component {
                       onChange={(e) =>
                         this.setState({ is_primary: e.target.checked })
                       }
-                      disabled={
-                        !is_primary &&
-                        contactAll.some((data) => data.is_primary === true)
-                      }
+                      // disabled={
+                      //   !is_primary &&
+                      //   contactAll.some((data) => data.is_primary === true)
+                      // }
                     />
                   </div>
-                  {contactAll.some((data) => data.is_primary === true) &&
+                  {/* {contactAll.some((data) => data.is_primary === true) &&
                     !is_primary && (
                       <span style={{ color: "red" }}>
                         มีข้อมูลเริ่มต้นอยู่แล้ว
                       </span>
-                    )}
+                    )} */}
                 </Grid>
 
                 <Grid container spacing={1}>

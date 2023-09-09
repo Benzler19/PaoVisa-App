@@ -334,6 +334,8 @@ class Insert extends React.Component {
                     margin="normal"
                     fullWidth
                     required
+                    type="number" 
+                    maxLength={10}
                     id=""
                     name=""
                     value={this.state.contact_telephone}
