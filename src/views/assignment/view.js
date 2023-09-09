@@ -107,9 +107,11 @@ class StickyHeadTable extends React.Component {
             //   const { code, error_message, message } = res
             if (res) {
               Swal.fire({
-                title: "แก้ไขเอกสารแล้ว !",
+                title: "รับการมอบหมายงานแล้ว !",
                 text: "",
                 icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
               }).then(() => {
                 history.push("/assignment");
               });

@@ -235,14 +235,6 @@ class Cancel extends React.Component {
   _onSubmit = (e) => {
     e.preventDefault();
     const { history } = this.props;
-    // if (this.state.new_enddate < this.state.new_startdate || this.state.new_endtime <= this.state.starttime) {
-    //   Swal.fire({
-    //     title: "เกิดข้อผิดพลาด!",
-    //     text: "กรุณาใส่วัน หรือเวลาให้ถูกต้อง",
-    //     icon: "warning",
-    //   });
-    //   return;
-    // }
     const CancelObject = {
       startdate: this.state.new_startdate,
       enddate: this.state.new_enddate,
@@ -294,6 +286,8 @@ class Cancel extends React.Component {
                 title: "ส่งเอกสารแล้ว !",
                 text: "",
                 icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
               }).then(() => {
                 history.push("/leave");
               });

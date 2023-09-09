@@ -30,6 +30,7 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import Divider from "@mui/material/Divider";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import Logout from "@mui/icons-material/Logout";
+import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 import { Link } from "react-router-dom";
 // let user_local = localStorage.getItem("session-user");
 // const { employee_table_uuid } = JSON.parse(user_local);
@@ -54,6 +55,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
   const [anchorElNav, setAnchorElNav] = useState(null);
   const [anchorElUser, setAnchorElUser] = useState(null);
   const [navigations, setNavigation] = useState([]);
+  const [anchorElLeave, setAnchorElLeave] = React.useState(false);
 
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
@@ -61,7 +63,10 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
 
   const handleOpenUserMenu = (event) => {
     setAnchorElUser(event.currentTarget);
-    console.log("setAnchorElUser",setAnchorElUser);
+  };
+
+  const handleOpenMenuLeave = (event) => {
+    setAnchorElLeave(event.currentTarget);
   };
 
   const handleCloseNavMenu = () => {
@@ -70,6 +75,10 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
 
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
+  };
+
+  const handleCloseMenuLeave = () => {
+    setAnchorElLeave(null);
   };
 
   const logout = () => {
@@ -192,6 +201,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 // justifyContent: "center",
               }}
               startIcon={<HomeIcon />}
+              fullWidth
               href="/"
             >
               <span style={{ marginTop: "auto" }}>หน้าหลัก</span>
@@ -205,6 +215,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 flexDirection: "column",
               }}
               startIcon={<PersonIcon />}
+              fullWidth
               href="/employee"
             >
               <span style={{ marginTop: "auto" }}>ข้อมูลส่วนตัว</span>
@@ -218,6 +229,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 flexDirection: "column",
               }}
               startIcon={<CalendarMonthIcon />}
+              fullWidth
             >
               <span style={{ marginTop: "auto" }}>ปฏิทินการประชุม</span>
             </Button>
@@ -228,32 +240,99 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 color: "white",
                 display: "flex",
                 flexDirection: "column",
+                // textDecoration: 'none', // Add underline when clicked
+                // '&:focus': {
+                //   textDecoration: 'underline', // Underline on focus (click)
+                // },
               }}
               startIcon={<ListAltIcon />}
-              href="/leave"
+              fullWidth
+              // href="/leave"
+              onClick={handleOpenMenuLeave}
             >
               <span style={{ marginTop: "auto" }}>การลา</span>
             </Button>
+            <Menu
+              sx={{ mt: "45px" }}
+              // id="menu-appbar"
+              anchorEl={anchorElLeave}
+              anchorOrigin={{
+                vertical: "top",
+                horizontal: "left",
+              }}
+              keepMounted
+              transformOrigin={{
+                vertical: "bottom",
+                horizontal: "left",
+              }}
+              open={Boolean(anchorElLeave)}
+              onClose={handleCloseMenuLeave}
+            >
+              <MenuItem component={Link} to="/leave">
+                <ListItemIcon>
+                  <ArrowRightIcon fontSize="small" />
+                </ListItemIcon>
+                <Typography textAlign="center">สำหรับบุคคลากร</Typography>
+              </MenuItem>
+              <Divider />
+              <MenuItem component={Link} to="/w-adminofficer">
+                <ListItemIcon>
+                  <ArrowRightIcon fontSize="small" />
+                </ListItemIcon>
+                <Typography textAlign="center">สำหรับเจ้าหน้าที่</Typography>
+              </MenuItem>
+              <Divider />
+              <MenuItem component={Link} to="/w-lead">
+                <ListItemIcon>
+                  <ArrowRightIcon fontSize="small" />
+                </ListItemIcon>
+                <Typography textAlign="center">สำหรับหัวหน้าฝ่าย</Typography>
+              </MenuItem>
+              <Divider />
+              <MenuItem component={Link} to="/w-director">
+                <ListItemIcon>
+                  <ArrowRightIcon fontSize="small" />
+                </ListItemIcon>
+                <Typography textAlign="center">สำหรับผู้อำนวยการฯ</Typography>
+              </MenuItem>
+              <Divider />
+              <MenuItem component={Link} to="/w-president">
+                <ListItemIcon>
+                  <ArrowRightIcon fontSize="small" />
+                </ListItemIcon>
+                <Typography textAlign="center">สำหรับนายกฯ</Typography>
+              </MenuItem>
+            </Menu>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "flex", flexDirection: "column", }}
+              sx={{
+                flexGrow: 1,
+                my: 0,
+                color: "white",
+                display: "flex",
+                flexDirection: "column",
+              }}
+              fullWidth
               startIcon={<HowToVoteIcon />}
             >
               <span style={{ marginTop: "auto" }}>การลงมติ</span>
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block",flexDirection: "column"}}
+              fullWidth
               startIcon={<DirectionsCarIcon />}
             >
               อนุมัติยานพาหนะ
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block",flexDirection: "column" }}
+              fullWidth
               startIcon={<WorkIcon />}
             >
               การทำงาน
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block" }}
+              sx={{ flexGrow: 1, my: 0, color: "white", display: "block",flexDirection: "column" }}
+              fullWidth
               startIcon={<ContactPhoneIcon />}
             >
               ติดต่อเจ้าหน้าที่

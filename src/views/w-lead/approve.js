@@ -297,6 +297,8 @@ class Update extends React.Component {
                 title: "ลงความเห็นเสร็จสิ้น !",
                 text: "",
                 icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
               }).then(() => {
                 history.push("/w-lead");
               });

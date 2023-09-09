@@ -293,6 +293,8 @@ class Update extends React.Component {
                 title: "ตรวจสอบเสร็จสิ้น !",
                 text: "",
                 icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
               }).then(() => {
                 history.push("/w-adminofficer");
               });

@@ -1,7 +1,48 @@
+import React, { useEffect } from "react";
 import { Icon } from "@iconify/react";
-import { Stack,  IconButton } from "@mui/material";
+import { Stack, IconButton } from "@mui/material";
+import { authentication } from "../../config/firebase";
+import {
+  signInWithPopup,
+  GoogleAuthProvider,
+  FacebookAuthProvider,
+} from "firebase/auth";
+import liff from "@line/liff";
 
 const SocialAuth = () => {
+  const signInWithGoogle = () => {
+    const provider = new GoogleAuthProvider();
+    signInWithPopup(authentication, provider)
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
+  const signInWithFacebook = () => {
+    const provider = new FacebookAuthProvider();
+    signInWithPopup(authentication, provider)
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
+
+  useEffect(() => {
+    liff.init({ liffId: "2000650758-3gOj5wMZ" });
+  }, []);
+
+  const signInWithLine = () => {
+    try {
+      liff.login();
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   return (
     <>
       <Stack direction="row" spacing={2}>
@@ -12,6 +53,7 @@ const SocialAuth = () => {
             padding: "0.5675rem",
             flex: 1,
           }}
+          onClick={signInWithGoogle}
         >
           <Icon icon="eva:google-fill" color="#DF3E30" width={22} height={22} />
         </IconButton>
@@ -22,6 +64,7 @@ const SocialAuth = () => {
             padding: "0.5675rem",
             flex: 1,
           }}
+          onClick={signInWithFacebook}
         >
           <Icon
             icon="eva:facebook-fill"
@@ -37,10 +80,11 @@ const SocialAuth = () => {
             padding: "0.5675rem",
             flex: 1,
           }}
+          onClick={signInWithLine}
         >
           <Icon
-            icon="eva:twitter-fill"
-            color="#1C9CEA"
+            icon="mingcute:line-app-fill"
+            color="#00b900"
             width={22}
             height={22}
           />
