@@ -22,7 +22,6 @@ import {
   ListItem,
   ListItemText,
 } from "@mui/material";
-import SearchBar from "@mkyy/mui-search-bar";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";

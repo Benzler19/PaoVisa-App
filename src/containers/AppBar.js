@@ -5,6 +5,7 @@ import Toolbar from "@mui/material/Toolbar";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Menu from "@mui/material/Menu";
+import MenuList from "@mui/material/MenuList";
 import MenuIcon from "@mui/icons-material/Menu";
 import Container from "@mui/material/Container";
 import Avatar from "@mui/material/Avatar";
@@ -30,10 +31,10 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import Divider from "@mui/material/Divider";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import Logout from "@mui/icons-material/Logout";
-import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import { Link } from "react-router-dom";
-// let user_local = localStorage.getItem("session-user");
-// const { employee_table_uuid } = JSON.parse(user_local);
+let user_local = localStorage.getItem("session-user");
+const { employee_table_uuid } = JSON.parse(user_local);
 const pages = [
   "หน้าหลัก",
   "ข้อมูลส่วนตัว",
@@ -317,21 +318,39 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
               <span style={{ marginTop: "auto" }}>การลงมติ</span>
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block",flexDirection: "column"}}
+              sx={{
+                flexGrow: 1,
+                my: 0,
+                color: "white",
+                display: "block",
+                flexDirection: "column",
+              }}
               fullWidth
               startIcon={<DirectionsCarIcon />}
             >
               อนุมัติยานพาหนะ
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block",flexDirection: "column" }}
+              sx={{
+                flexGrow: 1,
+                my: 0,
+                color: "white",
+                display: "block",
+                flexDirection: "column",
+              }}
               fullWidth
               startIcon={<WorkIcon />}
             >
               การทำงาน
             </Button>
             <Button
-              sx={{ flexGrow: 1, my: 0, color: "white", display: "block",flexDirection: "column" }}
+              sx={{
+                flexGrow: 1,
+                my: 0,
+                color: "white",
+                display: "block",
+                flexDirection: "column",
+              }}
               fullWidth
               startIcon={<ContactPhoneIcon />}
             >
@@ -364,6 +383,16 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
               open={Boolean(anchorElUser)}
               onClose={handleCloseUserMenu}
             >
+              <MenuList sx={{ display: 'flex', justifyContent: 'center' }}>
+                <Avatar sx={{ width: 56, height: 56 }}/>
+              </MenuList>
+              <MenuList align="center">
+                ชื่อ ...........................
+              </MenuList>
+              <MenuList align="center">
+                ตำแหน่ง .........................
+              </MenuList>
+              <Divider />
               <MenuItem
               // component={Link}
               // to={`/employee/update/${employee_table_uuid}`}
