@@ -338,6 +338,8 @@ class Insert extends React.Component {
                     margin="normal"
                     fullWidth
                     required
+                    // type="number" 
+                    maxLength={10}
                     id=""
                     name=""
                     value={this.state.contact_telephone}
@@ -388,18 +390,18 @@ class Insert extends React.Component {
                       onChange={(e) =>
                         this.setState({ is_primary: e.target.checked })
                       }
-                      disabled={this.state.contact.some(
-                        (data) => data.is_primary === true
-                      )}
+                      // disabled={this.state.contact.some(
+                      //   (data) => data.is_primary === true
+                      // )}
                     />
                   </div>
-                  {this.state.contact.some(
+                  {/* {this.state.contact.some(
                     (data) => data.is_primary === true
                   ) && (
                     <span style={{ color: "red" }}>
                       มีข้อมูลเริ่มต้นอยู่แล้ว
                     </span>
-                  )}
+                  )} */}
                 </Grid>
 
                 <Grid container spacing={1}>
