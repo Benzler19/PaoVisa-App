@@ -169,7 +169,7 @@ const Login = () => {
                         <Button
                           type="submit"
                           label="เข้าสู่ระบบ"
-                          icon="pi pi-user"
+                          // icon="pi pi-user"
                           color="primary"
                           // loading={loading}
                           // onClick={load}
@@ -183,7 +183,7 @@ const Login = () => {
                           style={{ textAlign: "center" }}
                         >
                           <Button
-                            icon="pi pi-key"
+                            // icon="pi pi-key"
                             color="primary"
                             label="ลืมรหัสผ่าน"
                           />

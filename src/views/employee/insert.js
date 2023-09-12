@@ -163,6 +163,7 @@ class Insert extends React.Component {
       citizen_id: this.state.citizen_id,
       department_table_uuid: this.state.department_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      employee_type: this.state.employee_type,
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
       bureaus_table_uuid: this.state.bureaus_table_uuid,
@@ -427,6 +428,21 @@ class Insert extends React.Component {
                   </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
+                <label style={{ textAlign: "left" }}>ประเภทบุคลากร</label>
+                <Select
+                fullWidth
+                style={{ marginTop: ".5rem" }}
+                value={this.state.employee_type}
+                onChange={(e) =>
+                  this.setState({ employee_type: e.target.value })
+                }
+                >
+                  <MenuItem value={1}>ข้าราชการ</MenuItem>
+                  <MenuItem value={2}>พนักงานจ้างทั่วไป</MenuItem>
+                  <MenuItem value={3}>พนักงานจ้างตามภารกิจ</MenuItem>
+                </Select>
+                </Grid>
+                   <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่เริ่มบรรจุ</label>
                   <Calendar
                     style={{ marginTop: ".5rem" }}
@@ -441,7 +457,7 @@ class Insert extends React.Component {
                     showIcon
                     dateFormat="dd/mm/yy"
                   />
-                </Grid>
+                </Grid>     
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>
                     เพิ่มรูปภาพประจำตัว
