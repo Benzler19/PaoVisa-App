@@ -25,23 +25,25 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
-import { UserModel, RoleModel } from "../../models";
+import { UserModel, RoleModel, EmployeeModel } from "../../models";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
 import { Link } from "react-router-dom";
 const user_model = new UserModel();
 const role_model = new RoleModel();
+const employee_model = new EmployeeModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
   return { name, code, population, size, density };
 }
 
-class Insert extends React.Component {
+class Detail extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
       roleDropdown: [],
+      employeeDropdown: [],
       page: 0,
       rowsPerPage: 10,
     };
@@ -53,6 +55,7 @@ class Insert extends React.Component {
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
       let roleDropdown = await role_model.getRoleDropdown();
+      let employeeDropdown = await employee_model.getEmployeeDropDown();
       let { code } = this.props.match.params;
       let user = await user_model.getUserTableById({
         primaryKey: code
@@ -62,67 +65,20 @@ class Insert extends React.Component {
         user_code,
         user_name,
         user_password,
-        role_table_uuid
+        role_table_uuid,
+        employee_table_uuid,
       } = user;
+      console.log('user', user)
       this.setState({
         roleDropdown,
+        employeeDropdown,
         user_table_uuid,
         user_name,
         user_password,
         role_table_uuid,
+        employee_table_uuid,
       });
     });
-
-  _onSubmit = (e) => {
-    e.preventDefault();
-    const { history } = this.props;
-    const UserObject = {
-      user_table_uuid: this.state.user_table_uuid,  
-      user_name: this.state.user_name,
-      user_password: this.state.user_password,
-      role_table_uuid: this.state.role_table_uuid,
-    };
-
-    console.log("UserObject", UserObject);
-
-    Swal.fire({
-      title: "คุณแน่ใจหรือไม่ ?",
-      text: "ยืนยันเพิ่มรายการนี้",
-      icon: "warning",
-      showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          const promise = user_model.editUserTable(UserObject);
-          const [res] = await Promise.all([promise]);
-          if (res) {
-            Swal.fire({
-              title: "แก้ไขข้อมูลแล้ว !",
-              text: "",
-              icon: "success",
-              showConfirmButton: false,
-              timer: 1500,
-            }).then(() => {
-              history.push("/user");
-            });
-          } else {
-            this.setState(
-              {
-                loading: false,
-              },
-              () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                });
-              }
-            );
-          }
-        })
-    );
-  };
 
   render() {
     const { page, rowsPerPage } = this.state;
@@ -171,7 +127,7 @@ class Insert extends React.Component {
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>ตำแหน่ง</label>
+                  <label style={{ textAlign: "left" }}>ระดับผู้ใช้งาน</label>
                   <Select
                     style={{ marginTop: ".5rem" }}
                     fullWidth
@@ -191,22 +147,30 @@ class Insert extends React.Component {
                     ))}
                   </Select>
                 </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>บุคลากร</label>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.employee_table_uuid || ""}
+                    onChange={(e) =>
+                      this.setState({ employee_table_uuid: e.target.value })
+                    }
+                    disabled
+                  >
+                    {this.state.employeeDropdown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </Grid>
               </Grid>
               <Grid container spacing={1}>
                 <Grid item md={5} sm={3} xs={3}></Grid>
-                <Grid item md={1} sm={3} xs={3}>
-                  <Button
-                    fullWidth
-                    color="success"
-                    type="submit"
-                    variant="contained"
-                    // endIcon={<SendIcon />}
-                    sx={{ margin: 2 }}
-                    onClick={this._onSubmit}
-                  >
-                    บันทึก
-                  </Button>
-                </Grid>
                 <Grid item md={1} sm={3} xs={3}>
                   <Button
                     fullWidth
@@ -229,4 +193,4 @@ class Insert extends React.Component {
   }
 }
 
-export default Insert;
+export default Detail;

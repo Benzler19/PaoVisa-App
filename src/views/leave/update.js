@@ -160,7 +160,7 @@ class Update extends React.Component {
       let attachment = await attachment_model.getAttachmentTableByLeave({
         ref_uuid: code,
       });
-      const { attachment_table_uuid, ref_uuid } = attachment;
+      const { attachment_table_uuid, ref_uuid, file_content } = attachment;
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -199,6 +199,7 @@ class Update extends React.Component {
         sub_district,
         zip_code,
         attachment_table_uuid,
+        file_content,
         ref_uuid,
         base64StringFirst: attachment.file_content,
         sumdaydiff,
@@ -944,10 +945,8 @@ class Update extends React.Component {
                   </>
                 )}
               </Grid>
-              {(this.state.leave_type_table_uuid ===
-                "d3b02d8f-4452-4c5d-b383-030965c7bb9e" ||
-                this.state.leave_type_table_uuid ===
-                  "cb9d9ad4-9098-4c19-a38e-51603c7ba9ef") && (
+              {this.state.leave_type_table_uuid ===
+                "be6e6ef4-8894-44a8-b95c-68531b63c9ac" && (
                 <>
                   <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                     <Grid item xs={12}>

@@ -84,7 +84,15 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
     setAnchorElLeave(null);
   };
 
+  let user_local = localStorage.getItem("session-user");
+  const { role_code, first_name, last_name, employee_table_uuid } =
+    JSON.parse(user_local);
   const logout = () => {
+    localStorage.setItem("first_name", "logout");
+    localStorage.setItem("last_name", "logout");
+    localStorage.setItem("employee_table_uuid", "logout");
+    localStorage.setItem("role_code", "logout");
+    // localStorage.setItem("session-user", "logout");
     localStorage.clear();
     window.location.reload();
   };
@@ -94,6 +102,8 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
   console.log("navigations", navigations);
 
   return (
+    <>
+   
     <AppBar position="static" style={{ backgroundColor: "#FB7CA9" }}>
       <Container maxWidth="xl">
         <Toolbar disableGutters>
@@ -277,31 +287,35 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 </ListItemIcon>
                 <Typography textAlign="center">สำหรับบุคคลากร</Typography>
               </MenuItem>
-              <Divider />
-              {/* {role_code === "R06" && (
-                <> */}
-              <MenuItem component={Link} to="/w-adminofficer">
-                <ListItemIcon>
-                  <ArrowRightIcon fontSize="small" />
-                </ListItemIcon>
-                <Typography textAlign="center">สำหรับเจ้าหน้าที่</Typography>
-              </MenuItem>
-              <Divider />
-              {/* </>
-              )} */}
-              {/* {role_code === "R04" && (
-                <> */}
-              <MenuItem component={Link} to="/w-lead">
-                <ListItemIcon>
-                  <ArrowRightIcon fontSize="small" />
-                </ListItemIcon>
-                <Typography textAlign="center">สำหรับหัวหน้าฝ่าย</Typography>
-              </MenuItem>
-              <Divider />
-              {/* </>
-              )} */}
-              {/* {role_code === "R03" && (
-                <> */}
+              {/* <Divider /> */}
+              {(role_code === "R06" || role_code === "R01") && (
+                <>
+                  <MenuItem component={Link} to="/w-adminofficer">
+                    <ListItemIcon>
+                      <ArrowRightIcon fontSize="small" />
+                    </ListItemIcon>
+                    <Typography textAlign="center">
+                      สำหรับเจ้าหน้าที่
+                    </Typography>
+                  </MenuItem>
+                  {/* <Divider /> */}
+                </>
+              )}
+              {(role_code === "R04" || role_code === "R01") && (
+                <>
+                  <MenuItem component={Link} to="/w-lead">
+                    <ListItemIcon>
+                      <ArrowRightIcon fontSize="small" />
+                    </ListItemIcon>
+                    <Typography textAlign="center">
+                      สำหรับหัวหน้าฝ่าย
+                    </Typography>
+                  </MenuItem>
+                  {/* <Divider /> */}
+                </>
+              )}
+              {(role_code === "R03" || role_code === "R01") && (
+                <>
                   <MenuItem component={Link} to="/w-director">
                     <ListItemIcon>
                       <ArrowRightIcon fontSize="small" />
@@ -310,15 +324,19 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                       สำหรับผู้อำนวยการฯ
                     </Typography>
                   </MenuItem>
-                  <Divider />
-                {/* </>
-              )} */}
-              <MenuItem component={Link} to="/w-president">
-                <ListItemIcon>
-                  <ArrowRightIcon fontSize="small" />
-                </ListItemIcon>
-                <Typography textAlign="center">สำหรับนายกฯ</Typography>
-              </MenuItem>
+                  {/* <Divider /> */}
+                </>
+              )}
+              {(role_code === "R02" || role_code === "R01") && (
+                <>
+                  <MenuItem component={Link} to="/w-president">
+                    <ListItemIcon>
+                      <ArrowRightIcon fontSize="small" />
+                    </ListItemIcon>
+                    <Typography textAlign="center">สำหรับนายกฯ</Typography>
+                  </MenuItem>
+                </>
+              )}
             </Menu>
             <Button
               sx={{
@@ -403,15 +421,12 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 <Avatar sx={{ width: 56, height: 56 }} />
               </MenuList>
               <MenuList align="center">
-                ชื่อ ...........................
-              </MenuList>
-              <MenuList align="center">
-                ตำแหน่ง .........................
+                ชื่อ {`${first_name} ${last_name}`}
               </MenuList>
               <Divider />
               <MenuItem
-              // component={Link}
-              // to={`/employee/update/${employee_table_uuid}`}
+                component={Link}
+                to={`/employee/update/${employee_table_uuid}`}
               >
                 <ListItemIcon>
                   <PersonIcon fontSize="small" />
@@ -430,6 +445,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
         </Toolbar>
       </Container>
     </AppBar>
+    </>
   );
 };
 
