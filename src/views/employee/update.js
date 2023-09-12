@@ -104,7 +104,7 @@ class Update extends React.Component {
         prefix_table_uuid,
       } = employee;
 
-      let contact = await contact_model.getContactTableByEmployee({
+      let contact = await contact_model.getContactfromCreateLeave({
         primaryKey: employee_table_uuid,
       });
       const {
@@ -116,7 +116,6 @@ class Update extends React.Component {
       let address = await address_model.getAddressTableById({
         primaryKey: address_table_uuid,
       });
-      console.log("address_table_uuid", address_table_uuid);
       const {
         address_detail,
         province_table_id,
@@ -137,11 +136,11 @@ class Update extends React.Component {
       let attachment = await attachment_model.getAttachmentTableByLeave({
         ref_uuid: code,
       });
+      console.log("attachment",attachment);
       const {
         attachment_table_uuid,
         ref_uuid,
       } = attachment;
-
       this.setState({
         employee,
         contact,
@@ -156,6 +155,7 @@ class Update extends React.Component {
         last_name,
         birthday,
         citizen_id,
+        employee_type,
         department_table_uuid,
         contact_telephone,
         contact_email,
@@ -235,6 +235,7 @@ class Update extends React.Component {
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
       bureaus_table_uuid: this.state.bureaus_table_uuid,
+      employee_type: this.state.employee_type,
     };
     console.log("EmployeeObject",EmployeeObject);
     const ContactObject = {
@@ -531,6 +532,21 @@ class Update extends React.Component {
                       </MenuItem>
                     ))}
                   </Select>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                <label style={{ textAlign: "left" }}>ประเภทบุคลากร</label>
+                <Select
+                fullWidth
+                style={{ marginTop: ".5rem" }}
+                value={this.state.employee_type || ""}
+                onChange={(e) =>
+                  this.setState({ employee_type: e.target.value })
+                }
+                >
+                  <MenuItem value={1}>ข้าราชการ</MenuItem>
+                  <MenuItem value={2}>พนักงานจ้างทั่วไป</MenuItem>
+                  <MenuItem value={3}>พนักงานจ้างตามภารกิจ</MenuItem>
+                </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่บรรจุ</label>

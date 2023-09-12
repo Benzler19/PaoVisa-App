@@ -25,12 +25,13 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
-import { UserModel, RoleModel } from "../../models";
+import { UserModel, RoleModel, EmployeeModel } from "../../models";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
 import { Link } from "react-router-dom";
 const user_model = new UserModel();
 const role_model = new RoleModel();
+const employee_model = new EmployeeModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -42,6 +43,7 @@ class Insert extends React.Component {
     super(props);
     this.state = {
       roleDropdown: [],
+      employeeDropdown: [],
       page: 0,
       rowsPerPage: 10,
     };
@@ -53,9 +55,12 @@ class Insert extends React.Component {
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
       let roleDropdown = await role_model.getRoleDropdown();
+      let employeeDropdown = await employee_model.getEmployeeDropDown();
       this.setState({
         roleDropdown,
         role_table_uuid: "",
+        employeeDropdown,
+        employee_uuid: "",
       });
     });
 
@@ -66,6 +71,7 @@ class Insert extends React.Component {
       user_name: this.state.user_name,
       user_password: this.state.user_password,
       role_table_uuid: this.state.role_table_uuid,
+      employee_table_uuid: this.state.employee_table_uuid,
     };
 
     console.log("UserObject", UserObject);
@@ -170,7 +176,7 @@ class Insert extends React.Component {
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>ตำแหน่ง</label>
+                  <label style={{ textAlign: "left" }}>ระดับผู้ใช้งาน</label>
                   <Select
                     style={{ marginTop: ".5rem" }}
                     fullWidth
@@ -183,6 +189,26 @@ class Insert extends React.Component {
                     }
                   >
                     {this.state.roleDropdown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>บุคลากร</label>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.employee_table_uuid || ""}
+                    onChange={(e) =>
+                      this.setState({ employee_table_uuid: e.target.value })
+                    }
+                  >
+                    {this.state.employeeDropdown.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
                         {option.label}
                       </MenuItem>

@@ -101,6 +101,7 @@ class Update extends React.Component {
         employee_table_uuid,
         first_name,
         last_name,
+        employee_type,
         description,
         document_status_table_uuid,
         status_name,
@@ -178,6 +179,7 @@ class Update extends React.Component {
         employee_table_uuid,
         first_name,
         last_name,
+        employee_type,
         document_status_table_uuid,
         description,
         leaveDay,
@@ -371,14 +373,28 @@ class Update extends React.Component {
         await status_model.InitialDataStatusDirectorApprove();
       const statusdirectordisapproval =
         await status_model.InitialDataStatusDirectorDisapproval();
-      const directorApprove =
-        directorSelected === "approve"
-          ? statusdirectorapprove[0].document_status_table_uuid
-          : "";
-      const directorDisapproval =
-        directorSelected === "disapproval"
-          ? statusdirectordisapproval[0].document_status_table_uuid
-          : "";
+      const statuscomplete = await status_model.InitialDataStatusComplete();
+      let directorApprove = "";
+      let directorDisapproval = "";
+      if (this.state.employee_type === 1) {
+        directorApprove =
+          directorSelected === "approve"
+            ? statuscomplete[0].document_status_table_uuid
+            : "";
+        directorDisapproval =
+          directorSelected === "disapproval"
+            ? statuscomplete[0].document_status_table_uuid
+            : "";
+      } else {
+        directorApprove =
+          directorSelected === "approve"
+            ? statusdirectorapprove[0].document_status_table_uuid
+            : "";
+        directorDisapproval =
+          directorSelected === "disapproval"
+            ? statusdirectordisapproval[0].document_status_table_uuid
+            : "";
+      } 
       this.setState({
         directorSelected,
         document_status_table_uuid: directorApprove || directorDisapproval,

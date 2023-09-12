@@ -442,7 +442,9 @@ class Insert extends React.Component {
                   <MenuItem value={3}>พนักงานจ้างตามภารกิจ</MenuItem>
                 </Select>
                 </Grid>
-                   <Grid item md={3} sm={6} xs={12}>
+                {this.state.employee_type === 1 ? (
+                  <>
+                  <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่เริ่มบรรจุ</label>
                   <Calendar
                     style={{ marginTop: ".5rem" }}
@@ -458,6 +460,24 @@ class Insert extends React.Component {
                     dateFormat="dd/mm/yy"
                   />
                 </Grid>     
+                  </>
+                ) : ( <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>วันที่เริ่มทำงาน</label>
+                  <Calendar
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    inputStyle={{ width: "60rem", height: "3.45rem" }}
+                    required
+                    value={this.state.startdate}
+                    onChange={(e) => {
+                      this.setState({ startdate: e.target.value })
+                    }}
+                    // showButtonBar
+                    showIcon
+                    dateFormat="dd/mm/yy"
+                  />
+                </Grid>     )}
+                   
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>
                     เพิ่มรูปภาพประจำตัว
