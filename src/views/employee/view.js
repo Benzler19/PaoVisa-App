@@ -19,6 +19,7 @@ import { EmployeeModel } from "../../models"
 import Swal from "sweetalert2"
 import { Link } from "react-router-dom"
 import Authoring from "../../component/auth/Authoring"
+import dateFormat from "../../utils/date-format";
 import CircularProgress from "@mui/material/CircularProgress"
 const employee_model = new EmployeeModel()
 
@@ -168,7 +169,7 @@ class StickyHeadTable extends React.Component {
                                 {row.last_name}
                               </TableCell>
                               <TableCell align="center">
-                                {row.birthday}
+                                {dateFormat.toFormat(row.birthday, "DD-MM-YYYY")}
                               </TableCell>
                               <TableCell align="center">
                                 {row.citizen_id}
