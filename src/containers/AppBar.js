@@ -33,8 +33,8 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import Logout from "@mui/icons-material/Logout";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import { Link } from "react-router-dom";
-let user_local = localStorage.getItem("session-user");
-const { employee_table_uuid } = JSON.parse(user_local);
+// let user_local = localStorage.getItem("session-user");
+// const { employee_table_uuid } = JSON.parse(user_local);
 const pages = [
   "หน้าหลัก",
   "ข้อมูลส่วนตัว",
