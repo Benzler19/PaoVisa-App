@@ -38,6 +38,9 @@ import dateFormat from "../../utils/date-format";
 const leave_model = new LeaveModel();
 const assignment_model = new AssignmentModel();
 const status_model = new DocumentStatusModel();
+let user_local = localStorage.getItem("session-user");
+const { employee_table_uuid, role_code } = JSON.parse(user_local);
+
 function createData(name, code, population, size) {
   const density = population / size;
   return { name, code, population, size, density };
@@ -95,7 +98,14 @@ class StickyHeadTable extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let leave = await leave_model.getLeaveTableList();
+      let leave = "";
+      if (role_code === "R01") {
+        leave = await leave_model.getLeaveTableList();
+      } else {
+        leave = await leave_model.getLeaveTableListById({
+          primaryKey: employee_table_uuid,
+        });
+      }
       let assignment = await assignment_model.getAssignmentTableList();
       this.setState({
         leave,
@@ -140,6 +150,52 @@ class StickyHeadTable extends React.Component {
         })
     );
   };
+
+  openMenuItems() {
+    const items = [];
+    if (this.state.idDocStatusSet === this.state.status_draft) {
+      items.push(
+        <MenuItem
+          key="edit"
+          onClick={this.handleClose}
+          component={Link}
+          to={`/leave/update/${this.state.idLeaveSet}`}
+          disableRipple
+        >
+          <EditIcon color="warning" />
+          แก้ไขข้อมูล
+        </MenuItem>,
+        <Divider key="divider" />,
+        <MenuItem
+          key="delete"
+          onClick={(e) => {
+            this._onDelete(this.state.idLeaveSet, this.state.idAssignmentSet);
+          }}
+          disableRipple
+        >
+          <DeleteIcon color="error" />
+          ลบข้อมูล
+        </MenuItem>
+      );
+    }
+
+    if (this.state.idDocStatusSet === this.state.status_complete) {
+      items.push(
+        <MenuItem
+          key="cancel"
+          component={Link}
+          to={`/leave/cancel/${this.state.idLeaveSet}`}
+          disableRipple
+          onClick={this.handleClose}
+        >
+          <EventBusyIcon color="error" />
+          ยกเลิกการลา
+        </MenuItem>
+      );
+    }
+
+    return items;
+  }
 
   render() {
     const { page, rowsPerPage } = this.state;
@@ -278,64 +334,22 @@ class StickyHeadTable extends React.Component {
                                     to={`/leave/detail/${row.leave_table_uuid}`}
                                   />
                                 </Stack>
-                                <div>
-                                  <Menu
-                                    id="menumanage"
-                                    anchorEl={anchorEl}
-                                    open={open}
-                                    onClose={this.handleClose}
-                                    anchorOrigin={{
-                                      vertical: "bottom",
-                                      horizontal: "left",
-                                    }}
-                                    transformOrigin={{
-                                      vertical: "top",
-                                      horizontal: "left",
-                                    }}
-                                  >
-                                    {this.state.idDocStatusSet ===
-                                      this.state.status_draft && (
-                                      <>
-                                        <MenuItem
-                                          onClick={this.handleClose}
-                                          component={Link}
-                                          to={`/leave/update/${this.state.idLeaveSet}`}
-                                          disableRipple
-                                        >
-                                          <EditIcon color="warning" />
-                                          แก้ไขข้อมูล
-                                        </MenuItem>
-                                        <Divider />
-                                        <MenuItem
-                                          onClick={(e) => {
-                                            this._onDelete(
-                                              this.state.idLeaveSet,
-                                              this.state.idAssignmentSet
-                                            );
-                                          }}
-                                          disableRipple
-                                        >
-                                          <DeleteIcon color="error" />
-                                          ลบข้อมูล
-                                        </MenuItem>
-                                      </>
-                                    )}
-                                    {this.state.idDocStatusSet ===
-                                      this.state.status_complete && (
-                                      <>
-                                        <MenuItem
-                                          component={Link}
-                                          to={`/leave/cancel/${this.state.idLeaveSet}`}
-                                          disableRipple
-                                          onClick={this.handleClose}
-                                        >
-                                          <EventBusyIcon color="error" />
-                                          ยกเลิกการลา
-                                        </MenuItem>
-                                      </>
-                                    )}
-                                  </Menu>
-                                </div>
+                                <Menu
+                                  id="menumanage"
+                                  anchorEl={anchorEl}
+                                  open={open}
+                                  onClose={this.handleClose}
+                                  anchorOrigin={{
+                                    vertical: "bottom",
+                                    horizontal: "left",
+                                  }}
+                                  transformOrigin={{
+                                    vertical: "top",
+                                    horizontal: "left",
+                                  }}
+                                >
+                                  {this.openMenuItems()}
+                                </Menu>
 
                                 {/* {row.document_status_table_uuid ===
                                   this.state.status_draft && (

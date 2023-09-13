@@ -26,7 +26,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
-import ClearIcon from '@mui/icons-material/Clear';
+import ClearIcon from "@mui/icons-material/Clear";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
 import { Link } from "react-router-dom";
@@ -106,7 +106,7 @@ class StickyHeadTable extends React.Component {
   };
 
   handleClear = () => {
-    this.setState({searchQuery: ""});
+    this.setState({ searchQuery: "" });
   };
 
   handleSearchQueryChange = (event) => {
@@ -153,7 +153,14 @@ class StickyHeadTable extends React.Component {
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                {searchQuery.length > 0 ? <IconButton onClick={this.handleClear}> <ClearIcon/> </IconButton>: <SearchIcon />} 
+                {searchQuery.length > 0 ? (
+                  <IconButton onClick={this.handleClear}>
+                    {" "}
+                    <ClearIcon />{" "}
+                  </IconButton>
+                ) : (
+                  <SearchIcon />
+                )}
               </InputAdornment>
             ),
           }}
@@ -234,15 +241,29 @@ class StickyHeadTable extends React.Component {
                                   {row.status_name}
                                 </TableCell>
                                 <TableCell align="center">
-                                  <IconButton
-                                    aria-label="edit"
-                                    color="warning"
-                                    title="ข้อมูลการลา"
-                                    component={Link}
-                                    to={`/w-adminofficer/examine/${row.leave_table_uuid}`}
-                                  >
-                                    <EditIcon />
-                                  </IconButton>
+                                  {row.status_name === "หัวหน้าฝ่ายอนุมัติ" ? (
+                                    <>
+                                      <IconButton
+                                        aria-label="edit"
+                                        color="warning"
+                                        title="ข้อมูลการลา"
+                                        component={Link}
+                                        to={`/w-adminofficer/examine/${row.leave_table_uuid}`}
+                                      >
+                                        <EditIcon />
+                                      </IconButton>
+                                    </>
+                                  ) : (
+                                    <IconButton
+                                      aria-label="edit"
+                                      color="disable"
+                                      title="ข้อมูลการลา"
+                                      component={Link}
+                                      to={`/leave/detail/${row.leave_table_uuid}`}
+                                    >
+                                      <SearchIcon />
+                                    </IconButton>
+                                  )}
                                 </TableCell>
                               </TableRow>
                             );
@@ -273,15 +294,29 @@ class StickyHeadTable extends React.Component {
                       <TableCell align="center">{row.leave_type}</TableCell>
                       <TableCell align="center">{row.status_name}</TableCell>
                       <TableCell align="center">
-                        <IconButton
-                          aria-label="edit"
-                          color="warning"
-                          title="ข้อมูลการลา"
-                          component={Link}
-                          to={`/w-adminofficer/examine/${row.leave_table_uuid}`}
-                        >
-                          <EditIcon />
-                        </IconButton>
+                        {row.status_name === "หัวหน้าฝ่ายอนุมัติ" ? (
+                          <>
+                            <IconButton
+                              aria-label="edit"
+                              color="warning"
+                              title="ข้อมูลการลา"
+                              component={Link}
+                              to={`/w-adminofficer/examine/${row.leave_table_uuid}`}
+                            >
+                              <EditIcon />
+                            </IconButton>
+                          </>
+                        ) : (
+                          <IconButton
+                            aria-label="edit"
+                            color="warning"
+                            title="ข้อมูลการลา"
+                            component={Link}
+                            to={`/leave/detail/${row.leave_table_uuid}`}
+                          >
+                            <SearchIcon />
+                          </IconButton>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))
@@ -292,7 +327,11 @@ class StickyHeadTable extends React.Component {
           <TablePagination
             rowsPerPageOptions={[10, 25, 100]}
             component="div"
-            count={searchQuery === "" ? this.state.statusforadminofficer.length : this.state.filteredResults.length}
+            count={
+              searchQuery === ""
+                ? this.state.statusforadminofficer.length
+                : this.state.filteredResults.length
+            }
             rowsPerPage={rowsPerPage}
             page={page}
             onPageChange={this.handleChangePage}

@@ -1,5 +1,5 @@
 import moment from 'moment'
-
+import { addLocale } from "primereact/api";
 const moments = require('moment-timezone')
 
 moments().tz("Asia/Bangkok").format()
@@ -32,7 +32,6 @@ const dateFormat = {
       const month = moment.utc(date).tz("Asia/Bangkok").format('MM')
       const year = moment.utc(date).tz("Asia/Bangkok").format('YYYY')
       const time = moment.utc(date).tz("Asia/Bangkok").format('HH:mm')
-
       return `${day}/${month}/${year} ${time}`
     } else {
       return ''
@@ -40,5 +39,56 @@ const dateFormat = {
 
   },
 }
+const today = new Date();
+const year = today.getFullYear();
+const thaiyear = year+543;
+// console.log("yy",moments().tz("Asia/Bangkok").add(543,'year').format("yyyy"));
+// console.log("year", thaiyear);
+addLocale("th", {
+  firstDayOfWeek: 0, // Adjust the first day of the week as needed
+  dayNames: [
+    "อาทิตย์",
+    "จันทร์",
+    "อังคาร",
+    "พุธ",
+    "พฤหัสบดี",
+    "ศุกร์",
+    "เสาร์",
+  ],
+  dayNamesShort: ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"],
+  dayNamesMin: ["อ", "จ", "อ", "พ", "พฤ", "ศ", "ส"],
+  monthNames: [
+    "มกราคม",
+    "กุมภาพันธ์",
+    "มีนาคม",
+    "เมษายน",
+    "พฤษภาคม",
+    "มิถุนายน",
+    "กรกฎาคม",
+    "สิงหาคม",
+    "กันยายน",
+    "ตุลาคม",
+    "พฤศจิกายน",
+    "ธันวาคม",
+  ],
+  monthNamesShort: [
+    "ม.ค.",
+    "ก.พ.",
+    "มี.ค.",
+    "เม.ย.",
+    "พ.ค.",
+    "มิ.ย.",
+    "ก.ค.",
+    "ส.ค.",
+    "ก.ย.",
+    "ต.ค.",
+    "พ.ย.",
+    "ธ.ค.",
+  ],
+  today: "วันนี้",
+  clear: "ล้าง",
+  dateFormat: "dd/mm/yy",
+});
+
 
 export default dateFormat

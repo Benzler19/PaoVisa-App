@@ -4,6 +4,7 @@ import { Route, Switch } from 'react-router-dom'
 // const View3 = React.lazy(() => import('./view3'))
 const View = React.lazy(() => import('./view'))
 const Examine = React.lazy(() => import('./examine'))
+const Detail = React.lazy(() => import('./detail'))
 
 const Adminofficer = () => {
 //   const { permission_view,permission_edit,permission_add } = SESSION.PERMISSION
@@ -14,6 +15,7 @@ const Adminofficer = () => {
   {permission_add === '1' ? <Route path={`/news/insert`} render={props => <Insert {...props} {...SESSION} />} /> : null }*/ }
       <Route path={`/w-adminofficer/view`} render={props => <View {...props}  />} /> 
       <Route path={`/w-adminofficer/examine/:code`} render={props => <Examine {...props}  />} /> 
+      <Route path={`/w-adminofficer/detail/:code`} render={props => <Detail {...props}  />} /> 
       <Route path={`/`} render={props => <View {...props}  />} />
     </Switch>
   )

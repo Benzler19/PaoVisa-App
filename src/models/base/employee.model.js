@@ -7,7 +7,7 @@ export default class EmployeeModel extends BaseFetch {
       body: JSON.stringify(data),
     })
 
-  deleteEmployeeList = (data) =>
+  deleteEmployeeTable = (data) =>
     this.authFetch({
       url: "api/employeeTable/deleteEmployeeTable",
       method: "POST",

@@ -59,7 +59,7 @@ const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
 const attachment_model = new AttachmentModel();
 let user_local = localStorage.getItem("session-user");
-const { employee_table_uuid, user_name } = JSON.parse(user_local);
+const { employee_table_uuid } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -108,7 +108,6 @@ class Insert extends React.Component {
       });
       let contact = await contact_model.getContactfromCreateLeave({
         primaryKey: employee_table_uuid,
-        
       });
       const {
         contact_table_uuid,
@@ -221,6 +220,7 @@ class Insert extends React.Component {
     const LeaveObject = {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      // startdate: this.state.startdate,
       enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
       starttime: this.state.starttime,
       endtime: this.state.endtime,
@@ -357,7 +357,7 @@ class Insert extends React.Component {
     const sumDayLeave = this.state.sumdaydiff;
     var day_diff = Math.abs(checkEndDate.getDate() - checkStartDate.getDate());
     day_diff = day_diff + 1;
-    console.log("day_diff",day_diff);
+    console.log("day_diff", day_diff);
     var totalDayLeave = sumDayLeave + day_diff;
     this.setState({
       leaveDay: day_diff,
@@ -373,13 +373,9 @@ class Insert extends React.Component {
     const defaultEndTime =
       selectedValue === "halfafternoon" ? "16:30" : "12:00";
     const defaultStartDate =
-      selectedValue === "halfmorning" || "halfafternoon"
-        ? new Date().toISOString().substr(0, 10)
-        : "";
+      selectedValue === "halfmorning" || "halfafternoon" ? new Date() : "";
     const defaultEndDate =
-      selectedValue === "halfmorning" || "halfafternoon"
-        ? new Date().toISOString().substr(0, 10)
-        : "";
+      selectedValue === "halfmorning" || "halfafternoon" ? new Date() : "";
     const leaveDay =
       selectedValue === "halfmorning" || "halfafternoon" ? "ลาครึ่งวัน" : "";
     const day_diff =
@@ -642,11 +638,12 @@ class Insert extends React.Component {
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
                   <Calendar
+                    locale="th"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "60rem", height: "3.4rem" }}
                     required
-                    value={new Date(this.state.startdate)}
+                    value={this.state.startdate}
                     onChange={(e) => {
                       this.setState({ startdate: e.target.value }, () => {
                         this.calculateLeaveDays();
@@ -654,17 +651,18 @@ class Insert extends React.Component {
                     }}
                     // showButtonBar
                     showIcon
-                    dateFormat="dd/mm/yy"
+                    // dateFormat="dd/mm/yy"
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
                   <Calendar
+                    locale="th"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "60rem", height: "3.4rem" }}
                     required
-                    value={new Date(this.state.enddate)}
+                    value={this.state.enddate}
                     onChange={(e) => {
                       this.setState({ enddate: e.target.value }, () => {
                         this.calculateLeaveDays();
@@ -672,7 +670,7 @@ class Insert extends React.Component {
                     }}
                     // showButtonBar
                     showIcon
-                    dateFormat="dd/mm/yy"
+                    // dateFormat="dd/mm/yy"
                     minDate={new Date(this.state.startdate)}
                   />
                 </Grid>
@@ -736,27 +734,27 @@ class Insert extends React.Component {
                   "d3b02d8f-4452-4c5d-b383-030965c7bb9e" ||
                   this.state.leave_type_table_uuid ===
                     "cb9d9ad4-9098-4c19-a38e-51603c7ba9ef") && (
-                    <>
-                      <Grid item md={3} sm={6} xs={12}>
-                        <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                  <>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>รายละเอียด</label>
 
-                        <TextField
-                          style={{ marginTop: ".5rem" }}
-                          margin="normal"
-                          fullWidth
-                          required
-                          id=""
-                          name=""
-                          value={this.state.description}
-                          onChange={(e) =>
-                            this.setState({ description: e.target.value })
-                          }
-                          multiline
-                          rows={4}
-                        />
-                      </Grid>
-                    </>
-                  )}
+                      <TextField
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.description}
+                        onChange={(e) =>
+                          this.setState({ description: e.target.value })
+                        }
+                        multiline
+                        rows={4}
+                      />
+                    </Grid>
+                  </>
+                )}
 
                 {this.state.leave_type_table_uuid ===
                   "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (

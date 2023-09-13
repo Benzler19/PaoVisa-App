@@ -64,39 +64,45 @@ class StickyHeadTable extends React.Component {
       })
     })
 
-  _onDelete = (code) => {
-    Swal.fire({
-      title: "คุณแน่ใจหรือไม่ ?",
-      text: "ยืนยันลบรายการนี้",
-      icon: "warning",
-      showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          const res = await employee_model.deleteEmployeeList({
-            primaryKey: code,
+    _onDelete = (code) => {
+      Swal.fire({
+        title: "คุณแน่ใจหรือไม่ ?",
+        text: "ยืนยันลบรายการนี้",
+        icon: "warning",
+        showCancelButton: true,
+      }).then(
+        ({ value }) =>
+          value &&
+          this.setState({ loading: true }, async () => {
+            const res = await employee_model.deleteEmployeeTable({
+              primaryKey: code,
+            });
+            if (res) {
+              Swal.fire({
+                title: "ลบรายการแล้ว !",
+                text: "",
+                icon: "success",
+                showConfirmButton: false,
+                timer: 1500,
+              });
+              this._fetchData();
+            } else {
+              this.setState(
+                {
+                  loading: false,
+                },
+                () => {
+                  Swal.fire({
+                    title: "เกิดข้อผิดพลาด !",
+                    text: "ไม่สามารถดำเนินการได้ !",
+                    icon: "error",
+                  });
+                }
+              );
+            }
           })
-          if (res) {
-            Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" })
-            this._fetchData()
-          } else {
-            this.setState(
-              {
-                loading: false,
-              },
-              () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                })
-              }
-            )
-          }
-        })
-    )
-  }
+      );
+    };
 
   render() {
     const { page, rowsPerPage, loading } = this.state

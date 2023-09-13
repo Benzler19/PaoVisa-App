@@ -477,13 +477,9 @@ class Update extends React.Component {
     const defaultEndTime =
       selectedValue === "halfafternoon" ? "16:30" : "12:00";
     const defaultStartDate =
-      selectedValue === "halfmorning" || "halfafternoon"
-        ? new Date().toISOString().substr(0, 10)
-        : "";
+      selectedValue === "halfmorning" || "halfafternoon" ? new Date() : "";
     const defaultEndDate =
-      selectedValue === "halfmorning" || "halfafternoon"
-        ? new Date().toISOString().substr(0, 10)
-        : "";
+      selectedValue === "halfmorning" || "halfafternoon" ? new Date() : "";
     const leaveDay =
       selectedValue === "halfmorning" || "halfafternoon" ? "ลาครึ่งวัน" : "";
     const day_diff =
@@ -785,7 +781,7 @@ class Update extends React.Component {
                         this.calculateLeaveDays();
                       });
                     }}
-                    showButtonBar
+                    // showButtonBar
                     showIcon
                     dateFormat="dd/mm/yy"
                     minDate={new Date(this.state.startdate)}

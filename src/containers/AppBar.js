@@ -54,6 +54,8 @@ const iconMap = {
 const settings = ["Profile", "Account", "Dashboard", "Logout"];
 
 const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
+  let user_local = localStorage.getItem("session-user");
+  const { role_code, first_name, last_name, employee_table_uuid } = JSON.parse(user_local);
   const [anchorElNav, setAnchorElNav] = useState(null);
   const [anchorElUser, setAnchorElUser] = useState(null);
   const [navigations, setNavigation] = useState([]);
@@ -83,9 +85,6 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
     setAnchorElLeave(null);
   };
 
-  let user_local = localStorage.getItem("session-user");
-  const { role_code, first_name, last_name, employee_table_uuid } =
-    JSON.parse(user_local);
   const logout = () => {
     localStorage.setItem("first_name", "logout");
     localStorage.setItem("last_name", "logout");
@@ -96,84 +95,83 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
     window.location.reload();
   };
 
+
   const main_menu = accessMenu({ PERMISSIONS });
 
-  console.log("navigations", navigations);
 
   return (
     <>
-   
-    <AppBar position="static" style={{ backgroundColor: "#FB7CA9" }}>
-      <Container maxWidth="xl">
-        <Toolbar disableGutters>
-          {/* <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} /> */}
-          <Card
-            sx={{
-              display: { xs: "none", md: "flex" },
-              fontFamily: "monospace",
-              fontWeight: 700,
-              letterSpacing: ".3rem",
-              color: "#212121",
-              textDecoration: "none",
-              height: "5rem",
-            }}
-            component={Link}
-            to={"/"}
-          >
-            <Box sx={{ display: "flex", flexDirection: "column" }}>
-              <CardContent sx={{ flex: "1 0 auto" }}>
-                <Avatar
-                  alt="logo"
-                  src={icon_ta}
-                  sx={{ width: 56, height: 56 }}
-                />
-              </CardContent>
-            </Box>
-            <CardContent sx={{ flex: "1 0 auto" }} align="center">
-              <Typography style={{ color: "#FB7CA9" }}>
-                องค์การบริหารส่วนจังหวัด
-              </Typography>
-              <Typography style={{ color: "#FB7CA9" }}>นครราชสีมา</Typography>
-            </CardContent>
-          </Card>
-
-          <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
-            <IconButton
-              size="large"
-              aria-label="account of current user"
-              aria-controls="menu-appbar"
-              aria-haspopup="true"
-              onClick={handleOpenNavMenu}
-              color="inherit"
-            >
-              <MenuIcon />
-            </IconButton>
-            <Menu
-              id="menu-appbar"
-              anchorEl={anchorElNav}
-              anchorOrigin={{
-                vertical: "bottom",
-                horizontal: "left",
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: "top",
-                horizontal: "left",
-              }}
-              open={Boolean(anchorElNav)}
-              onClose={handleCloseNavMenu}
+      <AppBar position="static" style={{ backgroundColor: "#FB7CA9" }}>
+        <Container maxWidth="xl">
+          <Toolbar disableGutters>
+            {/* <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} /> */}
+            <Card
               sx={{
-                display: { xs: "block", md: "none" },
+                display: { xs: "none", md: "flex" },
+                fontFamily: "monospace",
+                fontWeight: 700,
+                letterSpacing: ".3rem",
+                color: "#212121",
+                textDecoration: "none",
+                height: "5rem",
               }}
+              component={Link}
+              to={"/"}
             >
-              {pages.map((page) => (
-                <MenuItem key={page} onClick={handleCloseNavMenu}>
-                  <Typography textAlign="center">{page}</Typography>
-                </MenuItem>
-              ))}
-            </Menu>
-          </Box>
-          {/* <AdbIcon sx={{ display: { xs: "flex", md: "none" }, mr: 1 }} />
+              <Box sx={{ display: "flex", flexDirection: "column" }}>
+                <CardContent sx={{ flex: "1 0 auto" }}>
+                  <Avatar
+                    alt="logo"
+                    src={icon_ta}
+                    sx={{ width: 56, height: 56 }}
+                  />
+                </CardContent>
+              </Box>
+              <CardContent sx={{ flex: "1 0 auto" }} align="center">
+                <Typography style={{ color: "#FB7CA9" }}>
+                  องค์การบริหารส่วนจังหวัด
+                </Typography>
+                <Typography style={{ color: "#FB7CA9" }}>นครราชสีมา</Typography>
+              </CardContent>
+            </Card>
+
+            <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
+              <IconButton
+                size="large"
+                aria-label="account of current user"
+                aria-controls="menu-appbar"
+                aria-haspopup="true"
+                onClick={handleOpenNavMenu}
+                color="inherit"
+              >
+                <MenuIcon />
+              </IconButton>
+              <Menu
+                id="menu-appbar"
+                anchorEl={anchorElNav}
+                anchorOrigin={{
+                  vertical: "bottom",
+                  horizontal: "left",
+                }}
+                keepMounted
+                transformOrigin={{
+                  vertical: "top",
+                  horizontal: "left",
+                }}
+                open={Boolean(anchorElNav)}
+                onClose={handleCloseNavMenu}
+                sx={{
+                  display: { xs: "block", md: "none" },
+                }}
+              >
+                {pages.map((page) => (
+                  <MenuItem key={page} onClick={handleCloseNavMenu}>
+                    <Typography textAlign="center">{page}</Typography>
+                  </MenuItem>
+                ))}
+              </Menu>
+            </Box>
+            {/* <AdbIcon sx={{ display: { xs: "flex", md: "none" }, mr: 1 }} />
           <Typography
             variant="h5"
             noWrap
@@ -192,8 +190,8 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
           >
             LOGO
           </Typography> */}
-          <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
-            {/* {pages.map((page) => (
+            <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
+              {/* {pages.map((page) => (
               <Button
                 key={page}
                 onClick={handleCloseNavMenu}
@@ -202,248 +200,252 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 {page}
               </Button>
             ))} */}
-            <Button
-              sx={{
-                flexGrow: 1,
-                my: 0,
-                color: "white",
-                display: "flex",
-                flexDirection: "column",
-                // alignItems: "center",
-                // justifyContent: "center",
-              }}
-              startIcon={<HomeIcon />}
-              fullWidth
-              href="/"
-            >
-              <span style={{ marginTop: "auto" }}>หน้าหลัก</span>
-            </Button>
-            <Button
-              sx={{
-                flexGrow: 1,
-                my: 0,
-                color: "white",
-                display: "flex",
-                flexDirection: "column",
-              }}
-              startIcon={<PersonIcon />}
-              fullWidth
-              href="/employee"
-            >
-              <span style={{ marginTop: "auto" }}>ข้อมูลส่วนตัว</span>
-            </Button>
-            <Button
-              sx={{
-                flexGrow: 1,
-                my: 0,
-                color: "white",
-                display: "flex",
-                flexDirection: "column",
-              }}
-              startIcon={<CalendarMonthIcon />}
-              fullWidth
-            >
-              <span style={{ marginTop: "auto" }}>ปฏิทินการประชุม</span>
-            </Button>
-            <Button
-              sx={{
-                flexGrow: 1,
-                my: 0,
-                color: "white",
-                display: "flex",
-                flexDirection: "column",
-                // textDecoration: 'none', // Add underline when clicked
-                // '&:focus': {
-                //   textDecoration: 'underline', // Underline on focus (click)
-                // },
-              }}
-              startIcon={<ListAltIcon />}
-              fullWidth
-              // href="/leave"
-              onClick={handleOpenMenuLeave}
-            >
-              <span style={{ marginTop: "auto" }}>การลา</span>
-            </Button>
-            <Menu
-              sx={{ mt: "45px" }}
-              // id="menu-appbar"
-              anchorEl={anchorElLeave}
-              anchorOrigin={{
-                vertical: "top",
-                horizontal: "left",
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: "bottom",
-                horizontal: "left",
-              }}
-              open={Boolean(anchorElLeave)}
-              onClose={handleCloseMenuLeave}
-            >
-              <MenuItem component={Link} to="/leave">
-                <ListItemIcon>
-                  <ArrowRightIcon fontSize="small" />
-                </ListItemIcon>
-                <Typography textAlign="center">สำหรับบุคคลากร</Typography>
-              </MenuItem>
-              {/* <Divider /> */}
-              {(role_code === "R06" || role_code === "R01") && (
-                <>
-                  <MenuItem component={Link} to="/w-adminofficer">
-                    <ListItemIcon>
-                      <ArrowRightIcon fontSize="small" />
-                    </ListItemIcon>
-                    <Typography textAlign="center">
-                      สำหรับเจ้าหน้าที่
-                    </Typography>
-                  </MenuItem>
-                  {/* <Divider /> */}
-                </>
-              )}
-              {(role_code === "R04" || role_code === "R01") && (
-                <>
-                  <MenuItem component={Link} to="/w-lead">
-                    <ListItemIcon>
-                      <ArrowRightIcon fontSize="small" />
-                    </ListItemIcon>
-                    <Typography textAlign="center">
-                      สำหรับหัวหน้าฝ่าย
-                    </Typography>
-                  </MenuItem>
-                  {/* <Divider /> */}
-                </>
-              )}
-              {(role_code === "R03" || role_code === "R01") && (
-                <>
-                  <MenuItem component={Link} to="/w-director">
-                    <ListItemIcon>
-                      <ArrowRightIcon fontSize="small" />
-                    </ListItemIcon>
-                    <Typography textAlign="center">
-                      สำหรับผู้อำนวยการฯ
-                    </Typography>
-                  </MenuItem>
-                  {/* <Divider /> */}
-                </>
-              )}
-              {(role_code === "R02" || role_code === "R01") && (
-                <>
-                  <MenuItem component={Link} to="/w-president">
-                    <ListItemIcon>
-                      <ArrowRightIcon fontSize="small" />
-                    </ListItemIcon>
-                    <Typography textAlign="center">สำหรับนายกฯ</Typography>
-                  </MenuItem>
-                </>
-              )}
-            </Menu>
-            <Button
-              sx={{
-                flexGrow: 1,
-                my: 0,
-                color: "white",
-                display: "flex",
-                flexDirection: "column",
-              }}
-              fullWidth
-              startIcon={<HowToVoteIcon />}
-            >
-              <span style={{ marginTop: "auto" }}>การลงมติ</span>
-            </Button>
-            <Button
-              sx={{
-                flexGrow: 1,
-                my: 0,
-                color: "white",
-                display: "block",
-                flexDirection: "column",
-              }}
-              fullWidth
-              startIcon={<DirectionsCarIcon />}
-            >
-              อนุมัติยานพาหนะ
-            </Button>
-            <Button
-              sx={{
-                flexGrow: 1,
-                my: 0,
-                color: "white",
-                display: "block",
-                flexDirection: "column",
-              }}
-              fullWidth
-              startIcon={<WorkIcon />}
-            >
-              การทำงาน
-            </Button>
-            <Button
-              sx={{
-                flexGrow: 1,
-                my: 0,
-                color: "white",
-                display: "block",
-                flexDirection: "column",
-              }}
-              fullWidth
-              startIcon={<ContactPhoneIcon />}
-            >
-              ติดต่อเจ้าหน้าที่
-            </Button>
-          </Box>
-
-          <Box sx={{ flexGrow: 0 }}>
-            <Tooltip title="Open settings">
-              <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                <Avatar>
-                  <AccountCircleIcon sx={{ width: 56, height: 56 }} />
-                </Avatar>
-                <ArrowDropDownIcon />
-              </IconButton>
-            </Tooltip>
-            <Menu
-              sx={{ mt: "45px" }}
-              id="menu-appbar"
-              anchorEl={anchorElUser}
-              anchorOrigin={{
-                vertical: "top",
-                horizontal: "right",
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: "top",
-                horizontal: "right",
-              }}
-              open={Boolean(anchorElUser)}
-              onClose={handleCloseUserMenu}
-            >
-              <MenuList sx={{ display: "flex", justifyContent: "center" }}>
-                <Avatar sx={{ width: 56, height: 56 }} />
-              </MenuList>
-              <MenuList align="center">
-                ชื่อ {`${first_name} ${last_name}`}
-              </MenuList>
-              <Divider />
-              <MenuItem
-                component={Link}
-                to={`/employee/update/${employee_table_uuid}`}
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "flex",
+                  flexDirection: "column",
+                  // alignItems: "center",
+                  // justifyContent: "center",
+                }}
+                startIcon={<HomeIcon />}
+                fullWidth
+                href="/"
               >
-                <ListItemIcon>
-                  <PersonIcon fontSize="small" />
-                </ListItemIcon>
-                <Typography textAlign="center">ข้อมูลส่วนตัว</Typography>
-              </MenuItem>
-              <Divider />
-              <MenuItem onClick={logout}>
-                <ListItemIcon>
-                  <Logout fontSize="small" />
-                </ListItemIcon>
-                <Typography textAlign="center">ออกจากระบบ</Typography>
-              </MenuItem>
-            </Menu>
-          </Box>
-        </Toolbar>
-      </Container>
-    </AppBar>
+                <span style={{ marginTop: "auto" }}>หน้าหลัก</span>
+              </Button>
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                startIcon={<PersonIcon />}
+                fullWidth
+                href="/employee"
+              >
+                <span style={{ marginTop: "auto" }}>ข้อมูลส่วนตัว</span>
+              </Button>
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                startIcon={<CalendarMonthIcon />}
+                fullWidth
+              >
+                <span style={{ marginTop: "auto" }}>ปฏิทินการประชุม</span>
+              </Button>
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "flex",
+                  flexDirection: "column",
+                  // textDecoration: 'none', // Add underline when clicked
+                  // '&:focus': {
+                  //   textDecoration: 'underline', // Underline on focus (click)
+                  // },
+                }}
+                startIcon={<ListAltIcon />}
+                fullWidth
+                // href="/leave"
+                onClick={handleOpenMenuLeave}
+              >
+                <span style={{ marginTop: "auto" }}>การลา</span>
+              </Button>
+              <Menu
+                sx={{ mt: "45px" }}
+                // id="menu-appbar"
+                anchorEl={anchorElLeave}
+                anchorOrigin={{
+                  vertical: "top",
+                  horizontal: "left",
+                }}
+                keepMounted
+                transformOrigin={{
+                  vertical: "bottom",
+                  horizontal: "left",
+                }}
+                open={Boolean(anchorElLeave)}
+                onClose={handleCloseMenuLeave}
+              >
+                <MenuItem component={Link} to="/leave">
+                  <ListItemIcon>
+                    <ArrowRightIcon fontSize="small" />
+                  </ListItemIcon>
+                  <Typography textAlign="center">สำหรับบุคคลากร</Typography>
+                </MenuItem>
+                {/* <Divider /> */}
+                {(role_code === "R06" || role_code === "R01") && (
+                  <>
+                    <MenuItem component={Link} to="/w-adminofficer">
+                      <ListItemIcon>
+                        <ArrowRightIcon fontSize="small" />
+                      </ListItemIcon>
+                      <Typography textAlign="center">
+                        สำหรับเจ้าหน้าที่
+                      </Typography>
+                    </MenuItem>
+                    {/* <Divider /> */}
+                  </>
+                )}
+                {(role_code === "R04" || role_code === "R01") && (
+                  <>
+                    <MenuItem component={Link} to="/w-lead">
+                      <ListItemIcon>
+                        <ArrowRightIcon fontSize="small" />
+                      </ListItemIcon>
+                      <Typography textAlign="center">
+                        สำหรับหัวหน้าฝ่าย
+                      </Typography>
+                    </MenuItem>
+                    {/* <Divider /> */}
+                  </>
+                )}
+                {(role_code === "R03" || role_code === "R01") && (
+                  <>
+                    <MenuItem component={Link} to="/w-director">
+                      <ListItemIcon>
+                        <ArrowRightIcon fontSize="small" />
+                      </ListItemIcon>
+                      <Typography textAlign="center">
+                        สำหรับผู้อำนวยการฯ
+                      </Typography>
+                    </MenuItem>
+                    {/* <Divider /> */}
+                  </>
+                )}
+                {(role_code === "R02" || role_code === "R01") && (
+                  <>
+                    <MenuItem component={Link} to="/w-president">
+                      <ListItemIcon>
+                        <ArrowRightIcon fontSize="small" />
+                      </ListItemIcon>
+                      <Typography textAlign="center">สำหรับนายกฯ</Typography>
+                    </MenuItem>
+                  </>
+                )}
+              </Menu>
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                fullWidth
+                startIcon={<HowToVoteIcon />}
+              >
+                <span style={{ marginTop: "auto" }}>การลงมติ</span>
+              </Button>
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "block",
+                  flexDirection: "column",
+                }}
+                fullWidth
+                startIcon={<DirectionsCarIcon />}
+              >
+                อนุมัติยานพาหนะ
+              </Button>
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "block",
+                  flexDirection: "column",
+                }}
+                fullWidth
+                startIcon={<WorkIcon />}
+              >
+                การทำงาน
+              </Button>
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "block",
+                  flexDirection: "column",
+                }}
+                fullWidth
+                startIcon={<ContactPhoneIcon />}
+              >
+                ติดต่อเจ้าหน้าที่
+              </Button>
+            </Box>
+
+            <Box sx={{ flexGrow: 0 }}>
+              <Tooltip title="Open settings">
+                <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+                  <Avatar>
+                    <AccountCircleIcon sx={{ width: 56, height: 56 }} />
+                  </Avatar>
+                  <ArrowDropDownIcon />
+                </IconButton>
+              </Tooltip>
+              <Menu
+                sx={{ mt: "45px" }}
+                id="menu-appbar"
+                anchorEl={anchorElUser}
+                anchorOrigin={{
+                  vertical: "top",
+                  horizontal: "right",
+                }}
+                keepMounted
+                transformOrigin={{
+                  vertical: "top",
+                  horizontal: "right",
+                }}
+                open={Boolean(anchorElUser)}
+                onClose={handleCloseUserMenu}
+              >
+                <MenuList
+                  key="avatar"
+                  sx={{ display: "flex", justifyContent: "center" }}
+                >
+                  <Avatar sx={{ width: 56, height: 56 }} />
+                </MenuList>
+                <MenuList align="center">
+                  ชื่อ {`${first_name} ${last_name}`}
+                </MenuList>
+                <Divider />
+                <MenuItem
+                  key="name"
+                  component={Link}
+                  to={`/employee/update/${employee_table_uuid}`}
+                >
+                  <ListItemIcon>
+                    <PersonIcon fontSize="small" />
+                  </ListItemIcon>
+                  <Typography textAlign="center">ข้อมูลส่วนตัว</Typography>
+                </MenuItem>
+                <Divider />
+                <MenuItem key="logout" onClick={logout}>
+                  <ListItemIcon>
+                    <Logout fontSize="small" />
+                  </ListItemIcon>
+                  <Typography textAlign="center">ออกจากระบบ</Typography>
+                </MenuItem>
+              </Menu>
+            </Box>
+          </Toolbar>
+        </Container>
+      </AppBar>
     </>
   );
 };
