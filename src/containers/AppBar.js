@@ -33,8 +33,9 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import Logout from "@mui/icons-material/Logout";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import { Link } from "react-router-dom";
-import { AttachmentModel } from "../models";
-const attachment_model = new AttachmentModel();
+// let user_local = localStorage.getItem("session-user");
+// const { employee_table_uuid } = JSON.parse(user_local);
+// const { role_code } = JSON.parse(user_local);
 
 const pages = [
   "หน้าหลัก",
