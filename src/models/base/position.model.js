@@ -8,4 +8,11 @@ export default class PositionModel extends BaseFetch {
       body: JSON.stringify(data),
     });
 
+    getPositionDropdownByDepartment = (data) =>
+    this.authFetch({
+      url: "api/positionTable/getPositionDropdownByDepartment",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+
 }

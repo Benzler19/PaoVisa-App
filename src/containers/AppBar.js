@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import Resizer from "react-image-file-resizer";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Toolbar from "@mui/material/Toolbar";
@@ -33,9 +34,8 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import Logout from "@mui/icons-material/Logout";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import { Link } from "react-router-dom";
-// let user_local = localStorage.getItem("session-user");
-// const { employee_table_uuid } = JSON.parse(user_local);
-// const { role_code } = JSON.parse(user_local);
+import { AttachmentModel } from "../models";
+const attachment_model = new AttachmentModel();
 
 const pages = [
   "หน้าหลัก",
@@ -56,11 +56,13 @@ const settings = ["Profile", "Account", "Dashboard", "Logout"];
 
 const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
   let user_local = localStorage.getItem("session-user");
-  const { role_code, first_name, last_name, employee_table_uuid } = JSON.parse(user_local);
+  const { role_code, first_name, last_name, employee_table_uuid } =
+    JSON.parse(user_local);
   const [anchorElNav, setAnchorElNav] = useState(null);
   const [anchorElUser, setAnchorElUser] = useState(null);
   const [navigations, setNavigation] = useState([]);
   const [anchorElLeave, setAnchorElLeave] = React.useState(false);
+  const [base64StringFirst, setBase64StringFirst] = useState("");
 
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
@@ -91,14 +93,42 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
     localStorage.setItem("last_name", "logout");
     localStorage.setItem("employee_table_uuid", "logout");
     localStorage.setItem("role_code", "logout");
-    // localStorage.setItem("session-user", "logout");
     localStorage.clear();
     window.location.reload();
   };
 
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  let fetchData = async () => {
+    try {
+      let attachment = await attachment_model.getAttachmentTableByLeave({
+        ref_uuid: employee_table_uuid,
+      });
+      console.log("attachment", attachment);
+      setBase64StringFirst(attachment.file_content);
+    } catch (error) {}
+  };
+
+  const resizeFile = (event) =>
+    new Promise((resolve) => {
+      const file = event.target.files[0];
+      Resizer.imageFileResizer(
+        file,
+        300,
+        300,
+        "JPEG",
+        100,
+        0,
+        (uri) => {
+          setBase64StringFirst(uri);
+        },
+        "base64"
+      );
+    });
 
   const main_menu = accessMenu({ PERMISSIONS });
-
 
   return (
     <>
@@ -393,9 +423,10 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
             <Box sx={{ flexGrow: 0 }}>
               <Tooltip title="Open settings">
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Avatar>
-                    <AccountCircleIcon sx={{ width: 56, height: 56 }} />
-                  </Avatar>
+                  <Avatar
+                    sx={{ width: 50, height: 50 }}
+                    src={base64StringFirst}
+                  />
                   <ArrowDropDownIcon />
                 </IconButton>
               </Tooltip>
@@ -419,7 +450,10 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                   key="avatar"
                   sx={{ display: "flex", justifyContent: "center" }}
                 >
-                  <Avatar sx={{ width: 56, height: 56 }} />
+                  <Avatar
+                    sx={{ width: 80, height: 80 }}
+                    src={base64StringFirst}
+                  />
                 </MenuList>
                 <MenuList align="center">
                   ชื่อ {`${first_name} ${last_name}`}

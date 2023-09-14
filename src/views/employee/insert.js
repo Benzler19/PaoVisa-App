@@ -35,6 +35,7 @@ import {
   DistrictModel,
   ProvinceModel,
   AddressModel,
+  DepartmentModel
 } from "../../models";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
@@ -47,6 +48,7 @@ const bureaus_model = new BureausModel();
 const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
+const department_model = new DepartmentModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -58,9 +60,9 @@ class Insert extends React.Component {
     super(props);
     this.state = {
       employee: [],
-      DepartmentDropDown: [],
+      departmentDropdown: [],
       PrefixDropdown: [],
-      PositionDropdown: [],
+      positionDropdown: [],
       BureausDropdown: [],
       sub_district: [],
       district: [],
@@ -76,9 +78,7 @@ class Insert extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let departmentDropDown = await employee_model.getDepartmentDropDown();
-      let prefixDropdown = await prefix_model.getPrefixDropdown();
-      let positionDropdown = await position_model.getPositionDropdown();
+      let prefixDropdown = await prefix_model.getPrefixDropdown();;
       let bureausDropdown = await bureaus_model.getBureausDropdown();
       let employee = await employee_model.getEmployeeList();
       // let contact = await contact_model.getContactWithUser({
@@ -89,9 +89,7 @@ class Insert extends React.Component {
       // })
       let province = await province_model.getProvinceDropDown();
       this.setState({
-        DepartmentDropDown: departmentDropDown,
         PrefixDropdown: prefixDropdown,
-        PositionDropdown: positionDropdown,
         BureausDropdown: bureausDropdown,
         employee,
         employee_code: "",
@@ -99,7 +97,7 @@ class Insert extends React.Component {
         last_name: "",
         birthday: "",
         citizen_id: "",
-        department_table_uuid: "",
+        // department_table_uuid: "",
         contact_telephone: "",
         contact_email: "",
         startdate: "",
@@ -148,6 +146,32 @@ class Insert extends React.Component {
       console.log(zip_code);
       this.setState({
         zip_code,
+      });
+    });
+  };
+
+  handDepartment = (e) => {
+    const bureaus_table_uuid = e;
+    console.log('bueraus_table_uuid', bureaus_table_uuid)
+    this.setState({ department_table_uuid: "", position_model: "" }, async () => {
+      let departmentDropdown = await department_model.getDepartmentDropdownByBureaus({
+        primaryKey: bureaus_table_uuid,
+      });
+      this.setState({
+        departmentDropdown,
+      });
+    });
+  };
+
+  handPosition = (e) => {
+    const department_table_uuid = e;
+    console.log('department_table_uuid', department_table_uuid)
+    this.setState({ position_model: "" }, async () => {
+      let positionDropdown = await position_model.getPositionDropdownByDepartment({
+        primaryKey: department_table_uuid,
+      });
+      this.setState({
+        positionDropdown,
       });
     });
   };
@@ -375,10 +399,15 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.bureaus_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ bureaus_table_uuid: e.target.value })
-                    }
+                    value={this.state.bureaus_table_uuid}
+                    onChange={(e) => {
+                      this.setState(
+                        { bureaus_table_uuid: e.target.value },
+                        () => {
+                          this.handDepartment(e.target.value);
+                        }
+                      );
+                    }}
                   >
                     {this.state.BureausDropdown.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
@@ -390,42 +419,51 @@ class Insert extends React.Component {
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>แผนก</label>
                   <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.department_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ department_table_uuid: e.target.value })
-                    }
-                  >
-                    {this.state.DepartmentDropDown.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
+                      style={{ marginTop: ".5rem" }}
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.department_table_uuid}
+                      onChange={(e) => {
+                        this.setState(
+
+                          { department_table_uuid: e.target.value },
+                          () => {
+                            this.handPosition(e.target.value);
+                          }
+                        );
+                      }}
+                      disabled={!this.state.bureaus_table_uuid}
+                    >
+                      {this.state.departmentDropdown.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>ตำแหน่ง</label>
                   <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.position_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ position_table_uuid: e.target.value })
-                    }
-                  >
-                    {this.state.PositionDropdown.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
+                      style={{ marginTop: ".5rem" }}
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.position_table_uuid || ""}
+                      onChange={(e) => {
+                        this.setState({ position_table_uuid: e.target.value });
+                      }}
+                      disabled={!this.state.department_table_uuid}
+                    >
+                      {this.state.positionDropdown.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                 <label style={{ textAlign: "left" }}>ประเภทบุคลากร</label>
