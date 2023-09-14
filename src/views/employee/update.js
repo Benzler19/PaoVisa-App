@@ -35,7 +35,8 @@ import {
   DistrictModel,
   ProvinceModel,
   AddressModel,
-  AttachmentModel
+  AttachmentModel,
+  DepartmentModel,
 } from "../../models";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
@@ -50,6 +51,7 @@ const district_model = new DistrictModel();
 const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
 const attachment_model = new AttachmentModel();
+const department_model = new DepartmentModel();
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -61,9 +63,9 @@ class Update extends React.Component {
     super(props);
     this.state = {
       employee: [],
-      DepartmentDropDown: [],
+      departmentDropdown: [],
       PrefixDropdown: [],
-      PositionDropdown: [],
+      positionDropdown: [],
       BureausDropdown: [],
       sub_district: [],
       district: [],
@@ -79,13 +81,9 @@ class Update extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let departmentDropDown = await employee_model.getDepartmentDropDown();
       let prefixDropdown = await prefix_model.getPrefixDropdown();
-      let positionDropdown = await position_model.getPositionDropdown();
       let bureausDropdown = await bureaus_model.getBureausDropdown();
-      // console.log(departmentDropDown)
       let { code } = this.props.match.params;
-
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: code,
       });
@@ -103,7 +101,14 @@ class Update extends React.Component {
         bureaus_table_uuid,
         prefix_table_uuid,
       } = employee;
+   
+      let departmentDropdown = await department_model.getDepartmentDropdownByBureaus({
+        primaryKey: bureaus_table_uuid,
+      });
 
+      let positionDropdown = await position_model.getPositionDropdownByDepartment({
+        primaryKey: department_table_uuid,
+      });
       let contact = await contact_model.getContactfromCreateLeave({
         primaryKey: employee_table_uuid,
       });
@@ -136,19 +141,16 @@ class Update extends React.Component {
       let attachment = await attachment_model.getAttachmentTableByLeave({
         ref_uuid: code,
       });
-      console.log("attachment",attachment);
-      const {
-        attachment_table_uuid,
-        ref_uuid,
-      } = attachment;
+      console.log("attachment", attachment);
+      const { attachment_table_uuid, ref_uuid } = attachment;
       this.setState({
         employee,
         contact,
         employee_table_uuid,
         contact_table_uuid,
-        DepartmentDropDown: departmentDropDown,
+        // departmentDropDown,
         PrefixDropdown: prefixDropdown,
-        PositionDropdown: positionDropdown,
+        // positionDropdown,
         BureausDropdown: bureausDropdown,
         employee_code,
         first_name,
@@ -175,6 +177,8 @@ class Update extends React.Component {
         attachment_table_uuid,
         ref_uuid,
         base64StringFirst: attachment.file_content,
+        departmentDropdown,
+        positionDropdown,
       });
     });
 
@@ -220,6 +224,37 @@ class Update extends React.Component {
     });
   };
 
+  handDepartment = (e) => {
+    const bureaus_table_uuid = e;
+    console.log("bueraus_table_uuid", bureaus_table_uuid);
+    this.setState(
+      { department_table_uuid: "", position_model: "" },
+      async () => {
+        let departmentDropdown =
+          await department_model.getDepartmentDropdownByBureaus({
+            primaryKey: bureaus_table_uuid,
+          });
+        this.setState({
+          departmentDropdown,
+        });
+      }
+    );
+  };
+
+  handPosition = (e) => {
+    const department_table_uuid = e;
+    console.log("department_table_uuid", department_table_uuid);
+    this.setState({ position_model: "" }, async () => {
+      let positionDropdown =
+        await position_model.getPositionDropdownByDepartment({
+          primaryKey: department_table_uuid,
+        });
+      this.setState({
+        positionDropdown,
+      });
+    });
+  };
+
   _onSubmit = (e) => {
     e.preventDefault();
     const { history } = this.props;
@@ -237,7 +272,7 @@ class Update extends React.Component {
       bureaus_table_uuid: this.state.bureaus_table_uuid,
       employee_type: this.state.employee_type,
     };
-    console.log("EmployeeObject",EmployeeObject);
+    console.log("EmployeeObject", EmployeeObject);
     const ContactObject = {
       contact_table_uuid: this.state.contact_table_uuid,
       contact_telephone: this.state.contact_telephone,
@@ -259,7 +294,7 @@ class Update extends React.Component {
       file_content: this.state.base64StringFirst,
       ref_uuid: this.state.ref_uuid,
     };
-    console.log("AttachmentObject",AttachmentObject);
+    console.log("AttachmentObject", AttachmentObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันแก้ไขรายการนี้",
@@ -273,7 +308,8 @@ class Update extends React.Component {
             const promise1 = employee_model.editEmployeeTable(EmployeeObject);
             const promise2 = contact_model.editContactTable(ContactObject);
             const promise3 = address_model.editAddressTable(AddressObject);
-            const promise4 = attachment_model.editAttachmentTable(AttachmentObject);
+            const promise4 =
+              attachment_model.editAttachmentTable(AttachmentObject);
             const [res1, res2, res3, res4] = await Promise.all([
               promise1,
               promise2,
@@ -444,14 +480,14 @@ class Update extends React.Component {
                       this.setState({ birthday: e.target.value })
                     }
                   /> */}
-                   <Calendar
+                  <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "60rem", height: "3.45rem" }}
                     required
                     value={new Date(this.state.birthday)}
                     onChange={(e) => {
-                      this.setState({ birthday: e.target.value })
+                      this.setState({ birthday: e.target.value });
                     }}
                     // showButtonBar
                     showIcon
@@ -482,9 +518,14 @@ class Update extends React.Component {
                     id=""
                     name=""
                     value={this.state.bureaus_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ bureaus_table_uuid: e.target.value })
-                    }
+                    onChange={(e) => {
+                      this.setState(
+                        { bureaus_table_uuid: e.target.value },
+                        () => {
+                          this.handDepartment(e.target.value);
+                        }
+                      );
+                    }}
                   >
                     {this.state.BureausDropdown.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
@@ -502,11 +543,17 @@ class Update extends React.Component {
                     id=""
                     name=""
                     value={this.state.department_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ department_table_uuid: e.target.value })
-                    }
+                    onChange={(e) => {
+                      this.setState(
+                        { department_table_uuid: e.target.value },
+                        () => {
+                          this.handPosition(e.target.value);
+                        }
+                      );
+                    }}
+                    // disabled={!this.state.bureaus_table_uuid}
                   >
-                    {this.state.DepartmentDropDown.map((option) => (
+                    {this.state.departmentDropdown.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
                         {option.label}
                       </MenuItem>
@@ -522,11 +569,12 @@ class Update extends React.Component {
                     id=""
                     name=""
                     value={this.state.position_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ position_table_uuid: e.target.value })
-                    }
+                    onChange={(e) => {
+                      this.setState({ position_table_uuid: e.target.value });
+                    }}
+                    // disabled={!this.state.department_table_uuid}
                   >
-                    {this.state.PositionDropdown.map((option) => (
+                    {this.state.positionDropdown.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
                         {option.label}
                       </MenuItem>
@@ -534,30 +582,30 @@ class Update extends React.Component {
                   </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                <label style={{ textAlign: "left" }}>ประเภทบุคลากร</label>
-                <Select
-                fullWidth
-                style={{ marginTop: ".5rem" }}
-                value={this.state.employee_type || ""}
-                onChange={(e) =>
-                  this.setState({ employee_type: e.target.value })
-                }
-                >
-                  <MenuItem value={1}>ข้าราชการ</MenuItem>
-                  <MenuItem value={2}>พนักงานจ้างทั่วไป</MenuItem>
-                  <MenuItem value={3}>พนักงานจ้างตามภารกิจ</MenuItem>
-                </Select>
+                  <label style={{ textAlign: "left" }}>ประเภทบุคลากร</label>
+                  <Select
+                    fullWidth
+                    style={{ marginTop: ".5rem" }}
+                    value={this.state.employee_type || ""}
+                    onChange={(e) =>
+                      this.setState({ employee_type: e.target.value })
+                    }
+                  >
+                    <MenuItem value={1}>ข้าราชการ</MenuItem>
+                    <MenuItem value={2}>พนักงานจ้างทั่วไป</MenuItem>
+                    <MenuItem value={3}>พนักงานจ้างตามภารกิจ</MenuItem>
+                  </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่บรรจุ</label>
-                   <Calendar
+                  <Calendar
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "60rem", height: "3.45rem" }}
                     required
                     value={new Date(this.state.startdate)}
                     onChange={(e) => {
-                      this.setState({ startdate: e.target.value })
+                      this.setState({ startdate: e.target.value });
                     }}
                     // showButtonBar
                     showIcon
@@ -604,7 +652,7 @@ class Update extends React.Component {
                     width="150rem"
                     height="150rem"
                   />
-                </Grid>         
+                </Grid>
                 <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                   <Grid item xs={12}>
                     <label
