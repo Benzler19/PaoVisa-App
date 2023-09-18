@@ -11,10 +11,15 @@ import {
   Button,
   Grid,
   IconButton,
+  TextField,
+  InputAdornment,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
+import DrawIcon from "@mui/icons-material/Draw";
+import ClearIcon from "@mui/icons-material/Clear";
+import SearchIcon from "@mui/icons-material/Search";
 import { EmployeeModel } from "../../models";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
@@ -35,6 +40,8 @@ class StickyHeadTable extends React.Component {
     super(props);
     this.state = {
       employee: [],
+      searchQuery: "",
+      filteredResults: [],
       page: 0,
       rowsPerPage: 10,
       loading: true,
@@ -60,12 +67,34 @@ class StickyHeadTable extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-
       let employee = await employee_model.getEmployeeList();
       this.setState({
         employee,
       });
     });
+
+  handleClear = () => {
+    this.setState({ searchQuery: "" });
+  };
+
+  handleSearchQueryChange = (event) => {
+    const query = event.target.value;
+    this.setState({ searchQuery: query }, () => {
+      this.filterData();
+    });
+  };
+
+  filterData = () => {
+    const { searchQuery } = this.state;
+    const { employee } = this.state;
+
+    const filteredResults = employee.filter((row) => {
+      const fullName = `${row.first_name} ${row.last_name}`;
+      return fullName.toLowerCase().includes(searchQuery.toLowerCase());
+    });
+
+    this.setState({ filteredResults });
+  };
 
   _onDelete = (code) => {
     Swal.fire({
@@ -108,7 +137,8 @@ class StickyHeadTable extends React.Component {
   };
 
   render() {
-    const { page, rowsPerPage, loading } = this.state;
+    const { page, rowsPerPage, loading, searchQuery, filteredResults } =
+      this.state;
 
     return (
       <>
@@ -117,6 +147,26 @@ class StickyHeadTable extends React.Component {
           className="site-layout"
           style={{ margin: "3rem", padding: "0 30px" }}
         >
+          <TextField
+            sx={{ width: "20%" }}
+            placeholder="ค้นหา ชื่อ-สกุล"
+            value={searchQuery}
+            onChange={this.handleSearchQueryChange}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  {searchQuery.length > 0 ? (
+                    <IconButton onClick={this.handleClear}>
+                      {" "}
+                      <ClearIcon />{" "}
+                    </IconButton>
+                  ) : (
+                    <SearchIcon />
+                  )}
+                </InputAdornment>
+              ),
+            }}
+          />
           <Grid sx={{ textAlign: "right" }}>
             <Button
               variant="contained"
@@ -159,73 +209,149 @@ class StickyHeadTable extends React.Component {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {Array.isArray(this.state.employee)
-                    ? this.state.employee
-                        .slice(
-                          page * rowsPerPage,
-                          page * rowsPerPage + rowsPerPage
-                        )
-                        .map((row, index) => {
-                          return (
-                            <TableRow
-                              hover
-                              role="checkbox"
-                              tabIndex={0}
-                              key={index}
-                            >
-                              <TableCell align="center">
-                                {`${row.first_name} ${row.last_name}`}
-                              </TableCell>
-                              <TableCell align="center">
-                                {row.bureaus_name}
-                              </TableCell>
-                              <TableCell align="center">
-                                {row.department_name}
-                              </TableCell>
-                              <TableCell align="center">
-                                {row.description}
-                              </TableCell>
-                              <TableCell align="center">
-                                {row.employee_type === 1
-                                  ? "ข้าราชการ"
-                                  : row.employee_type === 2
-                                  ? "พนักงานจ้างทั่วไป"
-                                  : row.employee_type === 3
-                                  ? "พนักงานจ้างตามภารกิจ"
-                                  : ""}
-                              </TableCell>
-                              <TableCell align="center">
-                                <IconButton
-                                  aria-label="edit"
-                                  color="warning"
-                                  title="แก้ไขข้อมูล"
-                                  component={Link}
-                                  to={`/employee/update/${row.employee_table_uuid}`}
+                  {searchQuery === "" && (
+                    <>
+                      {Array.isArray(this.state.employee)
+                        ? this.state.employee
+                            .slice(
+                              page * rowsPerPage,
+                              page * rowsPerPage + rowsPerPage
+                            )
+                            .map((row, index) => {
+                              return (
+                                <TableRow
+                                  hover
+                                  role="checkbox"
+                                  tabIndex={0}
+                                  key={index}
                                 >
-                                  <EditIcon />
-                                </IconButton>
-                                <IconButton
-                                  aria-label="delete"
-                                  color="error"
-                                  title="ลบข้อมูล"
-                                  onClick={(e) =>
-                                    this._onDelete(row.employee_table_uuid)
-                                  }
-                                >
-                                  <DeleteIcon />
-                                </IconButton>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })
-                    : ""}
+                                  <TableCell align="center">
+                                    {`${row.first_name} ${row.last_name}`}
+                                  </TableCell>
+                                  <TableCell align="center">
+                                    {row.bureaus_name}
+                                  </TableCell>
+                                  <TableCell align="center">
+                                    {row.department_name}
+                                  </TableCell>
+                                  <TableCell align="center">
+                                    {row.description}
+                                  </TableCell>
+                                  <TableCell align="center">
+                                    {row.employee_type === 1
+                                      ? "ข้าราชการ"
+                                      : row.employee_type === 2
+                                      ? "พนักงานจ้างทั่วไป"
+                                      : row.employee_type === 3
+                                      ? "พนักงานจ้างตามภารกิจ"
+                                      : ""}
+                                  </TableCell>
+                                  <TableCell align="center">
+                                    <IconButton
+                                      aria-label="signature"
+                                      color="disable"
+                                      title="ลายเซ็น"
+                                      component={Link}
+                                      to={`/employee/signature/${row.employee_table_uuid}`}
+                                    >
+                                      <DrawIcon />
+                                    </IconButton>
+                                    <IconButton
+                                      aria-label="edit"
+                                      color="warning"
+                                      title="แก้ไขข้อมูล"
+                                      component={Link}
+                                      to={`/employee/update/${row.employee_table_uuid}`}
+                                    >
+                                      <EditIcon />
+                                    </IconButton>
+                                    <IconButton
+                                      aria-label="delete"
+                                      color="error"
+                                      title="ลบข้อมูล"
+                                      onClick={(e) =>
+                                        this._onDelete(row.employee_table_uuid)
+                                      }
+                                    >
+                                      <DeleteIcon />
+                                    </IconButton>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })
+                        : ""}
+                    </>
+                  )}
+                  {searchQuery !== "" && filteredResults.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={8} align="center">
+                        ไม่พบบุคลากร
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredResults.map((row, index) => (
+                      <TableRow hover role="checkbox" tabIndex={0} key={index}>
+                        <TableCell align="center">
+                          {`${row.first_name} ${row.last_name}`}
+                        </TableCell>
+                        <TableCell align="center">{row.bureaus_name}</TableCell>
+                        <TableCell align="center">
+                          {row.department_name}
+                        </TableCell>
+                        <TableCell align="center">{row.description}</TableCell>
+                        <TableCell align="center">
+                          {row.employee_type === 1
+                            ? "ข้าราชการ"
+                            : row.employee_type === 2
+                            ? "พนักงานจ้างทั่วไป"
+                            : row.employee_type === 3
+                            ? "พนักงานจ้างตามภารกิจ"
+                            : ""}
+                        </TableCell>
+                        <TableCell align="center">
+                          <IconButton
+                            aria-label="signature"
+                            color="disable"
+                            title="ลายเซ็น"
+                            component={Link}
+                            to={`/employee/signature/${row.employee_table_uuid}`}
+                          >
+                            <DrawIcon />
+                          </IconButton>
+                          <IconButton
+                            aria-label="edit"
+                            color="warning"
+                            title="แก้ไขข้อมูล"
+                            component={Link}
+                            to={`/employee/update/${row.employee_table_uuid}`}
+                          >
+                            <EditIcon />
+                          </IconButton>
+                          <IconButton
+                            aria-label="delete"
+                            color="error"
+                            title="ลบข้อมูล"
+                            onClick={(e) =>
+                              this._onDelete(row.employee_table_uuid)
+                            }
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </TableContainer>
             <TablePagination
               rowsPerPageOptions={[10, 25, 100]}
               component="div"
-              count={this.state.employee.length}
+              count={
+                searchQuery === ""
+                  ? this.state.employee.length
+                  : this.state.filteredResults.length
+              }
               rowsPerPage={rowsPerPage}
               page={page}
               onPageChange={this.handleChangePage}

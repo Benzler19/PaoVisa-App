@@ -5,6 +5,7 @@ import { Route, Switch } from 'react-router-dom'
 const View = React.lazy(() => import('./view'))
 const Insert = React.lazy(() => import('./insert'))
 const Update = React.lazy(() => import('./update'))
+const Signature = React.lazy(() => import('./signature'))
 // const Detail = React.lazy(() => import('./detail'))
 // const Detail = React.lazy(() => import('./detail'))
 const Employee = () => {
@@ -17,6 +18,7 @@ const Employee = () => {
       <Route path={`/employee/view`} render={props => <View {...props}  />} /> 
       <Route path={`/employee/insert`} render={props => <Insert {...props}  />} /> 
       <Route path={`/employee/update/:code`} render={props => <Update {...props}  />} /> 
+      <Route path={`/employee/signature/:code`} render={props => <Signature {...props}  />} /> 
       <Route path={`/`} render={props => <View {...props}  />} />
     </Switch>
   )

@@ -41,4 +41,11 @@ export default class AttachmentModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+
+  getAttachmentTableBySignature = (data) =>
+    this.authFetch({
+      url: "api/attachmentTable/getAttachmentTableBySignature",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }
