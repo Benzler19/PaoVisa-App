@@ -22,6 +22,8 @@ import Authoring from "../../component/auth/Authoring";
 import dateFormat from "../../utils/date-format";
 import CircularProgress from "@mui/material/CircularProgress";
 const employee_model = new EmployeeModel();
+let user_local = localStorage.getItem("session-user");
+const { employee_table_uuid, role_code } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -58,6 +60,7 @@ class StickyHeadTable extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
+
       let employee = await employee_model.getEmployeeList();
       this.setState({
         employee,

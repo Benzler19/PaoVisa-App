@@ -20,7 +20,10 @@ export default function MediaCard() {
             backgroundColor: "#FFF4F8",
             minHeight: "100vh",
           }}
-        ></Card>
+        >
+        </Card>
+        
+        
       </div>
     </>
   );

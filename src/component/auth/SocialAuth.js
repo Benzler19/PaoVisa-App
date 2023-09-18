@@ -35,9 +35,15 @@ const SocialAuth = () => {
     liff.init({ liffId: "2000650758-3gOj5wMZ" });
   }, []);
 
-  const signInWithLine = () => {
+  const signInWithLine = async () => {
     try {
-      liff.login();
+      if(liff.isLoggedIn()) {
+        let profile = await liff.getProfile();
+        console.log('profile', profile.userId);
+        console.log('name', profile.displayName)
+      } else {
+        liff.login();
+      }
     } catch (err) {
       console.log(err);
     }
