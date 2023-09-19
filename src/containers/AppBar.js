@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import Resizer from "react-image-file-resizer";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Toolbar from "@mui/material/Toolbar";
@@ -106,27 +105,9 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
       let attachment = await attachment_model.getAttachmentTableByLeave({
         ref_uuid: employee_table_uuid,
       });
-      console.log("attachment", attachment);
       setBase64StringFirst(attachment.file_content);
     } catch (error) {}
   };
-
-  const resizeFile = (event) =>
-    new Promise((resolve) => {
-      const file = event.target.files[0];
-      Resizer.imageFileResizer(
-        file,
-        300,
-        300,
-        "JPEG",
-        100,
-        0,
-        (uri) => {
-          setBase64StringFirst(uri);
-        },
-        "base64"
-      );
-    });
 
   const main_menu = accessMenu({ PERMISSIONS });
 

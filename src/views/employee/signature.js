@@ -1,31 +1,9 @@
 import React from "react";
-import Resizer from "react-image-file-resizer";
 import SignatureCanvas from "react-signature-canvas";
-import {
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TablePagination,
-  TableRow,
-  Button,
-  Grid,
-  IconButton,
-  Divider,
-  Typography,
-  Box,
-  Card,
-  TextField,
-  Select,
-  MenuItem,
-} from "@mui/material";
-import { Calendar } from "primereact/calendar";
-import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit";
-import AddIcon from "@mui/icons-material/Add";
-import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import Resizer from "react-image-file-resizer";
+import { triggerBase64Download } from "react-base64-downloader";
+import { Paper, Button, Grid, Box, Card } from "@mui/material";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { AttachmentModel, EmployeeModel } from "../../models";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
@@ -54,30 +32,21 @@ class Insert extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-
       let { code } = this.props.match.params;
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: code,
       });
-      const {
-        employee_table_uuid,
-      } = employee;
+      const { employee_table_uuid } = employee;
       let attachment = await attachment_model.getAttachmentTableBySignature({
         ref_uuid: code,
-      })
-      const {
-        attachment_table_uuid,
-        file_contect,
-        ref_uuid,
-        ref_type,
-      } = attachment;
-      console.log("attachment",attachment);
+      });
+      const { attachment_table_uuid, ref_uuid, ref_type } = attachment;
       this.setState({
         employee_table_uuid,
         attachment_table_uuid,
-        file_contect,
         ref_uuid,
         ref_type,
+        signatureBase64: attachment.file_content,
       });
     });
 
@@ -85,11 +54,11 @@ class Insert extends React.Component {
     e.preventDefault();
     const { history } = this.props;
     const attachmentObject = {
-      file_contect: this.state.file_contect,
+      attachment_table_uuid: this.state.attachment_table_uuid,
+      file_content: this.state.signatureImage,
       ref_uuid: this.state.employee_table_uuid,
       ref_type: 2,
     };
-
     console.log("attachmentObject", attachmentObject);
 
     Swal.fire({
@@ -101,11 +70,16 @@ class Insert extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = attachment_model.createAttachmentTable(attachmentObject);
+          let res = "";
+          if (!this.state.attachment_table_uuid) {
+            res = attachment_model.createAttachmentTable(attachmentObject);
+          } else {
+            res = attachment_model.editAttachmentTable(attachmentObject);
+          }
           const { code, error_message, message } = res;
           if (code !== 400) {
             Swal.fire({
-              title: "เพิ่มรายการแล้ว !",
+              title: "จัดการลายเซ็นแล้ว !",
               text: "",
               icon: "success",
               showConfirmButton: false,
@@ -134,14 +108,54 @@ class Insert extends React.Component {
   handleSignatureEnd = () => {
     const canvas = this.sigCanvas.current;
     canvas.willReadFrequently = true;
-    const file_contect = canvas.getTrimmedCanvas().toDataURL("image/png");
+    const signatureImage = canvas.getTrimmedCanvas().toDataURL("image/png");
+    this.resizeFile(signatureImage);
     this.setState({
-      file_contect,
+      signatureImage,
     });
   };
 
   clearSignature = () => {
     this.sigCanvas.current.clear();
+  };
+
+  resizeFile = (signatureImage) =>
+    new Promise((resolve) => {
+      const blob = this.dataURLtoBlob(signatureImage);
+      Resizer.imageFileResizer(
+        blob,
+        300,
+        300,
+        "PNG",
+        100,
+        0,
+        (uri) => {
+          this.setState({
+            signatureImage: uri,
+          });
+          resolve(uri);
+        },
+        "base64"
+      );
+      console.log("signatureImage", signatureImage);
+      // };
+      // reader.onerror = (error) => {
+      //   console.error("Error reading file:", error);
+      //   resolve(null); // Resolve with null on error
+      // };
+      // reader.readAsDataURL(signatureImage);
+      // console.log("reader",reader.readAsDataURL(signatureImage));
+    });
+  dataURLtoBlob = (dataURL) => {
+    const arr = dataURL.split(",");
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new Blob([u8arr], { type: mime });
   };
 
   render() {
@@ -172,9 +186,33 @@ class Insert extends React.Component {
                   </label>
                 </Grid>
               </Grid>
-
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
+                  {this.state.signatureBase64 && (
+                    <>
+                      <img
+                        style={{ marginTop: "1rem" }}
+                        src={this.state.signatureBase64}
+                        width="500rem"
+                        height="200rem"
+                      />
+                      <Button
+                        // fullWidth
+                        color="secondary"
+                        variant="outlined"
+                        startIcon={<FileDownloadIcon />}
+                        sx={{ margin: 2 }}
+                        onClick={() =>
+                          triggerBase64Download(
+                            this.state.signatureBase64,
+                            "ลายเซ็น"
+                          )
+                        }
+                      >
+                        ดาวน์โหลด
+                      </Button>
+                    </>
+                  )}
                   <SignatureCanvas
                     ref={this.sigCanvas}
                     penColor="black"
