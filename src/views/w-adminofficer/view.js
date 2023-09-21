@@ -137,6 +137,8 @@ class StickyHeadTable extends React.Component {
       searchQuery,
       filteredResults,
     } = this.state;
+    const adminofficer =
+      searchQuery === "" ? this.state.statusforadminofficer : filteredResults;
     return (
       <div
         className="site-layout"
@@ -197,130 +199,59 @@ class StickyHeadTable extends React.Component {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {searchQuery === "" && (
-                  <>
-                    {Array.isArray(this.state.statusforadminofficer)
-                      ? this.state.statusforadminofficer
-                          .slice(
-                            page * rowsPerPage,
-                            page * rowsPerPage + rowsPerPage
-                          )
-                          .map((row, index) => {
-                            return (
-                              <TableRow
-                                hover
-                                role="checkbox"
-                                tabIndex={0}
-                                key={index}
+                {adminofficer
+                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                  .map((row, index) => {
+                    return (
+                      <TableRow hover role="checkbox" tabIndex={0} key={index}>
+                        <TableCell align="center">
+                          {`${row.first_name} ${row.last_name}`}
+                        </TableCell>
+                        <TableCell align="center">
+                          {dateFormat.toFormat(row.startdate, "DD-MM-YYYY")}
+                        </TableCell>
+                        <TableCell align="center">{row.starttime}</TableCell>
+                        <TableCell align="center">
+                          {dateFormat.toFormat(row.enddate, "DD-MM-YYYY")}
+                        </TableCell>
+                        <TableCell align="center">{row.endtime}</TableCell>
+                        <TableCell align="center">{row.leave_type}</TableCell>
+                        <TableCell align="center">{row.status_name}</TableCell>
+                        <TableCell align="center">
+                          {row.status_name === "หัวหน้าฝ่ายอนุมัติ" ? (
+                            <>
+                              <IconButton
+                                aria-label="edit"
+                                color="warning"
+                                title="ข้อมูลการลา"
+                                component={Link}
+                                to={`/w-adminofficer/examine/${row.leave_table_uuid}`}
                               >
-                                <TableCell align="center">
-                                  {`${row.first_name} ${row.last_name}`}
-                                </TableCell>
-                                <TableCell align="center">
-                                  {dateFormat.toFormat(
-                                    row.startdate,
-                                    "DD-MM-YYYY"
-                                  )}
-                                </TableCell>
-                                <TableCell align="center">
-                                  {row.starttime}
-                                </TableCell>
-                                <TableCell align="center">
-                                  {dateFormat.toFormat(
-                                    row.enddate,
-                                    "DD-MM-YYYY"
-                                  )}
-                                </TableCell>
-                                <TableCell align="center">
-                                  {row.endtime}
-                                </TableCell>
-                                <TableCell align="center">
-                                  {row.leave_type}
-                                </TableCell>
-                                <TableCell align="center">
-                                  {row.status_name}
-                                </TableCell>
-                                <TableCell align="center">
-                                  {row.status_name === "หัวหน้าฝ่ายอนุมัติ" ? (
-                                    <>
-                                      <IconButton
-                                        aria-label="edit"
-                                        color="warning"
-                                        title="ข้อมูลการลา"
-                                        component={Link}
-                                        to={`/w-adminofficer/examine/${row.leave_table_uuid}`}
-                                      >
-                                        <EditIcon />
-                                      </IconButton>
-                                    </>
-                                  ) : (
-                                    <IconButton
-                                      aria-label="edit"
-                                      color="disable"
-                                      title="ข้อมูลการลา"
-                                      component={Link}
-                                      to={`/leave/detail/${row.leave_table_uuid}`}
-                                    >
-                                      <SearchIcon />
-                                    </IconButton>
-                                  )}
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })
-                      : ""}
-                  </>
-                )}
-                {searchQuery !== "" && filteredResults.length === 0 ? (
-                  <TableRow>
+                                <EditIcon />
+                              </IconButton>
+                            </>
+                          ) : (
+                            <IconButton
+                              aria-label="edit"
+                              color="disable"
+                              title="ข้อมูลการลา"
+                              component={Link}
+                              to={`/leave/detail/${row.leave_table_uuid}`}
+                            >
+                              <SearchIcon />
+                            </IconButton>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                  {searchQuery !== "" && filteredResults.length === 0 && (
+                    <TableRow>
                     <TableCell colSpan={8} align="center">
                       ไม่พบบุคลากร
                     </TableCell>
                   </TableRow>
-                ) : (
-                  filteredResults.map((row, index) => (
-                    <TableRow hover role="checkbox" tabIndex={0} key={index}>
-                      <TableCell align="center">
-                        {`${row.first_name} ${row.last_name}`}
-                      </TableCell>
-                      <TableCell align="center">
-                        {dateFormat.toFormat(row.startdate, "DD-MM-YYYY")}
-                      </TableCell>
-                      <TableCell align="center">{row.starttime}</TableCell>
-                      <TableCell align="center">
-                        {dateFormat.toFormat(row.enddate, "DD-MM-YYYY")}
-                      </TableCell>
-                      <TableCell align="center">{row.endtime}</TableCell>
-                      <TableCell align="center">{row.leave_type}</TableCell>
-                      <TableCell align="center">{row.status_name}</TableCell>
-                      <TableCell align="center">
-                        {row.status_name === "หัวหน้าฝ่ายอนุมัติ" ? (
-                          <>
-                            <IconButton
-                              aria-label="edit"
-                              color="warning"
-                              title="ข้อมูลการลา"
-                              component={Link}
-                              to={`/w-adminofficer/examine/${row.leave_table_uuid}`}
-                            >
-                              <EditIcon />
-                            </IconButton>
-                          </>
-                        ) : (
-                          <IconButton
-                            aria-label="edit"
-                            color="warning"
-                            title="ข้อมูลการลา"
-                            component={Link}
-                            to={`/leave/detail/${row.leave_table_uuid}`}
-                          >
-                            <SearchIcon />
-                          </IconButton>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
+                  )}
               </TableBody>
             </Table>
           </TableContainer>

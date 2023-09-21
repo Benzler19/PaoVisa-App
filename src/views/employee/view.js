@@ -139,6 +139,7 @@ class StickyHeadTable extends React.Component {
   render() {
     const { page, rowsPerPage, loading, searchQuery, filteredResults } =
       this.state;
+    const employee = searchQuery === "" ? this.state.employee : filteredResults;
 
     return (
       <>
@@ -209,87 +210,9 @@ class StickyHeadTable extends React.Component {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {searchQuery === "" && (
-                    <>
-                      {Array.isArray(this.state.employee)
-                        ? this.state.employee
-                            .slice(
-                              page * rowsPerPage,
-                              page * rowsPerPage + rowsPerPage
-                            )
-                            .map((row, index) => {
-                              return (
-                                <TableRow
-                                  hover
-                                  role="checkbox"
-                                  tabIndex={0}
-                                  key={index}
-                                >
-                                  <TableCell align="center">
-                                    {`${row.first_name} ${row.last_name}`}
-                                  </TableCell>
-                                  <TableCell align="center">
-                                    {row.bureaus_name}
-                                  </TableCell>
-                                  <TableCell align="center">
-                                    {row.department_name}
-                                  </TableCell>
-                                  <TableCell align="center">
-                                    {row.description}
-                                  </TableCell>
-                                  <TableCell align="center">
-                                    {row.employee_type === 1
-                                      ? "ข้าราชการ"
-                                      : row.employee_type === 2
-                                      ? "พนักงานจ้างทั่วไป"
-                                      : row.employee_type === 3
-                                      ? "พนักงานจ้างตามภารกิจ"
-                                      : ""}
-                                  </TableCell>
-                                  <TableCell align="center">
-                                    <IconButton
-                                      aria-label="signature"
-                                      color="disable"
-                                      title="ลายเซ็น"
-                                      component={Link}
-                                      to={`/employee/signature/${row.employee_table_uuid}`}
-                                    >
-                                      <DrawIcon />
-                                    </IconButton>
-                                    <IconButton
-                                      aria-label="edit"
-                                      color="warning"
-                                      title="แก้ไขข้อมูล"
-                                      component={Link}
-                                      to={`/employee/update/${row.employee_table_uuid}`}
-                                    >
-                                      <EditIcon />
-                                    </IconButton>
-                                    <IconButton
-                                      aria-label="delete"
-                                      color="error"
-                                      title="ลบข้อมูล"
-                                      onClick={(e) =>
-                                        this._onDelete(row.employee_table_uuid)
-                                      }
-                                    >
-                                      <DeleteIcon />
-                                    </IconButton>
-                                  </TableCell>
-                                </TableRow>
-                              );
-                            })
-                        : ""}
-                    </>
-                  )}
-                  {searchQuery !== "" && filteredResults.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={8} align="center">
-                        ไม่พบบุคลากร
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredResults.map((row, index) => (
+                  {employee
+                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                    .map((row, index) => (
                       <TableRow hover role="checkbox" tabIndex={0} key={index}>
                         <TableCell align="center">
                           {`${row.first_name} ${row.last_name}`}
@@ -339,8 +262,14 @@ class StickyHeadTable extends React.Component {
                           </IconButton>
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
+                    ))}
+                  {searchQuery !== "" && filteredResults.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={8} align="center">
+                        ไม่พบบุคลากร
+                      </TableCell>
+                    </TableRow>
+                  )}                
                 </TableBody>
               </Table>
             </TableContainer>

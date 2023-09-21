@@ -123,6 +123,7 @@ class Update extends React.Component {
         assignment_table_uuid,
         employee_table_uuid: employee_assignment_uuid,
         assignment_name,
+        assignment_date,
         description: assignment_description,
       } = assignment;
       console.log("assignment", assignment);
@@ -160,7 +161,8 @@ class Update extends React.Component {
       let attachment = await attachment_model.getAttachmentTableByLeave({
         ref_uuid: code,
       });
-      const { attachment_table_uuid, ref_uuid, file_content } = attachment;
+      const { attachment_table_uuid, ref_uuid, file_content, ref_type } =
+        attachment;
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -185,6 +187,7 @@ class Update extends React.Component {
         assignment_table_uuid,
         employee_assignment_uuid,
         assignment_name,
+        assignment_date,
         assignment_description,
         contact_table_uuid,
         address_table_uuid,
@@ -201,6 +204,7 @@ class Update extends React.Component {
         attachment_table_uuid,
         file_content,
         ref_uuid,
+        ref_type,
         base64StringFirst: attachment.file_content,
         sumdaydiff,
         totalDayLeave,
@@ -269,6 +273,7 @@ class Update extends React.Component {
       assignment_table_uuid: this.state.assignment_table_uuid,
       employee_table_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
+      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
       description: this.state.assignment_description,
       leave_table_uuid: this.state.leave_table_uuid,
     };
@@ -291,6 +296,7 @@ class Update extends React.Component {
       attachment_table_uuid: this.state.attachment_table_uuid,
       file_content: this.state.base64StringFirst,
       ref_uuid: this.state.ref_uuid,
+      ref_type: this.state.ref_type,
     };
     console.log("ContactObject", ContactObject);
     console.log("AddressObject", AddressObject);
@@ -305,9 +311,15 @@ class Update extends React.Component {
         value &&
         this.setState({ loading: true }, async () => {
           try {
+            let promise2 = "";
             const promise1 = leave_model.editLeaveTable(LeaveObject);
-            const promise2 =
+            if (this.state.assignment_table_uuid){
+              promise2 =
               assignment_model.editAssignmentTable(AssignmentObject);
+            } else {
+              promise2 =
+              assignment_model.createAssignmentTable(AssignmentObject);
+            }
             const promise3 = contact_model.editContactTable(ContactObject);
             const promise4 = address_model.editAddressTable(AddressObject);
             const promise5 =
@@ -371,6 +383,7 @@ class Update extends React.Component {
       assignment_table_uuid: this.state.assignment_table_uuid,
       employee_table_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
+      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
       description: this.state.assignment_description,
       leave_table_uuid: this.state.leave_table_uuid,
     };
@@ -392,6 +405,7 @@ class Update extends React.Component {
       attachment_table_uuid: this.state.attachment_table_uuid,
       file_content: this.state.base64StringFirst,
       ref_uuid: this.state.ref_uuid,
+      ref_type: this.state.ref_type,
     };
     Swal.fire({
       title: "ยืนยันส่งเอกสารหรือไม่ ?",
@@ -403,14 +417,20 @@ class Update extends React.Component {
         value &&
         this.setState({ loading: true }, async () => {
           try {
+            let promise2 = "";
             const statuswaitfromlead =
               await status_draft_model.InitialDataStatusWaitFromLead();
             const document_status_table_uuid =
               statuswaitfromlead[0].document_status_table_uuid;
             LeaveObject.document_status_table_uuid = document_status_table_uuid;
             const promise1 = leave_model.editLeaveTable(LeaveObject);
-            const promise2 =
+            if (this.state.assignment_table_uuid){
+              promise2 =
               assignment_model.editAssignmentTable(AssignmentObject);
+            } else {
+              promise2 =
+              assignment_model.createAssignmentTable(AssignmentObject);
+            }
             const promise3 = contact_model.editContactTable(ContactObject);
             const promise4 = address_model.editAddressTable(AddressObject);
             const promise5 =
@@ -719,7 +739,7 @@ class Update extends React.Component {
                   <RadioGroup
                     name="use-radio-group"
                     defaultValue=""
-                    value={selectedValue}
+                    value={selectedValue ?? ""}
                     onChange={this.handleRadioChange}
                   >
                     <FormControlLabel
@@ -737,6 +757,7 @@ class Update extends React.Component {
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
                   <Calendar
+                    locale="th"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
@@ -747,7 +768,7 @@ class Update extends React.Component {
                         this.calculateLeaveDays();
                       });
                     }}
-                    showButtonBar
+                    // showButtonBar
                     showIcon
                     dateFormat="dd/mm/yy"
                   />
@@ -771,6 +792,7 @@ class Update extends React.Component {
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
                   <Calendar
+                    locale="th"
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
                     inputStyle={{ width: "600px", height: "55px" }}
@@ -1003,6 +1025,23 @@ class Update extends React.Component {
                           </MenuItem>
                         ))}
                       </Select>
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>วันที่มอบหมาย</label>
+                      <Calendar
+                        locale="th"
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        inputStyle={{ width: "600px", height: "55px" }}
+                        required
+                        value={new Date(this.state.assignment_date)}
+                        onChange={(e) => {
+                          this.setState({ assignment_date: e.target.value })
+                        }}
+                        // showButtonBar
+                        showIcon
+                        dateFormat="dd/mm/yy"
+                      />
                     </Grid>
                     <Grid item md={3} sm={6} xs={12}>
                       <label style={{ textAlign: "left" }}>งานที่มอบหมาย</label>

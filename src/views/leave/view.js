@@ -69,12 +69,12 @@ class StickyHeadTable extends React.Component {
     });
   };
 
-  handleClick = (event, row, assignmentRow) => {
+  handleClick = (event, row) => {
     console.log("row", row.document_status_table_uuid);
     this.setState({
       anchorEl: event.currentTarget,
       idLeaveSet: row.leave_table_uuid,
-      idAssignmentSet: assignmentRow.assignment_table_uuid,
+      // idAssignmentSet: assignmentRow.assignment_table_uuid,
       idDocStatusSet: row.document_status_table_uuid,
     });
   };
@@ -113,7 +113,7 @@ class StickyHeadTable extends React.Component {
       });
     });
 
-  _onDelete = (code, assignment) => {
+  _onDelete = (code) => {
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลบรายการนี้",
@@ -123,14 +123,14 @@ class StickyHeadTable extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const promise1 = await leave_model.deleteLeaveTable({
+          const promise = await leave_model.deleteLeaveTable({
             primaryKey: code,
           });
-          const promise2 = await assignment_model.deleteAssignmentTable({
-            primaryKey: assignment,
-          });
-          const [res1, res2] = await Promise.all([promise1, promise2]);
-          if (res1 && res2) {
+          // const promise2 = await assignment_model.deleteAssignmentTable({
+          //   primaryKey: assignment,
+          // });
+          const [res] = await Promise.all([promise]);
+          if (res) {
             Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" });
             this._fetchData();
           } else {
@@ -251,7 +251,7 @@ class StickyHeadTable extends React.Component {
                           page * rowsPerPage + rowsPerPage
                         )
                         .map((row, index) => {
-                          const assignmentRow = this.state.assignment[index];
+                          // const assignmentRow = this.state.assignment[index];
                           return (
                             <TableRow
                               hover
@@ -309,7 +309,6 @@ class StickyHeadTable extends React.Component {
                                           this.handleClick(
                                             event,
                                             row,
-                                            assignmentRow
                                           )
                                         }
                                       />

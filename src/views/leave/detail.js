@@ -1,6 +1,6 @@
 import React from "react";
 import Resizer from "react-image-file-resizer";
-import { triggerBase64Download } from 'react-base64-downloader'; 
+import { triggerBase64Download } from "react-base64-downloader";
 import {
   Paper,
   Table,
@@ -29,7 +29,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import SendIcon from "@mui/icons-material/Send";
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import {
@@ -130,8 +130,10 @@ class Detail extends React.Component {
         assignment_table_uuid,
         employee_table_uuid: employee_assignment_uuid,
         assignment_name,
+        assignment_date,
         description: assignment_description,
       } = assignment;
+      console.log("assignment", assignment);
       let contact = await contact_model.getContactTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -198,6 +200,7 @@ class Detail extends React.Component {
         assignment_table_uuid,
         employee_assignment_uuid,
         assignment_name,
+        assignment_date,
         assignment_description,
         contact_table_uuid,
         address_table_uuid,
@@ -637,42 +640,49 @@ class Detail extends React.Component {
 
                 {this.state.leave_type_table_uuid ===
                   "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
-                    <> 
+                  <>
                     <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>แนบใบรับรองแพทย์</label>
-                  <TextField
-                    type="file"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.file_content}
-                    onChange={this.resizeFile}
-                    disabled
-                  />
-                  <Button
-                    // fullWidth
-                    color="secondary"
-                    variant="outlined"
-                    startIcon={<FileDownloadIcon />}
-                    sx={{ margin: 2 }}
-                    onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
-                  >
-                    ดาวน์โหลด
-                  </Button>
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <img
-                    style={{ marginTop: "2rem" }}
-                    src={this.state.base64StringFirst}
-                    width="150rem"
-                    height="150rem"
-                  />
-                </Grid>
-                </>
-              )}    
+                      <label style={{ textAlign: "left" }}>
+                        แนบใบรับรองแพทย์
+                      </label>
+                      <TextField
+                        type="file"
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.file_content}
+                        onChange={this.resizeFile}
+                        disabled
+                      />
+                      <Button
+                        // fullWidth
+                        color="secondary"
+                        variant="outlined"
+                        startIcon={<FileDownloadIcon />}
+                        sx={{ margin: 2 }}
+                        onClick={() =>
+                          triggerBase64Download(
+                            this.state.base64StringFirst,
+                            "ใบรับรองแพทย์"
+                          )
+                        }
+                      >
+                        ดาวน์โหลด
+                      </Button>
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <img
+                        style={{ marginTop: "2rem" }}
+                        src={this.state.base64StringFirst}
+                        width="150rem"
+                        height="150rem"
+                      />
+                    </Grid>
+                  </>
+                )}
               </Grid>
               {this.state.leave_type_table_uuid ===
                 "be6e6ef4-8894-44a8-b95c-68531b63c9ac" && (
@@ -707,6 +717,7 @@ class Detail extends React.Component {
                             employee_assignment_uuid: e.target.value,
                           })
                         }
+                        disabled
                       >
                         {this.state.EmployeeDropDown.map((option) => (
                           <MenuItem key={option.value} value={option.value}>
@@ -714,6 +725,25 @@ class Detail extends React.Component {
                           </MenuItem>
                         ))}
                       </Select>
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>
+                        วันที่ที่มอบหมาย
+                      </label>
+                      <TextField
+                        type="date"
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        name=""
+                        value={this.state.assignment_date}
+                        onChange={(e) => {
+                          this.setState({ assignment_date: e.target.value });
+                        }}
+                        disabled
+                      />
                     </Grid>
                     <Grid item md={3} sm={6} xs={12}>
                       <label style={{ textAlign: "left" }}>งานที่มอบหมาย</label>
@@ -728,6 +758,7 @@ class Detail extends React.Component {
                         onChange={(e) => {
                           this.setState({ assignment_name: e.target.value });
                         }}
+                        disabled
                       />
                     </Grid>
                     <Grid item md={3} sm={6} xs={12}>

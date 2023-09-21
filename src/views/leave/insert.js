@@ -230,6 +230,7 @@ class Insert extends React.Component {
       day_diff: this.state.day_diff,
       employee_assignment_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
+      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
       assignment_description: this.state.assignment_description,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
@@ -239,6 +240,7 @@ class Insert extends React.Component {
       sub_district_table_id: this.state.sub_district_table_id,
       zip_code: this.state.zip_code.id,
       file_content: this.state.base64StringFirst,
+      ref_type: 3,
     };
     console.log("LeaveObject", LeaveObject);
     Swal.fire({
@@ -295,6 +297,7 @@ class Insert extends React.Component {
       document_status_table_uuid: this.state.document_status_table_uuid,
       employee_assignment_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
+      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
       assignment_description: this.state.assignment_description,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
@@ -304,6 +307,7 @@ class Insert extends React.Component {
       sub_district_table_id: this.state.sub_district_table_id,
       zip_code: this.state.zip_code.id,
       file_content: this.state.base64StringFirst,
+      ref_type: 3,
     };
     console.log("LeaveObject", LeaveObject);
     Swal.fire({
@@ -620,7 +624,7 @@ class Insert extends React.Component {
                   <RadioGroup
                     name="use-radio-group"
                     defaultValue=""
-                    value={selectedValue}
+                    value={selectedValue ?? ""}
                     onChange={this.handleRadioChange}
                   >
                     <FormControlLabel
@@ -862,6 +866,23 @@ class Insert extends React.Component {
                       })
                     }
                   /> */}
+                    </Grid>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>วันที่มอบหมาย</label>
+                      <Calendar
+                        locale="th"
+                        style={{ marginTop: ".5rem" }}
+                        margin="normal"
+                        inputStyle={{ width: "600px", height: "55px" }}
+                        required
+                        value={this.state.assignment_date}
+                        onChange={(e) => {
+                          this.setState({ assignment_date: e.target.value });
+                        }}
+                        // showButtonBar
+                        showIcon
+                        dateFormat="dd/mm/yy"
+                      />
                     </Grid>
                     <Grid item md={3} sm={6} xs={12}>
                       <label style={{ textAlign: "left" }}>งานที่มอบหมาย</label>

@@ -138,11 +138,11 @@ class Update extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: sub_district_table_id,
       });
-      let attachment = await attachment_model.getAttachmentTableByLeave({
+      let attachment = await attachment_model.getAttachmentTableByProfile({
         ref_uuid: code,
       });
       console.log("attachment", attachment);
-      const { attachment_table_uuid, ref_uuid } = attachment;
+      const { attachment_table_uuid, ref_uuid, ref_type } = attachment;
       this.setState({
         employee,
         contact,
@@ -177,6 +177,7 @@ class Update extends React.Component {
         attachment_table_uuid,
         ref_uuid,
         base64StringFirst: attachment.file_content,
+        ref_type,
         departmentDropdown,
         positionDropdown,
       });
@@ -292,6 +293,7 @@ class Update extends React.Component {
     const AttachmentObject = {
       attachment_table_uuid: this.state.attachment_table_uuid,
       file_content: this.state.base64StringFirst,
+      ref_type: this.state.ref_type,
       ref_uuid: this.state.ref_uuid,
     };
     console.log("AttachmentObject", AttachmentObject);
@@ -808,60 +810,7 @@ class Update extends React.Component {
                     />
                   </Grid>
                 </Grid>
-                <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                  <Grid item xs={12}>
-                    <label
-                      style={{
-                        marginTop: "1rem",
-                        marginLeft: "1rem",
-                        fontSize: "20px",
-                      }}
-                    >
-                      ลายเซ็น
-                    </label>
-                  </Grid>
-                </Grid>
-                <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                  <Grid item md={3} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>เพิ่มลายเซ็น</label>
-                    <Button
-                      fullWidth
-                      style={{ marginTop: ".5rem" }}
-                      // component="label"
-                      // type="file"
-                      color="secondary"
-                      variant="outlined"
-                      startIcon={<CloudUploadOutlinedIcon />}
-                      // sx={{ margin: 2 }}
-                      //    onChange={this.resizeFile}
-                      // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
-                    >
-                      <input
-                        type="file"
-                        accept=".png"
-                        multiple
-                        // upload
-                        style={{
-                          position: "absolute",
-                          top: 0,
-                          right: 0,
-                          bottom: 0,
-                          left: 0,
-                          opacity: 0,
-                        }}
-                      />
-                      อัปโหลดลายเซ็น
-                    </Button>
-                  </Grid>
-                  <Grid item md={3} sm={6} xs={12}>
-                    <img
-                      style={{ marginTop: "2rem" }}
-                      // src={this.state.base64StringFirst}
-                      width="150rem"
-                      height="150rem"
-                    />
-                  </Grid>
-                </Grid>
+               
                 <Grid container spacing={1}>
                   <Grid item md={5} sm={3} xs={3}></Grid>
                   <Grid item md={1} sm={3} xs={3}>

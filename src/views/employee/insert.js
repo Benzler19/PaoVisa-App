@@ -206,17 +206,7 @@ class Insert extends React.Component {
       sub_district_table_id: this.state.sub_district_table_id,
       zip_code: this.state.zip_code.id,
       file_content: this.state.base64StringFirst,
-      ref_type: this.state.ref_type,
-      // attachment: [
-      //   {
-      //     ref_type: 1,
-      //     base64StringFirst: this.state.base64StringFirst,
-      //   },
-      //   {
-      //     ref_type: 2,
-      //     signatureImage: this.state.signatureImage,
-      //   },
-      // ],
+      ref_type: 1,
     };
 
     console.log("EmployeeObject", EmployeeObject);
@@ -432,7 +422,7 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.bureaus_table_uuid}
+                    value={this.state.bureaus_table_uuid || ""}
                     onChange={(e) => {
                       this.setState(
                         { bureaus_table_uuid: e.target.value },
@@ -457,7 +447,7 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.department_table_uuid}
+                    value={this.state.department_table_uuid || ""}
                     onChange={(e) => {
                       this.setState(
                         { department_table_uuid: e.target.value },
@@ -501,7 +491,7 @@ class Insert extends React.Component {
                   <Select
                     fullWidth
                     style={{ marginTop: ".5rem" }}
-                    value={this.state.employee_type}
+                    value={this.state.employee_type || ""}
                     onChange={(e) =>
                       this.setState({ employee_type: e.target.value })
                     }
@@ -749,82 +739,6 @@ class Insert extends React.Component {
                         this.setState({ contact_email: e.target.value })
                       }
                     />
-                  </Grid>
-                </Grid>
-                <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                  <Grid item xs={12}>
-                    <label
-                      style={{
-                        marginTop: "1rem",
-                        marginLeft: "1rem",
-                        fontSize: "20px",
-                      }}
-                    >
-                      ลายเซ็น
-                    </label>
-                  </Grid>
-                </Grid>
-                <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                  <Grid item md={3} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>เพิ่มลายเซ็น</label>
-                    {/* <Button
-                      fullWidth
-                      style={{ marginTop: ".5rem" }}
-                      // component="label"
-                      // type="file"
-                      color="secondary"
-                      variant="outlined"
-                      startIcon={<CloudUploadOutlinedIcon />}
-                      // sx={{ margin: 2 }}
-                      //    onChange={this.resizeFile}
-                      // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
-                    >
-                      <input
-                        type="file"
-                        accept=".png"
-                        multiple
-                        // upload
-                        style={{
-                          position: "absolute",
-                          top: 0,
-                          right: 0,
-                          bottom: 0,
-                          left: 0,
-                          opacity: 0,
-                        }}
-                      />
-                      อัปโหลดลายเซ็น
-                    </Button> */}
-
-                    <SignatureCanvas
-                      ref={this.sigCanvas}
-                      penColor="black"
-                      canvasProps={{
-                        width: 500,
-                        height: 200,
-                        className: "signature",
-                        style: { border: "1px solid pink" },
-                      }}
-                      onEnd={this.handleSignatureEnd}
-                    />
-                    <Button
-                      color="primary"
-                      variant="contained"
-                      // sx={{ margin: 2 }}
-                      onClick={this.clearSignature}
-                    >
-                      ล้าง
-                    </Button>
-                    <Button
-                      fullWidth
-                      color="error"
-                      variant="contained"
-                      component={Link}
-                      to="/employee/signature/{employee_table_uuid}"
-                      sx={{ margin: 2 }}
-                    >
-                      เพิ่มลายเซ็น
-                    </Button>
                   </Grid>
                 </Grid>
                 <Grid container spacing={1}>

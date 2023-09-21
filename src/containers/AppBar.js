@@ -102,7 +102,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
 
   let fetchData = async () => {
     try {
-      let attachment = await attachment_model.getAttachmentTableByLeave({
+      let attachment = await attachment_model.getAttachmentTableByProfile({
         ref_uuid: employee_table_uuid,
       });
       setBase64StringFirst(attachment.file_content);
@@ -290,16 +290,15 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 open={Boolean(anchorElLeave)}
                 onClose={handleCloseMenuLeave}
               >
-                <MenuItem component={Link} to="/leave">
-                  <ListItemIcon>
-                    <ArrowRightIcon fontSize="small" />
-                  </ListItemIcon>
-                  <Typography textAlign="center">สำหรับบุคคลากร</Typography>
-                </MenuItem>
-                {/* <Divider /> */}
-                {(role_code === "R06" || role_code === "R01") && (
-                  <>
-                    <MenuItem component={Link} to="/w-adminofficer">
+                {[
+                  <MenuItem component={Link} to="/leave" key="leave">
+                    <ListItemIcon>
+                      <ArrowRightIcon fontSize="small" />
+                    </ListItemIcon>
+                    <Typography textAlign="center">สำหรับบุคคลากร</Typography>
+                  </MenuItem>,
+                  role_code === "R06" || role_code === "R01" ? (
+                    <MenuItem component={Link} to="/w-adminofficer" key="adminofficer">
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
@@ -307,12 +306,9 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                         สำหรับเจ้าหน้าที่
                       </Typography>
                     </MenuItem>
-                    {/* <Divider /> */}
-                  </>
-                )}
-                {(role_code === "R04" || role_code === "R01") && (
-                  <>
-                    <MenuItem component={Link} to="/w-lead">
+                  ) : null,
+                  role_code === "R04" || role_code === "R01" ? (
+                    <MenuItem component={Link} to="/w-lead" key="lead">
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
@@ -320,12 +316,9 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                         สำหรับหัวหน้าฝ่าย
                       </Typography>
                     </MenuItem>
-                    {/* <Divider /> */}
-                  </>
-                )}
-                {(role_code === "R03" || role_code === "R01") && (
-                  <>
-                    <MenuItem component={Link} to="/w-director">
+                  ) : null,
+                  role_code === "R03" || role_code === "R01" ? (
+                    <MenuItem component={Link} to="/w-director" key="director">
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
@@ -333,19 +326,16 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                         สำหรับผู้อำนวยการฯ
                       </Typography>
                     </MenuItem>
-                    {/* <Divider /> */}
-                  </>
-                )}
-                {(role_code === "R02" || role_code === "R01") && (
-                  <>
-                    <MenuItem component={Link} to="/w-president">
+                  ) : null,
+                  role_code === "R02" || role_code === "R01" ? (
+                    <MenuItem component={Link} to="/w-president" key="president">
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
                       <Typography textAlign="center">สำหรับนายกฯ</Typography>
                     </MenuItem>
-                  </>
-                )}
+                  ) : null,
+                ]}
               </Menu>
               <Button
                 sx={{
