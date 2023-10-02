@@ -21,9 +21,16 @@ import SearchIcon from "@mui/icons-material/Search";
 import Swal from "sweetalert2";
 import icon_detail from "../../assets/image/icon-magnifying-glass.png";
 import { Link } from "react-router-dom";
-import { LeaveModel, AssignmentModel } from "../../models";
+import {
+  LeaveModel,
+  AssignmentModel,
+  employeeModel,
+  EmployeeModel,
+} from "../../models";
+import dateFormat from "../../utils/date-format";
 const leave_model = new LeaveModel();
 const assignment_model = new AssignmentModel();
+const employee_model = new EmployeeModel();
 let user_local = localStorage.getItem("session-user");
 const { employee_table_uuid } = JSON.parse(user_local);
 
@@ -63,33 +70,43 @@ class StickyHeadTable extends React.Component {
       let assignment = await assignment_model.getAssignmentTableByEmployee({
         primaryKey: employee_table_uuid,
       });
-
+      console.log('accept', assignment.accept)
+      let employeeDropdown = await employee_model.getEmployeeDropDown();
       this.setState({
         leave,
         assignment,
+        employeeDropdown,
       });
     });
 
-//    _onClick = (event, row) => {
-//         this.setState({
-//             leave_table_uuid: row.leave_table_uuid,
-//         });
-//         console.log("row.leave_table_uuid",row.leave_table_uuid);
-//       };
+  getEmployeeLabel = (dispatcher) => {
+    const selectedOption = this.state.employeeDropdown.find(
+      (option) => option.value === dispatcher
+    );
+    return selectedOption ? selectedOption.label : "";
+  };
+
+  //    _onClick = (event, row) => {
+  //         this.setState({
+  //             leave_table_uuid: row.leave_table_uuid,
+  //         });
+  //         console.log("row.leave_table_uuid",row.leave_table_uuid);
+  //       };
 
   _onSubmit = (e, row) => {
     e.preventDefault();
     const { history } = this.props;
-    console.log("row",row);
+    console.log("row", row);
     const AssignmentObject = {
       assignment_table_uuid: row.assignment_table_uuid,
       employee_table_uuid: row.employee_table_uuid,
       assignment_name: row.assignment_name,
+      assignment_date: row.assignment_date,
       description: row.description,
       leave_table_uuid: row.leave_table_uuid,
       accept: true,
     };
-    console.log("AssignmentObject",AssignmentObject);
+    console.log("AssignmentObject", AssignmentObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันการรับมอบหมายงาน",
@@ -100,10 +117,9 @@ class StickyHeadTable extends React.Component {
         value &&
         this.setState({ loading: true }, async () => {
           try {
-            const promise = assignment_model.editAssignmentTable(AssignmentObject);
-            const [res] = await Promise.all([
-              promise,
-            ]);
+            const promise =
+              assignment_model.editAssignmentTable(AssignmentObject);
+            const [res] = await Promise.all([promise]);
             //   const { code, error_message, message } = res
             if (res) {
               Swal.fire({
@@ -154,14 +170,10 @@ class StickyHeadTable extends React.Component {
               <TableHead>
                 <TableRow>
                   <TableCell align="center">ผู้มอบหมายงาน</TableCell>
-                  <TableCell align="center">วันที่ลาเริ่มต้น</TableCell>
-                  <TableCell align="center">เวลาลาเริ่มต้น</TableCell>
-                  <TableCell align="center">วันที่ลาสิ้นสุด</TableCell>
-                  <TableCell align="center">เวลาลาสิ้นสุด</TableCell>
-                  {/* <TableCell align="center">ประเภทการลา</TableCell> */}
-                  {/* <TableCell align="center">สถานะเอกสาร</TableCell> */}
+                  <TableCell align="center">วันที่มอบหมาย</TableCell>
                   <TableCell align="center">งานที่มอบหมาย</TableCell>
                   <TableCell align="center">รายละเอียด</TableCell>
+                  <TableCell align="center">สถานะการมอบหมาย</TableCell>
                   <TableCell align="center">จัดการ</TableCell>
                 </TableRow>
               </TableHead>
@@ -181,27 +193,29 @@ class StickyHeadTable extends React.Component {
                             key={index}
                           >
                             <TableCell align="center">
-                              {`${row.first_name} ${row.last_name}`}
+                              {/* {`${row.first_name} ${row.last_name}`} */}
+                              {`${
+                                row.dispatcher_name
+                                  ? this.getEmployeeLabel(row.dispatcher_name)
+                                  : ""
+                              } `}
                             </TableCell>
                             <TableCell align="center">
-                              {row.startdate}
+                              {dateFormat.toFormat(
+                                row.assignment_date,
+                                "DD/MM/YYYY"
+                              )}
                             </TableCell>
-                            <TableCell align="center">
-                              {row.starttime}
-                            </TableCell>
-                            <TableCell align="center">{row.enddate}</TableCell>
-                            <TableCell align="center">{row.endtime}</TableCell>
-                            {/* <TableCell align="center">
-                              {row.leave_type}
-                            </TableCell>
-                            <TableCell align="center">
-                              {row.status_name}
-                            </TableCell> */}
                             <TableCell align="center">
                               {row.assignment_name}
                             </TableCell>
                             <TableCell align="center">
                               {row.description}
+                            </TableCell>
+                            <TableCell align="center">
+                              {row.accept === false
+                                ? "ยังไม่รับการมอบหมาย"
+                                : "รับการมอบหมายแล้ว"}
                             </TableCell>
                             <TableCell align="center">
                               <Stack
@@ -210,20 +224,22 @@ class StickyHeadTable extends React.Component {
                                 alignItems="center"
                                 justifyContent="center"
                               >
-                                <Button
-                                  // fullWidth
-                                  color="success"
-                                  type="submit"
-                                  variant="outlined"
-                                  // endIcon={<SendIcon />}
-                                  sx={{ margin: 2 }}
-                                //   onClick={this._onSubmit}
-                                  onClick={(e) =>
-                                    this._onSubmit(e, row)
-                                  }
-                                >
-                                  ยืนยัน
-                                </Button>
+                                {row.accept === false ? (
+                                  <Button
+                                    // fullWidth
+                                    color="success"
+                                    type="submit"
+                                    variant="outlined"
+                                    // endIcon={<SendIcon />}
+                                    sx={{ margin: 2 }}
+                                    //   onClick={this._onSubmit}
+                                    onClick={(e) => this._onSubmit(e, row)}
+                                  >
+                                    ยืนยัน
+                                  </Button>
+                                ) : (
+                                  ""
+                                )}
                                 <Avatar
                                   alt="detail"
                                   src={icon_detail}
@@ -231,7 +247,6 @@ class StickyHeadTable extends React.Component {
                                   to={`/assignment/detail/${row.leave_table_uuid}`}
                                 />
                               </Stack>
-
                             </TableCell>
                           </TableRow>
                         );

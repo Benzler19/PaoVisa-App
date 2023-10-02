@@ -440,7 +440,7 @@ class Insert extends React.Component {
                   </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>แผนก</label>
+                  <label style={{ textAlign: "left" }}>ฝ่าย</label>
                   <Select
                     style={{ marginTop: ".5rem" }}
                     fullWidth

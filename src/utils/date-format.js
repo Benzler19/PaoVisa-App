@@ -90,5 +90,4 @@ addLocale("th", {
   dateFormat: "dd/mm/yy",
 });
 
-
 export default dateFormat

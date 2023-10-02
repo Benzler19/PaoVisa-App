@@ -220,7 +220,6 @@ class Insert extends React.Component {
     const LeaveObject = {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
-      // startdate: this.state.startdate,
       enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
       starttime: this.state.starttime,
       endtime: this.state.endtime,
@@ -230,7 +229,10 @@ class Insert extends React.Component {
       day_diff: this.state.day_diff,
       employee_assignment_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
-      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
+      assignment_date: dateFormat.toFormat(
+        this.state.assignment_date,
+        "YYYY-MM-DD"
+      ),
       assignment_description: this.state.assignment_description,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
@@ -297,7 +299,10 @@ class Insert extends React.Component {
       document_status_table_uuid: this.state.document_status_table_uuid,
       employee_assignment_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
-      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
+      assignment_date: dateFormat.toFormat(
+        this.state.assignment_date,
+        "YYYY-MM-DD"
+      ),
       assignment_description: this.state.assignment_description,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
@@ -446,7 +451,7 @@ class Insert extends React.Component {
                   </label>
                 </Grid>
               </Grid>
-              <Grid sx={{ paddingTop: "1rem" }} spacing={1}>
+              <Grid sx={{ paddingTop: "1rem" }}>
                 <Grid item md={5}>
                   <label
                     style={{
@@ -624,7 +629,7 @@ class Insert extends React.Component {
                   <RadioGroup
                     name="use-radio-group"
                     defaultValue=""
-                    value={selectedValue ?? ""}
+                    value={selectedValue}
                     onChange={this.handleRadioChange}
                   >
                     <FormControlLabel
@@ -643,9 +648,8 @@ class Insert extends React.Component {
                   <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
                   <Calendar
                     locale="th"
-                    style={{ marginTop: ".5rem" }}
+                    style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
                     margin="normal"
-                    inputStyle={{ width: "60rem", height: "3.4rem" }}
                     required
                     value={this.state.startdate}
                     onChange={(e) => {
@@ -660,23 +664,22 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
-                  <Calendar
-                    locale="th"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    inputStyle={{ width: "60rem", height: "3.4rem" }}
-                    required
-                    value={this.state.enddate}
-                    onChange={(e) => {
-                      this.setState({ enddate: e.target.value }, () => {
-                        this.calculateLeaveDays();
-                      });
-                    }}
-                    // showButtonBar
-                    showIcon
-                    // dateFormat="dd/mm/yy"
-                    minDate={new Date(this.state.startdate)}
-                  />
+                    <Calendar
+                      locale="th"
+                      style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
+                      margin="normal"
+                      required
+                      value={this.state.enddate ?? ""}
+                      onChange={(e) => {
+                        this.setState({ enddate: e.target.value }, () => {
+                          this.calculateLeaveDays();
+                        });
+                      }}
+                      // showButtonBar
+                      showIcon
+                      // dateFormat="dd/mm/yy"
+                      minDate={new Date(this.state.startdate)}
+                    />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
@@ -1153,6 +1156,7 @@ class Insert extends React.Component {
                 spacing={1}
                 justifyContent="center"
                 alignItems="center"
+                direction={"row"}
               >
                 {/* <Grid item md={4} sm={3} xs={12}></Grid> */}
                 <Grid item md={1} sm={2} xs={6}>

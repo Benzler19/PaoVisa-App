@@ -4,7 +4,6 @@ import { Route, Switch } from 'react-router-dom'
 // const View3 = React.lazy(() => import('./view3'))
 const View = React.lazy(() => import('./view'))
 const Approve = React.lazy(() => import('./approve'))
-
 const Lead = () => {
 //   const { permission_view,permission_edit,permission_add } = SESSION.PERMISSION
   return (

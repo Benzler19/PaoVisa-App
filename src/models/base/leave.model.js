@@ -91,4 +91,10 @@ export default class LeaveModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+  getLatestLeave = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/getLatestLeave",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }

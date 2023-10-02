@@ -110,9 +110,9 @@ class Insert extends React.Component {
     canvas.willReadFrequently = true;
     const signatureImage = canvas.getTrimmedCanvas().toDataURL("image/png");
     this.resizeFile(signatureImage);
-    this.setState({
-      signatureImage,
-    });
+    // this.setState({
+    //   signatureImage,
+    // });
   };
 
   clearSignature = () => {

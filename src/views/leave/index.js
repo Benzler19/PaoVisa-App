@@ -17,7 +17,7 @@ const Leave = () => {
   {permission_add === '1' ? <Route path={`/news/insert`} render={props => <Insert {...props} {...SESSION} />} /> : null }*/ }
       <Route path={`/leave/view`} render={props => <View {...props}  />} /> 
       <Route path={`/leave/insert`} render={props => <Insert {...props}  />} /> 
-      <Route path={`/leave/update/:code`} render={props => <Update {...props}  />} /> 
+      <Route path={`/leave/update/:code`} render={props => <Update {...props}  />} />
       <Route path={`/leave/detail/:code`} render={props => <Detail {...props}  />} /> 
       <Route path={`/leave/cancel/:code`} render={props => <Cancel {...props}  />} /> 
       <Route path={`/`} render={props => <View {...props}  />} />

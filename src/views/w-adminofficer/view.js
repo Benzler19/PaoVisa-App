@@ -30,11 +30,14 @@ import ClearIcon from "@mui/icons-material/Clear";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
 import { Link } from "react-router-dom";
-import { LeaveModel, DocumentStatusModel } from "../../models";
+import { LeaveModel, DocumentStatusModel, EmployeeModel } from "../../models";
 import { Icon } from "@iconify/react";
 import { logDOM } from "@testing-library/react";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
+const employee_model = new EmployeeModel();
+let user_local = localStorage.getItem("session-user");
+const { employee_table_uuid, role_code } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -78,8 +81,15 @@ class StickyHeadTable extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
+      let employee = await employee_model.getEmployeeTableById({
+        primaryKey: employee_table_uuid
+      })
+      console.log('employee.department_table_uuid', employee.department_table_uuid)
       let statusforadminofficer =
-        await leave_model.getLeaveTableListWaitFromAdminofficer();
+        await leave_model.getLeaveTableListWaitFromAdminofficer({
+          primaryKey: employee.department_table_uuid
+        });
+        // console.log('department_table_uuid', department_table_uuid)
       this.setState({
         statusforadminofficer,
       });
@@ -139,6 +149,8 @@ class StickyHeadTable extends React.Component {
     } = this.state;
     const adminofficer =
       searchQuery === "" ? this.state.statusforadminofficer : filteredResults;
+      const adminofficerArray = Array.isArray(adminofficer) ? adminofficer : [];
+
     return (
       <div
         className="site-layout"
@@ -236,7 +248,7 @@ class StickyHeadTable extends React.Component {
                               color="disable"
                               title="ข้อมูลการลา"
                               component={Link}
-                              to={`/leave/detail/${row.leave_table_uuid}`}
+                              to={`/w-adminofficer/detail/${row.leave_table_uuid}`}
                             >
                               <SearchIcon />
                             </IconButton>

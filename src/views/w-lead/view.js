@@ -18,8 +18,11 @@ import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
-import { LeaveModel, AssignmentModel } from "../../models";
+import { LeaveModel, AssignmentModel, EmployeeModel } from "../../models";
 const leave_model = new LeaveModel();
+const employee_model = new EmployeeModel();
+let user_local = localStorage.getItem("session-user");
+const { employee_table_uuid, role_code } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -53,10 +56,13 @@ class StickyHeadTable extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let leave = await leave_model.getLeaveTableList();
-      let statusforlead = await leave_model.getLeaveTableListWaitFromLead();
+      let employee = await employee_model.getEmployeeTableById({
+        primaryKey: employee_table_uuid
+      })
+      let statusforlead = await leave_model.getLeaveTableListWaitFromLead({
+        primaryKey: employee.department_table_uuid
+      });
       this.setState({
-        leave,
         statusforlead,
       });
     });

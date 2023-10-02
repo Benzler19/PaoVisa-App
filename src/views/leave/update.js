@@ -99,6 +99,7 @@ class Update extends React.Component {
       const {
         leave_table_uuid,
         leave_type_table_uuid,
+        leave_type,
         startdate,
         enddate,
         starttime,
@@ -173,6 +174,7 @@ class Update extends React.Component {
         status_code,
         leave_table_uuid,
         leave_type_table_uuid,
+        leave_type,
         startdate,
         enddate,
         starttime,
@@ -276,6 +278,7 @@ class Update extends React.Component {
       assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
       description: this.state.assignment_description,
       leave_table_uuid: this.state.leave_table_uuid,
+      accept: false
     };
     console.log("AssignmentObject", AssignmentObject);
     const ContactObject = {
@@ -566,7 +569,7 @@ class Update extends React.Component {
                   </label>
                 </Grid>
               </Grid>
-              <Grid sx={{ paddingTop: "1rem" }} spacing={1}>
+              <Grid sx={{ paddingTop: "1rem" }}>
                 <Grid item md={5}>
                   <label
                     style={{
@@ -758,9 +761,8 @@ class Update extends React.Component {
                   <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
                   <Calendar
                     locale="th"
-                    style={{ marginTop: ".5rem" }}
+                    style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
                     margin="normal"
-                    inputStyle={{ width: "600px", height: "55px" }}
                     required
                     value={new Date(this.state.startdate)}
                     onChange={(e) => {
@@ -793,9 +795,8 @@ class Update extends React.Component {
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
                   <Calendar
                     locale="th"
-                    style={{ marginTop: ".5rem" }}
+                    style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
                     margin="normal"
-                    inputStyle={{ width: "600px", height: "55px" }}
                     required
                     value={new Date(this.state.enddate)}
                     onChange={(e) => {
@@ -865,10 +866,10 @@ class Update extends React.Component {
                     }}
                   />
                 </Grid>
-                {(this.state.leave_type_table_uuid ===
-                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" ||
-                  this.state.leave_type_table_uuid ===
-                    "cb9d9ad4-9098-4c19-a38e-51603c7ba9ef") && (
+                {(this.state.leave_type ===
+                  "ลาป่วย" ||
+                  this.state.leave_type ===
+                    "ลากิจส่วนตัว") && (
                   <>
                     <Grid item md={3} sm={6} xs={12}>
                       <label style={{ textAlign: "left" }}>รายละเอียด</label>
@@ -891,8 +892,8 @@ class Update extends React.Component {
                   </>
                 )}
 
-                {this.state.leave_type_table_uuid ===
-                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
+                {this.state.leave_type ===
+                  "ลาป่วย" && (
                   <>
                     <Grid item md={3} sm={6} xs={12}>
                       <label style={{ textAlign: "left" }}>
@@ -963,8 +964,8 @@ class Update extends React.Component {
                   </>
                 )}
               </Grid>
-              {this.state.leave_type_table_uuid ===
-                "be6e6ef4-8894-44a8-b95c-68531b63c9ac" && (
+              {this.state.leave_type ===
+                "ลาพักผ่อน" && (
                 <>
                   <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                     <Grid item xs={12}>
@@ -1030,11 +1031,11 @@ class Update extends React.Component {
                       <label style={{ textAlign: "left" }}>วันที่มอบหมาย</label>
                       <Calendar
                         locale="th"
-                        style={{ marginTop: ".5rem" }}
+                        style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
                         margin="normal"
-                        inputStyle={{ width: "600px", height: "55px" }}
                         required
-                        value={new Date(this.state.assignment_date)}
+                        value={new Date(this.state.assignment_date) ? this.state.assignment_date
+                          : ""}
                         onChange={(e) => {
                           this.setState({ assignment_date: e.target.value })
                         }}
