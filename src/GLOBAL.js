@@ -2,7 +2,7 @@
 const GROBAL = {
 
   BASE_SERVER: {
-    URL: 'https://pao-visa-api.vercel.app/',
+    URL: 'https://pao-visa-api.vercel.app/'
   },
 
   // -----------------------------------------------------------------------------------
