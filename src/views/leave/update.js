@@ -3,18 +3,8 @@ import Resizer from "react-image-file-resizer";
 import { triggerBase64Download } from "react-base64-downloader";
 import {
   Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TablePagination,
-  TableRow,
   Button,
   Grid,
-  IconButton,
-  Divider,
-  Typography,
   Box,
   Card,
   TextField,
@@ -23,11 +13,9 @@ import {
   Radio,
   RadioGroup,
   FormControlLabel,
-  FormLabel,
   Autocomplete,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
-import { InputMask } from "primereact/inputmask";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
@@ -79,6 +67,7 @@ class Update extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      selectedValue: "",
     };
   }
 
@@ -110,13 +99,15 @@ class Update extends React.Component {
         description,
         day_diff: leaveDay,
       } = leave;
-      console.log("leave", leave);
+      console.log("leave", leave.leave_type);
       const year = new Date(leave.startdate).getFullYear();
-      const sumdaydiff = await leave_model.initialDataDayOfLeave({
+      const { sumDayLeave } = await leave_model.initialDataDayOfLeave({
         primaryKey: employee_table_uuid,
         year: year,
+        startdate: startdate,
       });
-      const totalDayLeave = sumdaydiff + leaveDay;
+      console.log("sumDayLeave", sumDayLeave);
+      const totalDayLeave = sumDayLeave + leaveDay;
       let assignment = await assignment_model.getAssignmentTableByLeave({
         primaryKey: code,
       });
@@ -179,8 +170,8 @@ class Update extends React.Component {
         enddate,
         starttime,
         endtime,
-        // day_diff,
         leaveDay,
+        totalDayLeave,
         employee_table_uuid,
         first_name,
         last_name,
@@ -208,8 +199,7 @@ class Update extends React.Component {
         ref_uuid,
         ref_type,
         base64StringFirst: attachment.file_content,
-        sumdaydiff,
-        totalDayLeave,
+        sumDayLeave,
       });
     });
 
@@ -255,9 +245,13 @@ class Update extends React.Component {
     });
   };
 
-  _onSubmit = (e) => {
+  _onSubmit = async (e, submit) => {
     e.preventDefault();
     const { history } = this.props;
+    const actionText = submit ? "ยืนยันส่งเอกสาร" : "ยืนยันแก้ไขรายการนี้";
+    const confirmText = submit
+      ? "ยืนยันส่งเอกสารหรือไม่ ?"
+      : "คุณแน่ใจหรือไม่ ?";
     const LeaveObject = {
       leave_table_uuid: this.state.leave_table_uuid,
       leave_type_table_uuid: this.state.leave_type_table_uuid,
@@ -268,233 +262,135 @@ class Update extends React.Component {
       employee_table_uuid: this.state.employee_table_uuid,
       document_status_table_uuid: this.state.document_status_table_uuid,
       description: this.state.description,
-      day_diff: this.state.day_diff,
+      day_diff: this.state.leaveDay,
     };
+    const AssignmentObject = {
+      assignment_table_uuid: this.state.assignment_table_uuid,
+      employee_table_uuid: this.state.employee_assignment_uuid,
+      assignment_name: this.state.assignment_name,
+      assignment_date: dateFormat.toFormat(
+        this.state.assignment_date,
+        "YYYY-MM-DD"
+      ),
+      description: this.state.assignment_description,
+      leave_table_uuid: this.state.leave_table_uuid,
+    };
+    const ContactObject = {
+      contact_telephone: this.state.contact_telephone,
+      contact_email: this.state.contact_email,
+      employee_table_uuid: this.state.employee_table_uuid,
+      leave_table_uuid: this.state.leave_table_uuid,
+      address_table_uuid: this.state.address_table_uuid,
+    };
+    const AddressObject = {
+      address_table_uuid: this.state.address_table_uuid,
+      address_detail: this.state.address_detail,
+      sub_district_table_id: this.state.sub_district_table_id,
+      district_table_id: this.state.district_table_id,
+      province_table_id: this.state.province_table_id,
+    };
+    const AttachmentObject = {
+      attachment_table_uuid: this.state.attachment_table_uuid,
+      file_content: this.state.base64StringFirst,
+      ref_uuid: this.state.ref_uuid,
+      ref_type: this.state.ref_type,
+    };
+    if (submit) {
+      const statuswaitfromlead =
+        await status_draft_model.InitialDataStatusWaitFromLead();
+      LeaveObject.document_status_table_uuid =
+        statuswaitfromlead[0].document_status_table_uuid;
+    } else {
+      LeaveObject.document_status_table_uuid =
+        this.state.document_status_table_uuid;
+    }
     console.log("LeaveObject", LeaveObject);
-    const AssignmentObject = {
-      assignment_table_uuid: this.state.assignment_table_uuid,
-      employee_table_uuid: this.state.employee_assignment_uuid,
-      assignment_name: this.state.assignment_name,
-      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
-      description: this.state.assignment_description,
-      leave_table_uuid: this.state.leave_table_uuid,
-      accept: false
-    };
-    console.log("AssignmentObject", AssignmentObject);
-    const ContactObject = {
-      contact_telephone: this.state.contact_telephone,
-      contact_email: this.state.contact_email,
-      employee_table_uuid: this.state.employee_table_uuid,
-      leave_table_uuid: this.state.leave_table_uuid,
-      address_table_uuid: this.state.address_table_uuid,
-    };
-    const AddressObject = {
-      address_table_uuid: this.state.address_table_uuid,
-      address_detail: this.state.address_detail,
-      sub_district_table_id: this.state.sub_district_table_id,
-      district_table_id: this.state.district_table_id,
-      province_table_id: this.state.province_table_id,
-    };
-    const AttachmentObject = {
-      attachment_table_uuid: this.state.attachment_table_uuid,
-      file_content: this.state.base64StringFirst,
-      ref_uuid: this.state.ref_uuid,
-      ref_type: this.state.ref_type,
-    };
-    console.log("ContactObject", ContactObject);
-    console.log("AddressObject", AddressObject);
-    console.log("AttachmentObject", AttachmentObject);
     Swal.fire({
-      title: "คุณแน่ใจหรือไม่ ?",
-      text: "ยืนยันแก้ไขรายการนี้",
+      title: confirmText,
+      text: actionText,
       icon: "warning",
       showCancelButton: true,
     }).then(
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          try {
-            let promise2 = "";
-            const promise1 = leave_model.editLeaveTable(LeaveObject);
-            if (this.state.assignment_table_uuid){
-              promise2 =
-              assignment_model.editAssignmentTable(AssignmentObject);
-            } else {
-              promise2 =
-              assignment_model.createAssignmentTable(AssignmentObject);
-            }
-            const promise3 = contact_model.editContactTable(ContactObject);
-            const promise4 = address_model.editAddressTable(AddressObject);
-            const promise5 =
-              attachment_model.editAttachmentTable(AttachmentObject);
-            const [res1, res2, res3, res4, res5] = await Promise.all([
-              promise1,
-              promise2,
-              promise3,
-              promise4,
-              promise5,
-            ]);
-            //   const { code, error_message, message } = res
-            if (res1 && res2 && res3 && res4 && res5) {
-              Swal.fire({
-                title: "แก้ไขเอกสารแล้ว !",
-                text: "",
-                icon: "success",
-                showConfirmButton: false,
-                timer: 1500,
-              }).then(() => {
-                history.push("/leave");
-              });
-            } else {
-              this.setState({ loading: false }, () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                });
-              });
-            }
-          } catch (error) {
-            this.setState({ loading: false }, () => {
-              Swal.fire({
-                title: "เกิดข้อผิดพลาด !",
-                text: "ไม่สามารถดำเนินการได้ !",
-                icon: "error",
-              });
-            });
+          let promise2 = "";
+          const promise1 = leave_model.editLeaveTable(LeaveObject);
+          if (this.state.assignment_table_uuid) {
+            promise2 = assignment_model.editAssignmentTable(AssignmentObject);
+          } else {
+            promise2 = assignment_model.createAssignmentTable(AssignmentObject);
           }
-        })
-    );
-  };
-
-  _onSend = (e) => {
-    e.preventDefault();
-    const { history } = this.props;
-    const LeaveObject = {
-      leave_table_uuid: this.state.leave_table_uuid,
-      leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
-      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
-      starttime: this.state.starttime,
-      endtime: this.state.endtime,
-      employee_table_uuid: this.state.employee_table_uuid,
-      document_status_table_uuid: this.state.document_status_table_uuid,
-      description: this.state.description,
-      day_diff: this.state.day_diff,
-    };
-    const AssignmentObject = {
-      assignment_table_uuid: this.state.assignment_table_uuid,
-      employee_table_uuid: this.state.employee_assignment_uuid,
-      assignment_name: this.state.assignment_name,
-      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
-      description: this.state.assignment_description,
-      leave_table_uuid: this.state.leave_table_uuid,
-    };
-    const ContactObject = {
-      contact_telephone: this.state.contact_telephone,
-      contact_email: this.state.contact_email,
-      employee_table_uuid: this.state.employee_table_uuid,
-      leave_table_uuid: this.state.leave_table_uuid,
-      address_table_uuid: this.state.address_table_uuid,
-    };
-    const AddressObject = {
-      address_table_uuid: this.state.address_table_uuid,
-      address_detail: this.state.address_detail,
-      sub_district_table_id: this.state.sub_district_table_id,
-      district_table_id: this.state.district_table_id,
-      province_table_id: this.state.province_table_id,
-    };
-    const AttachmentObject = {
-      attachment_table_uuid: this.state.attachment_table_uuid,
-      file_content: this.state.base64StringFirst,
-      ref_uuid: this.state.ref_uuid,
-      ref_type: this.state.ref_type,
-    };
-    Swal.fire({
-      title: "ยืนยันส่งเอกสารหรือไม่ ?",
-      text: "ยืนยันส่งเอกสาร",
-      icon: "warning",
-      showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          try {
-            let promise2 = "";
-            const statuswaitfromlead =
-              await status_draft_model.InitialDataStatusWaitFromLead();
-            const document_status_table_uuid =
-              statuswaitfromlead[0].document_status_table_uuid;
-            LeaveObject.document_status_table_uuid = document_status_table_uuid;
-            const promise1 = leave_model.editLeaveTable(LeaveObject);
-            if (this.state.assignment_table_uuid){
-              promise2 =
-              assignment_model.editAssignmentTable(AssignmentObject);
-            } else {
-              promise2 =
-              assignment_model.createAssignmentTable(AssignmentObject);
-            }
-            const promise3 = contact_model.editContactTable(ContactObject);
-            const promise4 = address_model.editAddressTable(AddressObject);
-            const promise5 =
-              attachment_model.editAttachmentTable(AttachmentObject);
-            const [res1, res2, res3, res4, res5] = await Promise.all([
-              promise1,
-              promise2,
-              promise3,
-              promise4,
-              promise5,
-            ]);
-            //   const { code, error_message, message } = res
-            if (res1 && res2 && res3 && res4 && res5) {
-              Swal.fire({
-                title: "ส่งเอกสารแล้ว !",
-                text: "",
-                icon: "success",
-                showConfirmButton: false,
-                timer: 1500,
-              }).then(() => {
-                history.push("/leave");
-              });
-            } else {
-              this.setState({ loading: false }, () => {
+          const promise3 = contact_model.editContactTable(ContactObject);
+          const promise4 = address_model.editAddressTable(AddressObject);
+          const promise5 =
+            attachment_model.editAttachmentTable(AttachmentObject);
+          const [res1, res2, res3, res4, res5] = await Promise.all([
+            promise1,
+            promise2,
+            promise3,
+            promise4,
+            promise5,
+          ]);
+          //   const { code, error_message, message } = res
+          if (res1 && res2 && res3 && res4 && res5) {
+            Swal.fire({
+              title: `${actionText}แล้ว !`,
+              text: "",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            }).then(() => {
+              history.push("/leave");
+            });
+          } else {
+            this.setState(
+              {
+                loading: false,
+              },
+              () => {
                 Swal.fire({
                   title: "เกิดข้อผิดพลาด !",
                   text: "ไม่สามารถดำเนินการได้ !",
                   icon: "error",
                 });
-              });
-            }
-          } catch (error) {
-            this.setState({ loading: false }, () => {
-              Swal.fire({
-                title: "เกิดข้อผิดพลาด !",
-                text: "ไม่สามารถดำเนินการได้ !",
-                icon: "error",
-              });
-            });
+              }
+            );
           }
         })
     );
   };
 
   calculateLeaveDays = () => {
-    const checkStartDate = new Date(this.state.startdate);
-    const checkEndDate = new Date(this.state.enddate);
-    const sumDayLeave = this.state.sumdaydiff;
-    var day_diff = Math.abs(checkEndDate.getDate() - checkStartDate.getDate());
-    day_diff = day_diff + 1;
-    console.log("day_diff", day_diff);
-    var totalDayLeave = sumDayLeave + day_diff;
+    const checkStartDate = new Date(this.state.startdate).setHours(0, 0, 0, 0);
+    const checkEndDate = new Date(this.state.enddate).setHours(0, 0, 0, 0);
+    const sumDayLeave = this.state.sumDayLeave;
+    const oneDay = 24 * 60 * 60 * 1000;
+    var day_diff = Math.round(
+      Math.abs((checkEndDate - checkStartDate) / oneDay)
+    );
+    // day_diff += 1;
+    let weekdayCount = 0;
+    for (let i = 0; i <= day_diff; i++) {
+      const currentDate = new Date(this.state.startdate);
+      currentDate.setDate(currentDate.getDate() + i);
+      const dayOfWeek = currentDate.getDay();
+      if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+        weekdayCount++;
+      }
+    }
+    console.log("weekdayCount", weekdayCount);
+    var totalDayLeave = sumDayLeave + weekdayCount;
     this.setState({
-      leaveDay: day_diff,
+      leaveDay: weekdayCount,
       totalDayLeave,
-      day_diff,
     });
   };
 
+
   handleRadioChange = (event) => {
     const selectedValue = event.target.value;
+    console.log("selectedValue", selectedValue);
     const defaultStartTime =
       selectedValue === "halfmorning" ? "08:30" : "13:00";
     const defaultEndTime =
@@ -507,7 +403,7 @@ class Update extends React.Component {
       selectedValue === "halfmorning" || "halfafternoon" ? "ลาครึ่งวัน" : "";
     const day_diff =
       selectedValue === "halfmorning" || "halfafternoon" ? "0.5" : "";
-    const sumDayLeave = this.state.sumdaydiff;
+    const sumDayLeave = this.state.sumDayLeave;
     var totalDayLeave = sumDayLeave + 0.5;
     this.setState({
       selectedValue,
@@ -515,7 +411,6 @@ class Update extends React.Component {
       endtime: defaultEndTime,
       startdate: defaultStartDate,
       enddate: defaultEndDate,
-      day_diff,
       leaveDay,
       totalDayLeave,
     });
@@ -592,7 +487,7 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.sumdaydiff}
+                    value={this.state.sumDayLeave || ""}
                     disabled
                   />
                   <label
@@ -626,7 +521,7 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={leaveDay}
+                    value={leaveDay || ""}
                     onChange={(e) => {
                       this.setState({ day_diff: e.target.value });
                     }}
@@ -668,7 +563,7 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.totalDayLeave}
+                    value={this.state.totalDayLeave || ""}
                     disabled
                   />
                   <label
@@ -727,7 +622,10 @@ class Update extends React.Component {
                     name=""
                     value={this.state.leave_type_table_uuid || ""}
                     onChange={(e) =>
-                      this.setState({ leave_type_table_uuid: e.target.value })
+                      this.setState({
+                        leave_type_table_uuid: e.target.value,
+                        leave_type: e.target.value,
+                      })
                     }
                   >
                     {this.state.LeaveTypeDropDown.map((option) => (
@@ -741,8 +639,8 @@ class Update extends React.Component {
                   <label style={{ textAlign: "left" }}>วันเวลาการลา</label>
                   <RadioGroup
                     name="use-radio-group"
-                    defaultValue=""
-                    value={selectedValue ?? ""}
+                    // defaultValue=""
+                    value={selectedValue || ""}
                     onChange={this.handleRadioChange}
                   >
                     <FormControlLabel
@@ -761,7 +659,11 @@ class Update extends React.Component {
                   <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
                   <Calendar
                     locale="th"
-                    style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
+                    style={{
+                      marginTop: ".5rem",
+                      width: "100%",
+                      height: "3.4rem",
+                    }}
                     margin="normal"
                     required
                     value={new Date(this.state.startdate)}
@@ -795,7 +697,11 @@ class Update extends React.Component {
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
                   <Calendar
                     locale="th"
-                    style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
+                    style={{
+                      marginTop: ".5rem",
+                      width: "100%",
+                      height: "3.4rem",
+                    }}
                     margin="normal"
                     required
                     value={new Date(this.state.enddate)}
@@ -866,34 +772,29 @@ class Update extends React.Component {
                     }}
                   />
                 </Grid>
-                {(this.state.leave_type ===
-                  "ลาป่วย" ||
-                  this.state.leave_type ===
-                    "ลากิจส่วนตัว") && (
-                  <>
-                    <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>รายละเอียด</label>
-
-                      <TextField
-                        style={{ marginTop: ".5rem" }}
-                        margin="normal"
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.description}
-                        onChange={(e) =>
-                          this.setState({ description: e.target.value })
-                        }
-                        multiline
-                        rows={4}
-                      />
-                    </Grid>
-                  </>
+                {(this.state.leave_type_table_uuid ===
+                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" ||
+                  this.state.leave_type_table_uuid ===
+                    "cb9d9ad4-9098-4c19-a38e-51603c7ba9ef") && (
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>รายละเอียด</label>
+                    <TextField
+                      style={{ marginTop: ".5rem" }}
+                      margin="normal"
+                      fullWidth
+                      required
+                      value={this.state.description}
+                      onChange={(e) =>
+                        this.setState({ description: e.target.value })
+                      }
+                      multiline
+                      rows={4}
+                    />
+                  </Grid>
                 )}
 
-                {this.state.leave_type ===
-                  "ลาป่วย" && (
+                {this.state.leave_type_table_uuid ===
+                  "d3b02d8f-4452-4c5d-b383-030965c7bb9e" && (
                   <>
                     <Grid item md={3} sm={6} xs={12}>
                       <label style={{ textAlign: "left" }}>
@@ -926,32 +827,6 @@ class Update extends React.Component {
                         />
                         อัปโหลดใบรับรองแพทย์
                       </Button>
-                      {/* <TextField
-                        type="file"
-                        style={{ marginTop: ".5rem" }}
-                        margin="normal"
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.file_content}
-                        onChange={this.resizeFile}
-                      />
-                      <Button
-                        // fullWidth
-                        color="secondary"
-                        variant="outlined"
-                        startIcon={<FileDownloadIcon />}
-                        sx={{ margin: 2 }}
-                        onClick={() =>
-                          triggerBase64Download(
-                            this.state.base64StringFirst,
-                            "ใบรับรองแพทย์"
-                          )
-                        }
-                      >
-                        ดาวน์โหลด
-                      </Button> */}
                     </Grid>
                     <Grid item md={3} sm={6} xs={12}>
                       <img
@@ -964,8 +839,7 @@ class Update extends React.Component {
                   </>
                 )}
               </Grid>
-              {this.state.leave_type ===
-                "ลาพักผ่อน" && (
+              {this.state.leave_type_table_uuid === "be6e6ef4-8894-44a8-b95c-68531b63c9ac" && (
                 <>
                   <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                     <Grid item xs={12}>
@@ -1031,13 +905,20 @@ class Update extends React.Component {
                       <label style={{ textAlign: "left" }}>วันที่มอบหมาย</label>
                       <Calendar
                         locale="th"
-                        style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
+                        style={{
+                          marginTop: ".5rem",
+                          width: "100%",
+                          height: "3.4rem",
+                        }}
                         margin="normal"
                         required
-                        value={new Date(this.state.assignment_date) ? this.state.assignment_date
-                          : ""}
+                        value={
+                          this.state.assignment_date
+                            ? new Date(this.state.assignment_date)
+                            : ""
+                        }
                         onChange={(e) => {
-                          this.setState({ assignment_date: e.target.value })
+                          this.setState({ assignment_date: e.target.value });
                         }}
                         // showButtonBar
                         showIcon
@@ -1098,7 +979,6 @@ class Update extends React.Component {
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>ที่อยู่</label>
-
                   <TextField
                     style={{ marginTop: ".5rem" }}
                     margin="normal"
@@ -1106,7 +986,7 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.address_detail}
+                    value={this.state.address_detail || ""}
                     onChange={(e) => {
                       this.setState({ address_detail: e.target.value });
                     }}
@@ -1123,14 +1003,12 @@ class Update extends React.Component {
                     fullWidth
                     required
                     id=""
-                    value={this.state.province_table_id || ""}
-                    // options={this.state.province.map((option) => ({
-                    //   value: option.value,
-                    //   label: option.label,
-                    // }))}
-                    option={this.state.province}
+                    value={this.state.province_table_id}
+                    options={this.state.province.map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    }))}
                     getOptionLabel={(option) => option.label}
-
                     renderInput={(params) => <TextField {...params} />}
                     onChange={(e, newValue) =>
                       this.setState(
@@ -1168,6 +1046,29 @@ class Update extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>อำเภอ</label>
+                  {/* <Autocomplete
+                    style={{ marginTop: ".5rem" }}
+                    disablePortal
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    value={this.state.district_table_id}
+                    options={this.state.district.map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    }))}
+                    getOptionLabel={(option) => option.label}
+                    renderInput={(params) => <TextField {...params} />}
+                    onChange={(e, newValue) =>
+                      this.setState(
+                        {
+                          district_table_id: newValue?.value || "" }, () => { this.handSubDistrict(newValue?.value || "");
+                        },
+                      )
+                    }
+                    disabled={!this.state.province_table_id}
+                  /> */}
                   <Select
                     style={{ marginTop: ".5rem" }}
                     fullWidth
@@ -1194,6 +1095,29 @@ class Update extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>ตำบล</label>
+                  {/* <Autocomplete
+                    style={{ marginTop: ".5rem" }}
+                    disablePortal
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    value={this.state.sub_district_table_id}
+                    options={this.state.sub_district.map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    }))}
+                    getOptionLabel={(option) => option.label}
+                    renderInput={(params) => <TextField {...params} />}
+                    onChange={(e, newValue) =>
+                      this.setState(
+                        {
+                          sub_district_table_id: newValue?.value || "" }, () => { this.handZipCode(newValue?.value || "");
+                        },                     
+                      )
+                    }
+                    disabled={!this.state.district_table_id}
+                  /> */}
                   <Select
                     style={{ marginTop: ".5rem" }}
                     fullWidth
@@ -1227,7 +1151,7 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.zip_code.zip_code || ""}
+                    value={this.state.zip_code.zip_code}
                     // onChange={(e) => {
                     //   this.setState({ zip_code: e.target.value });
                     // }}
@@ -1265,7 +1189,6 @@ class Update extends React.Component {
                   />
                 </Grid>
               </Grid>
-
               <Grid
                 container
                 spacing={1}
@@ -1281,7 +1204,8 @@ class Update extends React.Component {
                     variant="contained"
                     // endIcon={<SendIcon />}
                     sx={{ margin: 2 }}
-                    onClick={this._onSubmit}
+                    // onClick={this._onSubmit}
+                    onClick={(e) => this._onSubmit(e, false)}
                   >
                     บันทึก
                   </Button>
@@ -1305,7 +1229,8 @@ class Update extends React.Component {
                     variant="contained"
                     sx={{ margin: 2 }}
                     // endIcon={<SendIcon />}
-                    onClick={this._onSend}
+                    // onClick={this._onSend}
+                    onClick={(e) => this._onSubmit(e, true)}
                   >
                     ส่งเอกสาร
                   </Button>

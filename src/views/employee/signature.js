@@ -137,7 +137,7 @@ class Insert extends React.Component {
         },
         "base64"
       );
-      console.log("signatureImage", signatureImage);
+
       // };
       // reader.onerror = (error) => {
       //   console.error("Error reading file:", error);
@@ -191,11 +191,12 @@ class Insert extends React.Component {
                   {this.state.signatureBase64 && (
                     <>
                       <img
-                        style={{ marginTop: "1rem" }}
+                        style={{ marginTop: "1rem", maxWidth: "100%", height: "auto" }}
                         src={this.state.signatureBase64}
-                        width="500rem"
-                        height="200rem"
+                        // width="500rem"
+                        // height="200rem"
                       />
+                      <Grid item xs={12}>
                       <Button
                         // fullWidth
                         color="secondary"
@@ -211,6 +212,7 @@ class Insert extends React.Component {
                       >
                         ดาวน์โหลด
                       </Button>
+                      </Grid>
                     </>
                   )}
                   <SignatureCanvas
@@ -223,6 +225,7 @@ class Insert extends React.Component {
                       style: { border: "1px solid pink" },
                     }}
                     onEnd={this.handleSignatureEnd}
+                  
                   />
                   <Button
                     color="primary"
