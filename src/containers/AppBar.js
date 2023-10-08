@@ -139,11 +139,16 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                   />
                 </CardContent>
               </Box>
-              <CardContent sx={{ flex: "1 0 auto" }} align="center">
+              <CardContent  style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  height: "100%",
+                }}>
                 <Typography style={{ color: "#FB7CA9" }}>
-                  องค์การบริหารส่วนจังหวัด
+                  องค์การบริหารส่วนจังหวัดนครราชสีมา
                 </Typography>
-                <Typography style={{ color: "#FB7CA9" }}>นครราชสีมา</Typography>
               </CardContent>
             </Card>
 
