@@ -2,18 +2,8 @@ import React from "react";
 import Resizer from "react-image-file-resizer";
 import {
   Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TablePagination,
-  TableRow,
   Button,
   Grid,
-  IconButton,
-  Divider,
-  Typography,
   Box,
   Card,
   TextField,
@@ -22,10 +12,6 @@ import {
   Radio,
   RadioGroup,
   FormControlLabel,
-  FormLabel,
-  Autocomplete,
-  Avatar,
-  InputAdornment,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import { FileUpload } from "primereact/fileupload";
@@ -49,6 +35,7 @@ import {
   AddressModel,
   AttachmentModel,
 } from "../../models";
+import { async } from "q";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
@@ -82,6 +69,7 @@ class Insert extends React.Component {
       province: [],
       zip_code: [],
       base64StringFirst: "",
+      selectedValue: "",
     };
   }
 
@@ -98,11 +86,10 @@ class Insert extends React.Component {
       const year = startdate.getFullYear();
       const { status_name, status_code, document_status_table_uuid } =
         statusdraft[0];
-      const sumdaydiff = await leave_model.initialDataDayOfLeave({
+      const { sumDayLeave } = await leave_model.initialDataDayOfLeave({
         primaryKey: employee_table_uuid,
         year: year,
       });
-      console.log("sumdaydiff", sumdaydiff);
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
@@ -168,7 +155,7 @@ class Insert extends React.Component {
         sub_district,
         zip_code,
         startdate,
-        sumdaydiff,
+        sumDayLeave,
       });
     });
 
@@ -214,9 +201,13 @@ class Insert extends React.Component {
     });
   };
 
-  _onSubmit = (e) => {
+  _onSubmit = async (e, submit) => {
     e.preventDefault();
     const { history } = this.props;
+    const actionText = submit ? "ยืนยันส่งเอกสาร" : "ยืนยันเพิ่มรายการนี้";
+    const confirmText = submit
+      ? "ยืนยันส่งเอกสารหรือไม่ ?"
+      : "คุณแน่ใจหรือไม่ ?";
     const LeaveObject = {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
       startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
@@ -226,13 +217,10 @@ class Insert extends React.Component {
       employee_table_uuid: this.state.employee_table_uuid,
       description: this.state.description,
       document_status_table_uuid: this.state.document_status_table_uuid,
-      day_diff: this.state.day_diff,
+      day_diff: this.state.leaveDay,
       employee_assignment_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
-      assignment_date: dateFormat.toFormat(
-        this.state.assignment_date,
-        "YYYY-MM-DD"
-      ),
+      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
       assignment_description: this.state.assignment_description,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
@@ -244,97 +232,31 @@ class Insert extends React.Component {
       file_content: this.state.base64StringFirst,
       ref_type: 3,
     };
+    if (submit) {
+      const statuswaitfromlead =
+        await status_draft_model.InitialDataStatusWaitFromLead();
+      LeaveObject.document_status_table_uuid =
+        statuswaitfromlead[0].document_status_table_uuid;
+    } else {
+      LeaveObject.document_status_table_uuid =
+        this.state.document_status_table_uuid;
+    }
     console.log("LeaveObject", LeaveObject);
     Swal.fire({
-      title: "คุณแน่ใจหรือไม่ ?",
-      text: "ยืนยันเพิ่มรายการนี้",
+      title: confirmText,
+      text: actionText,
       icon: "warning",
       showCancelButton: true,
     }).then(
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res =
-            leave_model.createLeaveWithAssignmentAndContact(LeaveObject);
-          const { code, error_message, message } = res;
-          if (code != 400) {
-            Swal.fire({
-              title: "เพิ่มรายการแล้ว !",
-              text: "",
-              icon: "success",
-              showConfirmButton: false,
-              timer: 1500,
-            }).then(() => {
-              history.push("/leave");
-            });
-          } else {
-            this.setState(
-              {
-                loading: false,
-              },
-              () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                });
-              }
-            );
-          }
-        })
-    );
-  };
-  _onSend = (e) => {
-    e.preventDefault();
-    const { history } = this.props;
-    const LeaveObject = {
-      leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
-      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
-      starttime: this.state.starttime,
-      endtime: this.state.endtime,
-      employee_table_uuid: this.state.employee_table_uuid,
-      description: this.state.description,
-      day_diff: this.state.day_diff,
-      document_status_table_uuid: this.state.document_status_table_uuid,
-      employee_assignment_uuid: this.state.employee_assignment_uuid,
-      assignment_name: this.state.assignment_name,
-      assignment_date: dateFormat.toFormat(
-        this.state.assignment_date,
-        "YYYY-MM-DD"
-      ),
-      assignment_description: this.state.assignment_description,
-      contact_telephone: this.state.contact_telephone,
-      contact_email: this.state.contact_email,
-      address_detail: this.state.address_detail,
-      province_table_id: this.state.province_table_id,
-      district_table_id: this.state.district_table_id,
-      sub_district_table_id: this.state.sub_district_table_id,
-      zip_code: this.state.zip_code.id,
-      file_content: this.state.base64StringFirst,
-      ref_type: 3,
-    };
-    console.log("LeaveObject", LeaveObject);
-    Swal.fire({
-      title: "ยืนยันส่งเอกสารหรือไม่ ?",
-      text: "ยืนยันส่งเอกสาร",
-      icon: "warning",
-      showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          const statuswaitfromlead =
-            await status_draft_model.InitialDataStatusWaitFromLead();
-          const document_status_table_uuid =
-            statuswaitfromlead[0].document_status_table_uuid;
-          LeaveObject.document_status_table_uuid = document_status_table_uuid;
           const res =
             leave_model.createLeaveWithAssignmentAndContact(LeaveObject);
           const { code, error_message, message } = res;
           if (code !== 400) {
             Swal.fire({
-              title: "ส่งเอกสารแล้ว !",
+              title: `${actionText}แล้ว !`,
               text: "",
               icon: "success",
               showConfirmButton: false,
@@ -361,22 +283,34 @@ class Insert extends React.Component {
   };
 
   calculateLeaveDays = () => {
-    const checkStartDate = new Date(this.state.startdate);
-    const checkEndDate = new Date(this.state.enddate);
-    const sumDayLeave = this.state.sumdaydiff;
-    var day_diff = Math.abs(checkEndDate.getDate() - checkStartDate.getDate());
-    day_diff = day_diff + 1;
-    console.log("day_diff", day_diff);
-    var totalDayLeave = sumDayLeave + day_diff;
+    const checkStartDate = new Date(this.state.startdate).setHours(0, 0, 0, 0);
+    const checkEndDate = new Date(this.state.enddate).setHours(0, 0, 0, 0);
+    const sumDayLeave = this.state.sumDayLeave;
+    const oneDay = 24 * 60 * 60 * 1000;
+    var day_diff = Math.round(
+      Math.abs((checkEndDate - checkStartDate) / oneDay)
+    );
+    // day_diff += 1;
+    let weekdayCount = 0;
+    for (let i = 0; i <= day_diff; i++) {
+      const currentDate = new Date(this.state.startdate);
+      currentDate.setDate(currentDate.getDate() + i);
+      const dayOfWeek = currentDate.getDay();
+      if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+        weekdayCount++;
+      }
+    }
+    console.log("weekdayCount", weekdayCount);
+    var totalDayLeave = sumDayLeave + weekdayCount;
     this.setState({
-      leaveDay: day_diff,
+      leaveDay: weekdayCount,
       totalDayLeave,
-      day_diff,
     });
   };
 
   handleRadioChange = (event) => {
     const selectedValue = event.target.value;
+    console.log("selectedValue", selectedValue);
     const defaultStartTime =
       selectedValue === "halfmorning" ? "08:30" : "13:00";
     const defaultEndTime =
@@ -389,7 +323,7 @@ class Insert extends React.Component {
       selectedValue === "halfmorning" || "halfafternoon" ? "ลาครึ่งวัน" : "";
     const day_diff =
       selectedValue === "halfmorning" || "halfafternoon" ? "0.5" : "";
-    const sumDayLeave = this.state.sumdaydiff;
+    const sumDayLeave = this.state.sumDayLeave;
     var totalDayLeave = sumDayLeave + 0.5;
     this.setState({
       selectedValue,
@@ -397,8 +331,8 @@ class Insert extends React.Component {
       endtime: defaultEndTime,
       startdate: defaultStartDate,
       enddate: defaultEndDate,
-      leaveDay,
       day_diff,
+      leaveDay,
       totalDayLeave,
     });
   };
@@ -474,7 +408,7 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.sumdaydiff}
+                    value={this.state.sumDayLeave}
                     disabled
                   />
                   <label
@@ -648,7 +582,11 @@ class Insert extends React.Component {
                   <label style={{ textAlign: "left" }}>วันที่ลาเริ่มต้น</label>
                   <Calendar
                     locale="th"
-                    style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
+                    style={{
+                      marginTop: ".5rem",
+                      width: "100%",
+                      height: "3.4rem",
+                    }}
                     margin="normal"
                     required
                     value={this.state.startdate}
@@ -664,22 +602,26 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันที่ลาสิ้นสุด</label>
-                    <Calendar
-                      locale="th"
-                      style={{ marginTop: ".5rem", width: "100%", height: "3.4rem" }}
-                      margin="normal"
-                      required
-                      value={this.state.enddate ?? ""}
-                      onChange={(e) => {
-                        this.setState({ enddate: e.target.value }, () => {
-                          this.calculateLeaveDays();
-                        });
-                      }}
-                      // showButtonBar
-                      showIcon
-                      // dateFormat="dd/mm/yy"
-                      minDate={new Date(this.state.startdate)}
-                    />
+                  <Calendar
+                    locale="th"
+                    style={{
+                      marginTop: ".5rem",
+                      width: "100%",
+                      height: "3.4rem",
+                    }}
+                    margin="normal"
+                    required
+                    value={this.state.enddate ?? ""}
+                    onChange={(e) => {
+                      this.setState({ enddate: e.target.value }, () => {
+                        this.calculateLeaveDays();
+                      });
+                    }}
+                    // showButtonBar
+                    showIcon
+                    // dateFormat="dd/mm/yy"
+                    minDate={new Date(this.state.startdate)}
+                  />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาลาเริ่มต้น</label>
@@ -1167,7 +1109,8 @@ class Insert extends React.Component {
                     variant="contained"
                     // endIcon={<SendIcon />}
                     sx={{ margin: 2 }}
-                    onClick={this._onSubmit}
+                    onClick={(e) => this._onSubmit(e, false)}
+                    //onClick={this._onSubmit}
                   >
                     บันทึก
                   </Button>
@@ -1190,7 +1133,8 @@ class Insert extends React.Component {
                     variant="contained"
                     sx={{ margin: 2 }}
                     // endIcon={<SendIcon />}s
-                    onClick={this._onSend}
+                    onClick={(e) => this._onSubmit(e, true)}
+                    //onClick={this._onSend}
                   >
                     ส่งเอกสาร
                   </Button>

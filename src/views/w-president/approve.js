@@ -122,6 +122,7 @@ class Detail extends React.Component {
         adminofficer_examine_date,
         director_approve,
         president_approve,
+        created_date,
       } = leave;
       const year = new Date(leave.startdate).getFullYear();
       const { sumVationLeave, sumPersonalLeave, sumSickLeave } =
@@ -249,6 +250,7 @@ class Detail extends React.Component {
         director_approve,
         president_approve,
         assignment_table_uuid,
+        created_date,
         employee_assignment_uuid,
         assignment_name,
         assignment_date,
@@ -271,7 +273,7 @@ class Detail extends React.Component {
         director_name,
         director_reason,
         president_name,
-        president_reason,
+        president_reason: "",
         cancel_table_uuid,
         new_startdate,
         new_enddate,
@@ -397,7 +399,6 @@ class Detail extends React.Component {
   };
 
   formattedDate = (formatdate) => {
-    console.log('formatdate', formatdate)
     if (!formatdate) {
       return {
         formattedDate: `วันที่ .............. เดือน ............................ พ.ศ. .................`,
@@ -983,7 +984,7 @@ class Detail extends React.Component {
                   </Grid>
                 </Grid>
                 <Grid container sx={{ padding: "1.5rem" }} spacing={1}>
-                  <Grid item md={6} sm={6} xs={12}>
+                <Grid item md={6} sm={6} xs={12}>
                     <label
                       style={{
                         fontSize: "14px",
@@ -1000,10 +1001,10 @@ class Detail extends React.Component {
                           justifyContent: "space-between",
                         }}
                       >
-                        <label style={{ width: "20%" }}>ประเภทลา</label>
-                        <label style={{ width: "20%" }}>ลามาแล้ว</label>
-                        <label style={{ width: "20%" }}>ลาครั้งนี้</label>
-                        <label style={{ width: "20%" }}>รวมเป็น</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>ประเภทลา</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>ลามาแล้ว</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>ลาครั้งนี้</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>รวมเป็น</label>
                       </div>
                       <div
                         style={{
@@ -1011,18 +1012,18 @@ class Detail extends React.Component {
                           justifyContent: "space-between",
                         }}
                       >
-                        <label style={{ width: "25%" }}>ป่วย</label>
-                        <label style={{ width: "25%" }}>
+                        <label style={{ width: "20%", textAlign: "center" }}>ป่วย</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>
                           {this.state.sumSickLeave} วัน
                         </label>
-                        <label style={{ width: "25%" }}>
+                        <label style={{ width: "20%", textAlign: "center" }}>
                           {this.state.leave_type === "ลาป่วย" ? (
                             <span>{this.state.leaveDay} วัน</span>
                           ) : (
                             <span>0 วัน</span>
                           )}
                         </label>
-                        <label style={{ width: "25%" }}>
+                        <label style={{ width: "20%", textAlign: "center" }}>
                           {this.state.totalSickLeave} วัน
                         </label>
                       </div>
@@ -1033,18 +1034,18 @@ class Detail extends React.Component {
                         justifyContent: "space-between",
                       }}
                     >
-                      <label style={{ width: "25%" }}>กิจส่วนตัว</label>
-                      <label style={{ width: "25%" }}>
+                      <label style={{ width: "20%", textAlign: "center" }}>กิจส่วนตัว</label>
+                      <label style={{ width: "20%", textAlign: "center" }}>
                         {this.state.sumPersonalLeave} วัน
                       </label>
-                      <label style={{ width: "25%" }}>
+                      <label style={{ width: "20%", textAlign: "center" }}>
                         {this.state.leave_type === "ลากิจส่วนตัว" ? (
                           <span>{this.state.leaveDay} วัน</span>
                         ) : (
                           <span>0 วัน</span>
                         )}
                       </label>
-                      <label style={{ width: "25%" }}>
+                      <label style={{ width: "20%", textAlign: "center" }}>
                         {this.state.totalPersonalLeave} วัน
                       </label>
                     </div>
@@ -1054,18 +1055,18 @@ class Detail extends React.Component {
                         justifyContent: "space-between",
                       }}
                     >
-                      <label style={{ width: "25%" }}>พักผ่อน</label>
-                      <label style={{ width: "25%" }}>
+                      <label style={{ width: "20%", textAlign: "center"}}>พักผ่อน</label>
+                      <label style={{ width: "20%", textAlign: "center" }}>
                         {this.state.sumVationLeave} วัน
                       </label>
-                      <label style={{ width: "25%" }}>
+                      <label style={{ width: "20%", textAlign: "center" }}>
                         {this.state.leave_type === "ลาพักผ่อน" ? (
                           <span>{this.state.leaveDay} วัน</span>
                         ) : (
                           <span>0 วัน</span>
                         )}
                       </label>
-                      <label style={{ width: "25%" }}>
+                      <label style={{ width: "20%", textAlign: "center" }}>
                         {this.state.totalVationLeave} วัน
                       </label>
                     </div>
@@ -1183,7 +1184,7 @@ class Detail extends React.Component {
                       >
                         {`${
                           this.state.leadPosition
-                            ? this.getPositioLabel(this.state.leadPosition)
+                            ? this.getPositionLabel(this.state.leadPosition)
                             : ""
                         } `}
                       </label>

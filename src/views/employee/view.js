@@ -148,8 +148,10 @@ class StickyHeadTable extends React.Component {
           className="site-layout"
           style={{ margin: "3rem", padding: "0 30px" }}
         >
+          <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                <Grid item md={3} sm={6} xs={12}>
           <TextField
-            sx={{ width: "20%" }}
+            fullWidth
             placeholder="ค้นหา ชื่อ-สกุล"
             value={searchQuery}
             onChange={this.handleSearchQueryChange}
@@ -168,7 +170,9 @@ class StickyHeadTable extends React.Component {
               ),
             }}
           />
-          <Grid sx={{ textAlign: "right" }}>
+          </Grid>
+          <Grid item md={7} sm={6} xs={12}></Grid>
+          <Grid item md={2} sm={6} xs={12} sx={{ textAlign: "right" }}>
             <Button
               variant="contained"
               startIcon={<AddIcon />}
@@ -178,8 +182,10 @@ class StickyHeadTable extends React.Component {
               เพิ่มข้อมูล
             </Button>
           </Grid>
+          </Grid>
+         
           <Paper sx={{ width: "100%", overflow: "hidden" }}>
-            {loading && (
+            {/* {loading && (
               <div
                 style={{
                   position: "absolute",
@@ -196,7 +202,7 @@ class StickyHeadTable extends React.Component {
               >
                 <CircularProgress />
               </div>
-            )}
+            )} */}
             <TableContainer sx={{ maxHeight: "100%" }}>
               <Table stickyHeader aria-label="sticky table">
                 <TableHead>
