@@ -257,10 +257,10 @@ class Update extends React.Component {
       employee_code: this.state.employee_code,
       first_name: this.state.first_name,
       last_name: this.state.last_name,
-      birthday: dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
+      birthday: dateFormat.dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
       citizen_id: this.state.citizen_id,
       department_table_uuid: this.state.department_table_uuid,
-      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      startdate: dateFormat.dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
       bureaus_table_uuid: this.state.bureaus_table_uuid,
@@ -371,7 +371,8 @@ class Update extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -394,7 +395,7 @@ class Update extends React.Component {
               </Grid>
               <Grid
                 sx={{
-                  paddingTop: "1rem",
+                  padding: "1rem",
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
@@ -535,9 +536,13 @@ class Update extends React.Component {
                     }
                   /> */}
                   <Calendar
-                    style={{ marginTop: ".5rem" }}
+                    locale="th"
+                    style={{
+                      marginTop: ".5rem",
+                      width: "100%",
+                      height: "3.4rem",
+                    }}
                     margin="normal"
-                    inputStyle={{ width: "60rem", height: "3.45rem" }}
                     required
                     value={new Date(this.state.birthday)}
                     onChange={(e) => {
@@ -650,22 +655,55 @@ class Update extends React.Component {
                     <MenuItem value={3}>พนักงานจ้างตามภารกิจ</MenuItem>
                   </Select>
                 </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>วันที่บรรจุ</label>
-                  <Calendar
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    inputStyle={{ width: "60rem", height: "3.45rem" }}
-                    required
-                    value={new Date(this.state.startdate)}
-                    onChange={(e) => {
-                      this.setState({ startdate: e.target.value });
-                    }}
-                    // showButtonBar
-                    showIcon
-                    dateFormat="dd/mm/yy"
-                  />
-                </Grid>
+                {this.state.employee_type === 1 ? (
+                  <>
+                    <Grid item md={3} sm={6} xs={12}>
+                      <label style={{ textAlign: "left" }}>
+                        วันที่เริ่มบรรจุ
+                      </label>
+                      <Calendar
+                       locale="th"
+                        style={{
+                          marginTop: ".5rem",
+                          width: "100%",
+                          height: "3.4rem",
+                        }}
+                        margin="normal"
+                        required
+                        value={new Date(this.state.startdate)}
+                        onChange={(e) => {
+                          this.setState({ startdate: e.target.value });
+                        }}
+                        // showButtonBar
+                        showIcon
+                        dateFormat="dd/mm/yy"
+                      />
+                    </Grid>
+                  </>
+                ) : (
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>
+                      วันที่เริ่มทำงาน
+                    </label>
+                    <Calendar
+                      locale="th"
+                      style={{
+                        marginTop: ".5rem",
+                        width: "100%",
+                        height: "3.4rem",
+                      }}
+                      margin="normal"
+                      required
+                      value={new Date(this.state.startdate)}
+                      onChange={(e) => {
+                        this.setState({ startdate: e.target.value });
+                      }}
+                      // showButtonBar
+                      showIcon
+                      dateFormat="dd/mm/yy"
+                    />
+                  </Grid>
+                )}
               </Grid>
               <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
                 <Grid item xs={12}>

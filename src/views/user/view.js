@@ -129,7 +129,7 @@ class StickyHeadTable extends React.Component {
                 <TableRow>
                   <TableCell align="center">Username</TableCell>
                   <TableCell align="center">ชื่อ-สกุล</TableCell>
-                  <TableCell align="center">role</TableCell>
+                  <TableCell align="center">ระดับผู้ใช้</TableCell>
                   <TableCell align="center">จัดการ</TableCell>
                 </TableRow>
               </TableHead>

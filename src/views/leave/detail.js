@@ -4,15 +4,15 @@ import { triggerBase64Download } from "react-base64-downloader";
 import {
   Paper,
   Button,
-  Grid,
   IconButton,
-  Divider,
-  Typography,
+  Grid,
   Box,
   Card,
-  TextField,
-  Select,
-  MenuItem,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
 } from "@mui/material";
 import CheckBoxOutlineBlankOutlinedIcon from "@mui/icons-material/CheckBoxOutlineBlankOutlined";
 import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
@@ -35,7 +35,7 @@ import {
   BureausModel,
   PrefixModel,
 } from "../../models";
-import { ContactEmergency } from "@mui/icons-material";
+import { AttachFile, ContactEmergency } from "@mui/icons-material";
 import dateFormat from "../../utils/date-format";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
@@ -63,6 +63,7 @@ class Detail extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      open: false,
     };
   }
 
@@ -120,7 +121,7 @@ class Detail extends React.Component {
           year: year,
           startdate: startdate,
         });
-      console.log('sumSickLeave', sumSickLeave)  
+      console.log("sumSickLeave", sumSickLeave);
       let totalPersonalLeave = sumPersonalLeave;
       let totalSickLeave = sumSickLeave;
       let totalVationLeave = sumVationLeave;
@@ -422,14 +423,22 @@ class Detail extends React.Component {
     }
   };
 
+  handleOpen = () => {
+    this.setState({ open: true });
+  };
+
+  handleClose = () => {
+    this.setState({ open: false });
+  };
+
   render() {
     const { page, rowsPerPage } = this.state;
-    const { leaveDay } = this.state;
     return (
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -441,7 +450,7 @@ class Detail extends React.Component {
             fontSize: "12px",
           }}
         >
-          <Paper sx={{ width: "8.27in", height: "11.69in" }}>
+          <Paper sx={{ width: "8.27in" }}>
             <Box>
               <Card>
                 <Grid
@@ -459,7 +468,7 @@ class Detail extends React.Component {
                         marginTop: "1rem",
                         marginLeft: "1rem",
                         marginRight: "1rem",
-                        fontSize: "20px",
+                        fontSize: "16px",
                         display: "flex",
                         justifyContent: "center",
                       }}
@@ -519,7 +528,7 @@ class Detail extends React.Component {
                   <Grid item md={6} sm={6} xs={12}>
                     <label style={{ textAlign: "left" }}>เรียน </label>
                     <label style={{ textAlign: "left" }}>
-                     ........................................................................
+                      ........................................................................
                     </label>
                   </Grid>
                 </Grid>
@@ -658,6 +667,53 @@ class Detail extends React.Component {
                     >
                       {!this.state.description ? "-" : this.state.description}
                     </label>
+                    {this.state.base64StringFirst ? (
+                      <>
+                        {/* {" "}<AttachFile fontSize="small" /> ดูใบรับรองแพทย์ */}
+                        <Button
+                          variant="text"
+                          onClick={this.handleOpen}
+                          sx={{
+                            fontSize: "12px",
+                            color: "gray",
+                          }}
+                          startIcon={<AttachFile fontSize="small" />}
+                        >
+                          ดูใบรับรองแพทย์
+                        </Button>
+                        <Dialog
+                          open={this.state.open}
+                          onClose={this.handleClose}
+                          aria-labelledby="alert-dialog-title"
+                          aria-describedby="alert-dialog-description"
+                        >
+                          <DialogTitle id="alert-dialog-title">
+                            {"ใบรับรองแพทย์"}
+                          </DialogTitle>
+                          <DialogContent>
+                            <img src={this.state.base64StringFirst} />
+                          </DialogContent>
+                          <DialogActions>
+                            <Button
+                              onClick={() =>
+                                triggerBase64Download(
+                                  this.state.base64StringFirst,
+                                  "ใบรับรองแพทย์"
+                                )
+                              }
+                              color="primary"
+                            >
+                              ดาวน์โหลด
+                            </Button>
+                            <Button onClick={this.handleClose} color="primary">
+                              ปิด
+                            </Button>
+                          </DialogActions>
+                        </Dialog>
+                      </>
+                    ) : (
+                      ""
+                    )}
                   </Grid>
                   <Grid item md={4} sm={4} xs={12}>
                     <label style={{ textAlign: "left" }}>ตั้งแต่วันที่ </label>
@@ -762,7 +818,10 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {this.formattedDate(this.state.latest_startdate).formattedDateLeave}
+                      {
+                        this.formattedDate(this.state.latest_startdate)
+                          .formattedDateLeave
+                      }
                     </label>
                   </Grid>
                   <Grid item md={4} sm={4} xs={12}>
@@ -774,7 +833,10 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {this.formattedDate(this.state.latest_enddate).formattedDateLeave}
+                      {
+                        this.formattedDate(this.state.latest_enddate)
+                          .formattedDateLeave
+                      }
                     </label>
                   </Grid>
                   <Grid item md={4} sm={4} xs={8}>
@@ -941,10 +1003,18 @@ class Detail extends React.Component {
                           justifyContent: "space-between",
                         }}
                       >
-                        <label style={{ width: "20%", textAlign: "center" }}>ประเภทลา</label>
-                        <label style={{ width: "20%", textAlign: "center" }}>ลามาแล้ว</label>
-                        <label style={{ width: "20%", textAlign: "center" }}>ลาครั้งนี้</label>
-                        <label style={{ width: "20%", textAlign: "center" }}>รวมเป็น</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>
+                          ประเภทลา
+                        </label>
+                        <label style={{ width: "20%", textAlign: "center" }}>
+                          ลามาแล้ว
+                        </label>
+                        <label style={{ width: "20%", textAlign: "center" }}>
+                          ลาครั้งนี้
+                        </label>
+                        <label style={{ width: "20%", textAlign: "center" }}>
+                          รวมเป็น
+                        </label>
                       </div>
                       <div
                         style={{
@@ -952,7 +1022,9 @@ class Detail extends React.Component {
                           justifyContent: "space-between",
                         }}
                       >
-                        <label style={{ width: "20%", textAlign: "center" }}>ป่วย</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>
+                          ป่วย
+                        </label>
                         <label style={{ width: "20%", textAlign: "center" }}>
                           {this.state.sumSickLeave} วัน
                         </label>
@@ -974,7 +1046,9 @@ class Detail extends React.Component {
                         justifyContent: "space-between",
                       }}
                     >
-                      <label style={{ width: "20%", textAlign: "center" }}>กิจส่วนตัว</label>
+                      <label style={{ width: "20%", textAlign: "center" }}>
+                        กิจส่วนตัว
+                      </label>
                       <label style={{ width: "20%", textAlign: "center" }}>
                         {this.state.sumPersonalLeave} วัน
                       </label>
@@ -995,7 +1069,9 @@ class Detail extends React.Component {
                         justifyContent: "space-between",
                       }}
                     >
-                      <label style={{ width: "20%", textAlign: "center"}}>พักผ่อน</label>
+                      <label style={{ width: "20%", textAlign: "center" }}>
+                        พักผ่อน
+                      </label>
                       <label style={{ width: "20%", textAlign: "center" }}>
                         {this.state.sumVationLeave} วัน
                       </label>
