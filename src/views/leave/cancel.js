@@ -369,7 +369,8 @@ class Cancel extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >

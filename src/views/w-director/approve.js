@@ -538,7 +538,8 @@ class Detail extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -550,14 +551,12 @@ class Detail extends React.Component {
             fontSize: "12px",
           }}
         >
-          <Paper sx={{ width: "8.27in", height: "11.69in" }}>
+          <Paper sx={{ width: "8.27in" }}>
             <Box>
               <Card>
                 <Grid
                   sx={{
                     paddingTop: "1.5rem",
-                    //   display: "flex",
-                    //   justifyContent: "center",
                   }}
                   container
                   spacing={1}
@@ -568,7 +567,7 @@ class Detail extends React.Component {
                         marginTop: "1rem",
                         marginLeft: "1rem",
                         marginRight: "1rem",
-                        fontSize: "20px",
+                        fontSize: "16px",
                         display: "flex",
                         justifyContent: "center",
                       }}

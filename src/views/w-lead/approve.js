@@ -195,8 +195,6 @@ class Detail extends React.Component {
       let employeeLead = await employee_model.getEmployeeTableById({
         primaryKey: lead_table_uuid,
       })
-      console.log("leave", leave.position_table_uuid);
-      console.log("employeeLead", employeeLead.position_table_uuid);
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -276,7 +274,6 @@ class Detail extends React.Component {
         let district = await district_model.getDistrictDropdownByProvince({
           primaryKey: province_id,
         });
-        console.log(district);
         this.setState({
           district,
         });
@@ -290,7 +287,6 @@ class Detail extends React.Component {
         await sub_district_model.getSubDistrictDropdownByDistrict({
           primaryKey: district_id,
         });
-      console.log(sub_district);
       this.setState({
         sub_district,
       });
@@ -303,7 +299,6 @@ class Detail extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       });
-      console.log(zip_code);
       this.setState({
         zip_code,
       });
@@ -354,7 +349,6 @@ class Detail extends React.Component {
 
   handleRadioLead = async (event) => {
     const leadSelected = event.target.value;
-    console.log("leadSelected", leadSelected);
     try {
       const statusleadapprove =
         await status_model.InitialDataStatusLeadApprove();
@@ -376,7 +370,6 @@ class Detail extends React.Component {
   };
 
   formattedDate = (formatdate) => {
-    console.log('formatdate', formatdate)
     if (!formatdate) {
       return {
         formattedDate: `วันที่ .............. เดือน ............................ พ.ศ. .................`,
@@ -421,7 +414,6 @@ class Detail extends React.Component {
       day_diff: this.state.leaveDay,
       lead_name: lead_table_uuid,
     };
-    console.log("LeaveObject", LeaveObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลงความเห็น",
@@ -474,8 +466,9 @@ class Detail extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
-          padding: "0 30px",
+          marginTop: "3rem",
+          marginBottom: "3rem",
+          padding: "0 30px"
         }}
       >
         <div
@@ -486,14 +479,12 @@ class Detail extends React.Component {
             fontSize: "12px",
           }}
         >
-          <Paper sx={{ width: "8.27in", height: "11.69in" }}>
+          <Paper sx={{ width: "8.27in" }}>
             <Box>
               <Card>
                 <Grid
                   sx={{
                     paddingTop: "1.5rem",
-                    //   display: "flex",
-                    //   justifyContent: "center",
                   }}
                   container
                   spacing={1}
@@ -504,7 +495,7 @@ class Detail extends React.Component {
                         marginTop: "1rem",
                         marginLeft: "1rem",
                         marginRight: "1rem",
-                        fontSize: "20px",
+                        fontSize: "16px",
                         display: "flex",
                         justifyContent: "center",
                       }}

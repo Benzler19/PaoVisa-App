@@ -94,6 +94,7 @@ class Update extends React.Component {
         starttime,
         endtime,
         employee_table_uuid,
+        department_table_uuid,
         first_name,
         last_name,
         description,
@@ -173,6 +174,7 @@ class Update extends React.Component {
         leaveDay,
         totalDayLeave,
         employee_table_uuid,
+        department_table_uuid,
         first_name,
         last_name,
         document_status_table_uuid,
@@ -255,8 +257,8 @@ class Update extends React.Component {
     const LeaveObject = {
       leave_table_uuid: this.state.leave_table_uuid,
       leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
-      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
+      startdate: dateFormat.dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      enddate: dateFormat.dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
       starttime: this.state.starttime,
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
@@ -268,10 +270,7 @@ class Update extends React.Component {
       assignment_table_uuid: this.state.assignment_table_uuid,
       employee_table_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
-      assignment_date: dateFormat.toFormat(
-        this.state.assignment_date,
-        "YYYY-MM-DD"
-      ),
+      assignment_date: dateFormat.dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
       description: this.state.assignment_description,
       leave_table_uuid: this.state.leave_table_uuid,
     };
@@ -443,7 +442,8 @@ class Update extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -881,7 +881,7 @@ class Update extends React.Component {
                       })
                     }
                   /> */}
-                      <Select
+                      {/* <Select
                         style={{ marginTop: ".5rem" }}
                         fullWidth
                         required
@@ -899,7 +899,39 @@ class Update extends React.Component {
                             {option.label}
                           </MenuItem>
                         ))}
-                      </Select>
+                      </Select> */}
+
+                      <Autocomplete
+                        options={this.state.EmployeeDropDown.filter((option) => {
+                          return (
+                            option.department === this.state.department_table_uuid &&
+                            option.value !== this.state.employee_table_uuid
+                          );
+                        })}
+                        getOptionLabel={(option) => option.label}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            // label="Search Employee"
+                            style={{ marginTop: ".5rem" }}
+                            variant="outlined"
+                            fullWidth
+                          />
+                        )}
+                        value={
+                          this.state.EmployeeDropDown.find(
+                            (option) =>
+                              option.value ===
+                              this.state.employee_assignment_uuid
+                          ) || null
+                        }
+                        onChange={(e, newValue) =>
+                          this.setState({
+                            employee_assignment_uuid: newValue?.value || "",
+                          })
+                        }
+                        noOptionsText="ไม่พบบุคลากร"
+                      />
                     </Grid>
                     <Grid item md={3} sm={6} xs={12}>
                       <label style={{ textAlign: "left" }}>วันที่มอบหมาย</label>

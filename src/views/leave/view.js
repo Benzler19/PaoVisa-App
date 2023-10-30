@@ -207,7 +207,8 @@ class StickyHeadTable extends React.Component {
         <div
           className="site-layout"
           style={{
-            margin: "3rem",
+            marginTop: "3rem",
+            marginBottom: "3rem",
             padding: "0 30px",
           }}
         >
@@ -263,16 +264,13 @@ class StickyHeadTable extends React.Component {
                                 {`${row.first_name} ${row.last_name}`}
                               </TableCell>
                               <TableCell align="center">
-                                {dateFormat.toFormat(
-                                  row.startdate,
-                                  "DD-MM-YYYY"
-                                )}
+                              {dateFormat.formattedDate(row.startdate).formattedDateShort}
                               </TableCell>
                               <TableCell align="center">
                                 {row.starttime}
                               </TableCell>
                               <TableCell align="center">
-                                {dateFormat.toFormat(row.enddate, "DD-MM-YYYY")}
+                              {dateFormat.formattedDate(row.enddate).formattedDateShort}
                               </TableCell>
                               <TableCell align="center">
                                 {row.endtime}
@@ -306,10 +304,7 @@ class StickyHeadTable extends React.Component {
                                         }
                                         aria-haspopup="true"
                                         onClick={(event) =>
-                                          this.handleClick(
-                                            event,
-                                            row,
-                                          )
+                                          this.handleClick(event, row)
                                         }
                                       />
                                     </>

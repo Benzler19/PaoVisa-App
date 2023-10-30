@@ -121,7 +121,6 @@ class Detail extends React.Component {
         created_date,
         adminofficer_examine_date,
       } = leave;
-      console.log('lead_name', leave)
       const year = new Date(leave.startdate).getFullYear();
       const { sumVationLeave, sumPersonalLeave, sumSickLeave } =
         await leave_model.initialDataDayOfLeave({
@@ -207,7 +206,6 @@ class Detail extends React.Component {
       let signatureAdminofficer = await attachment_model.getAttachmentTableBySignature({
         ref_uuid: adminofficer_table_uuid,
       })
-      console.log('signatureLead', leave.lead_name)
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -299,7 +297,6 @@ class Detail extends React.Component {
         let district = await district_model.getDistrictDropdownByProvince({
           primaryKey: province_id,
         });
-        console.log(district);
         this.setState({
           district,
         });
@@ -313,7 +310,6 @@ class Detail extends React.Component {
         await sub_district_model.getSubDistrictDropdownByDistrict({
           primaryKey: district_id,
         });
-      console.log(sub_district);
       this.setState({
         sub_district,
       });
@@ -326,7 +322,6 @@ class Detail extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       });
-      console.log(zip_code);
       this.setState({
         zip_code,
       });
@@ -376,7 +371,6 @@ class Detail extends React.Component {
   };
 
   formattedDate = (formatdate) => {
-    console.log('formatdate', formatdate)
     if (!formatdate) {
       const today = new Date();
       const day = today.getDate();
@@ -423,7 +417,6 @@ class Detail extends React.Component {
       director_approve: this.state.director_approve,
       president_approve: this.state.president_approve,
     };
-    console.log("LeaveObject", LeaveObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันการตรวจสอบเอกสาร",
@@ -440,7 +433,6 @@ class Detail extends React.Component {
               statuswaitfromdirector[0].document_status_table_uuid;
             LeaveObject.document_status_table_uuid = document_status_table_uuid;
             const promise1 = leave_model.editLeaveTable(LeaveObject);
-            console.log("promise1", promise1);
             const [res1] = await Promise.all([promise1]);
             //   const { code, error_message, message } = res
             if (res1) {
@@ -483,7 +475,8 @@ class Detail extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginBottom: "3rem",
+          marginTop: "3rem",
           padding: "0 30px",
         }}
       >
@@ -495,7 +488,7 @@ class Detail extends React.Component {
             fontSize: "12px",
           }}
         >
-          <Paper sx={{ width: "8.27in", height: "11.69in" }}>
+          <Paper sx={{ width: "8.27in" }}>
             <Box>
               <Card>
                 <Grid
@@ -513,7 +506,7 @@ class Detail extends React.Component {
                         marginTop: "1rem",
                         marginLeft: "1rem",
                         marginRight: "1rem",
-                        fontSize: "20px",
+                        fontSize: "16px",
                         display: "flex",
                         justifyContent: "center",
                       }}

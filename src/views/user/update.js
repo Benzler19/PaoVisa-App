@@ -2,18 +2,9 @@ import React from "react";
 import Resizer from "react-image-file-resizer";
 import {
   Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TablePagination,
-  TableRow,
+  Autocomplete,
   Button,
   Grid,
-  IconButton,
-  Divider,
-  Typography,
   Box,
   Card,
   TextField,
@@ -138,7 +129,8 @@ class Insert extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -198,23 +190,32 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>บุคลากร</label>
-                  <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.employee_table_uuid || ""}
-                    onChange={(e) =>
-                      this.setState({ employee_table_uuid: e.target.value })
-                    }
-                  >
-                    {this.state.employeeDropdown.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
+                  <Autocomplete
+                        options={this.state.employeeDropdown}
+                        getOptionLabel={(option) => option.label}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            // label="Search Employee"
+                            style={{ marginTop: ".5rem" }}
+                            variant="outlined"
+                            fullWidth
+                          />
+                        )}
+                        value={
+                          this.state.employeeDropdown.find(
+                            (option) =>
+                              option.value ===
+                              this.state.employee_table_uuid
+                          ) || null
+                        }
+                        onChange={(e, newValue) =>
+                          this.setState({
+                            employee_table_uuid: newValue?.value || "",
+                          })
+                        }
+                        noOptionsText="ไม่พบบุคลากร"
+                      />
                 </Grid>
               </Grid>
               <Grid container spacing={1}>

@@ -146,7 +146,11 @@ class StickyHeadTable extends React.Component {
         {/* {loading && <Authoring />} */}
         <div
           className="site-layout"
-          style={{ margin: "3rem", padding: "0 30px" }}
+          style={{
+            marginTop: "3rem",
+            marginBottom: "3rem",
+            padding: "0 30px",
+          }}
         >
           <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
@@ -172,7 +176,7 @@ class StickyHeadTable extends React.Component {
           />
           </Grid>
           <Grid item md={7} sm={6} xs={12}></Grid>
-          <Grid item md={2} sm={6} xs={12} sx={{ textAlign: "right" }}>
+          <Grid item md={2} sm={12} xs={12} sx={{ textAlign: "right" }}>
             <Button
               variant="contained"
               startIcon={<AddIcon />}

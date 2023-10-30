@@ -12,6 +12,7 @@ import {
   Radio,
   RadioGroup,
   FormControlLabel,
+  Autocomplete,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import { FileUpload } from "primereact/fileupload";
@@ -132,6 +133,7 @@ class Insert extends React.Component {
         LeaveTypeDropDown: leavetypeDropDown,
         leave,
         employee_table_uuid,
+        department_table_uuid: employee.department_table_uuid,
         leave_type_table_uuid: "",
         startdate: "",
         enddate: "",
@@ -210,8 +212,11 @@ class Insert extends React.Component {
       : "คุณแน่ใจหรือไม่ ?";
     const LeaveObject = {
       leave_type_table_uuid: this.state.leave_type_table_uuid,
-      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
-      enddate: dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
+      startdate: dateFormat.dateFormat.toFormat(
+        this.state.startdate,
+        "YYYY-MM-DD"
+      ),
+      enddate: dateFormat.dateFormat.toFormat(this.state.enddate, "YYYY-MM-DD"),
       starttime: this.state.starttime,
       endtime: this.state.endtime,
       employee_table_uuid: this.state.employee_table_uuid,
@@ -220,7 +225,10 @@ class Insert extends React.Component {
       day_diff: this.state.leaveDay,
       employee_assignment_uuid: this.state.employee_assignment_uuid,
       assignment_name: this.state.assignment_name,
-      assignment_date: dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
+      assignment_date: dateFormat.dateFormat.toFormat(
+        this.state.assignment_date,
+        "YYYY-MM-DD"
+      ),
       assignment_description: this.state.assignment_description,
       contact_telephone: this.state.contact_telephone,
       contact_email: this.state.contact_email,
@@ -300,7 +308,6 @@ class Insert extends React.Component {
         weekdayCount++;
       }
     }
-    console.log("weekdayCount", weekdayCount);
     var totalDayLeave = sumDayLeave + weekdayCount;
     this.setState({
       leaveDay: weekdayCount,
@@ -360,11 +367,20 @@ class Insert extends React.Component {
   render() {
     const { page, rowsPerPage } = this.state;
     const { selectedValue, leaveDay } = this.state;
+    console.log(
+      "Filtered options:",
+      this.state.EmployeeDropDown.filter(
+        (option) =>
+          option.department === "1da85a8f-ea59-4a06-9916-c1dfa5481223"
+      )
+    );
+    console.log("Department Table UUID:", this.state.department_table_uuid);
     return (
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -772,7 +788,7 @@ class Insert extends React.Component {
                       <label style={{ textAlign: "left" }}>
                         ผู้ได้รับมอบหมายงาน
                       </label>
-                      <Select
+                      {/* <Select
                         style={{ marginTop: ".5rem" }}
                         fullWidth
                         required
@@ -790,27 +806,59 @@ class Insert extends React.Component {
                             {option.label}
                           </MenuItem>
                         ))}
-                      </Select>
+                      </Select> */}
+
+                      <Autocomplete
+                        options={this.state.EmployeeDropDown.filter((option) => {
+                          return (
+                            option.department === this.state.department_table_uuid &&
+                            option.value !== this.state.employee_table_uuid
+                          );
+                        })}
+                        getOptionLabel={(option) => option.label}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            // label="Search Employee"
+                            style={{ marginTop: ".5rem" }}
+                            variant="outlined"
+                            fullWidth
+                          />
+                        )}
+                        value={
+                          this.state.EmployeeDropDown.find(
+                            (option) =>
+                              option.value ===
+                              this.state.employee_assignment_uuid
+                          ) || null
+                        }
+                        onChange={(e, newValue) =>
+                          this.setState({
+                            employee_assignment_uuid: newValue?.value || "",
+                          })
+                        }
+                        noOptionsText="ไม่พบบุคลากร"
+                      />
                       {/* <Autocomplete
-                    style={{ marginTop: ".5rem" }}
-                    disablePortal
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    value={this.state.employee_assignment_uuid}
-                    options={this.state.EmployeeDropDown.map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    getOptionLabel={(option) => option.label}
-                    renderInput={(params) => <TextField {...params} />}
-                    onChange={(e, newValue) =>
-                      this.setState({
-                        employee_assignment_uuid: newValue?.value || "",
-                      })
-                    }
-                  /> */}
+                        style={{ marginTop: ".5rem" }}
+                        disablePortal
+                        margin="normal"
+                        fullWidth
+                        required
+                        id=""
+                        value={this.state.employee_assignment_uuid}
+                        options={this.state.EmployeeDropDown.map((option) => ({
+                          value: option.value,
+                          label: option.label,
+                        }))}
+                        getOptionLabel={(option) => option.label}
+                        renderInput={(params) => <TextField {...params} />}
+                        onChange={(e, newValue) =>
+                          this.setState({
+                            employee_assignment_uuid: newValue?.value || "",
+                          })
+                        }
+                      /> */}
                     </Grid>
                     <Grid item md={3} sm={6} xs={12}>
                       <label style={{ textAlign: "left" }}>วันที่มอบหมาย</label>

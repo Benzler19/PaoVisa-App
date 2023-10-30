@@ -32,6 +32,10 @@ import Divider from "@mui/material/Divider";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import Logout from "@mui/icons-material/Logout";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
+import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
+import DrawIcon from "@mui/icons-material/Draw";
+import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
+import SidebarMenu from "./Sidebar";
 import { Link } from "react-router-dom";
 import { AttachmentModel } from "../models";
 const attachment_model = new AttachmentModel();
@@ -39,12 +43,10 @@ const attachment_model = new AttachmentModel();
 const pages = [
   "หน้าหลัก",
   "ข้อมูลส่วนตัว",
-  "ปฏิทินการประชุม",
+  "ลายเซ็น",
   "การลา",
-  "การลงมติ",
-  "อนุมัติยานพาหนะ",
-  "การทำงาน",
-  "ติดต่อเจ้าหน้าที่",
+  "การมอบหมายงาน",
+  "การติดต่อ",
 ];
 const iconMap = {
   Products: <HomeIcon />,
@@ -139,55 +141,27 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                   />
                 </CardContent>
               </Box>
-              <CardContent  style={{
+              <CardContent
+                style={{
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "center",
                   alignItems: "center",
                   height: "100%",
-                }}>
+                }}
+              >
                 <Typography style={{ color: "#FB7CA9" }}>
                   องค์การบริหารส่วนจังหวัดนครราชสีมา
                 </Typography>
               </CardContent>
             </Card>
 
-            <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
-              <IconButton
-                size="large"
-                aria-label="account of current user"
-                aria-controls="menu-appbar"
-                aria-haspopup="true"
-                onClick={handleOpenNavMenu}
-                color="inherit"
-              >
-                <MenuIcon />
-              </IconButton>
-              <Menu
-                id="menu-appbar"
-                anchorEl={anchorElNav}
-                anchorOrigin={{
-                  vertical: "bottom",
-                  horizontal: "left",
-                }}
-                keepMounted
-                transformOrigin={{
-                  vertical: "top",
-                  horizontal: "left",
-                }}
-                open={Boolean(anchorElNav)}
-                onClose={handleCloseNavMenu}
-                sx={{
-                  display: { xs: "block", md: "none" },
-                }}
-              >
-                {pages.map((page) => (
-                  <MenuItem key={page} onClick={handleCloseNavMenu}>
-                    <Typography textAlign="center">{page}</Typography>
-                  </MenuItem>
-                ))}
-              </Menu>
-            </Box>
+            <SidebarMenu
+              pages={pages}
+              anchorElNav={anchorElNav}
+              handleCloseNavMenu={handleCloseNavMenu}
+              handleOpenNavMenu={handleOpenNavMenu}
+            />
             {/* <AdbIcon sx={{ display: { xs: "flex", md: "none" }, mr: 1 }} />
           <Typography
             variant="h5"
@@ -247,7 +221,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
               >
                 <span style={{ marginTop: "auto" }}>ข้อมูลส่วนตัว</span>
               </Button>
-              <Button
+              {/* <Button
                 sx={{
                   flexGrow: 1,
                   my: 0,
@@ -259,6 +233,23 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 fullWidth
               >
                 <span style={{ marginTop: "auto" }}>ปฏิทินการประชุม</span>
+              </Button> */}
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+                fullWidth
+                startIcon={<DrawIcon />}
+                component={Link}
+                to={`/employee/signature/${employee_table_uuid}`}
+              >
+                ลายเซ็น
               </Button>
               <Button
                 sx={{
@@ -303,7 +294,11 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                     <Typography textAlign="center">สำหรับบุคคลากร</Typography>
                   </MenuItem>,
                   role_code === "R06" || role_code === "R01" ? (
-                    <MenuItem component={Link} to="/w-adminofficer" key="adminofficer">
+                    <MenuItem
+                      component={Link}
+                      to="/w-adminofficer"
+                      key="adminofficer"
+                    >
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
@@ -333,7 +328,11 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                     </MenuItem>
                   ) : null,
                   role_code === "R02" || role_code === "R01" ? (
-                    <MenuItem component={Link} to="/w-president" key="president">
+                    <MenuItem
+                      component={Link}
+                      to="/w-president"
+                      key="president"
+                    >
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
@@ -343,6 +342,21 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 ]}
               </Menu>
               <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                startIcon={<AssignmentIndIcon />}
+                fullWidth
+                href="/assignment"
+              >
+                <span style={{ marginTop: "auto" }}>การมอบหมายงาน</span>
+              </Button>
+
+              {/* <Button
                 sx={{
                   flexGrow: 1,
                   my: 0,
@@ -380,8 +394,8 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 startIcon={<WorkIcon />}
               >
                 การทำงาน
-              </Button>
-              <Button
+              </Button> */}
+              {/* <Button
                 sx={{
                   flexGrow: 1,
                   my: 0,
@@ -393,10 +407,40 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 startIcon={<ContactPhoneIcon />}
               >
                 ติดต่อเจ้าหน้าที่
+              </Button> */}
+              <Button
+                sx={{
+                  flexGrow: 1,
+                  my: 0,
+                  color: "white",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                startIcon={<ContactPhoneIcon />}
+                fullWidth
+                href="/contact"
+              >
+                <span style={{ marginTop: "auto" }}>การติดต่อ</span>
               </Button>
+              {role_code === "R01" && (
+                <Button
+                  sx={{
+                    flexGrow: 1,
+                    my: 0,
+                    color: "white",
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                  startIcon={<ManageAccountsIcon />}
+                  fullWidth
+                  href="/user"
+                >
+                  <span style={{ marginTop: "auto" }}>จัดการผู้ใช้</span>
+                </Button>
+              )}
             </Box>
 
-            <Box sx={{ flexGrow: 0 }}>
+            <Box sx={{ flexGrow: 0}}>
               <Tooltip title="Open settings">
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                   <Avatar
@@ -407,8 +451,9 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 </IconButton>
               </Tooltip>
               <Menu
-                sx={{ mt: "45px" }}
+                sx={{ mt: "45px" }} 
                 id="menu-appbar"
+                PaperProps={{ style: { width: 200 } }}  
                 anchorEl={anchorElUser}
                 anchorOrigin={{
                   vertical: "top",
