@@ -70,7 +70,7 @@ class StickyHeadTable extends React.Component {
       let assignment = await assignment_model.getAssignmentTableByEmployee({
         primaryKey: employee_table_uuid,
       });
-      console.log('accept', assignment.accept)
+      console.log("accept", assignment.accept);
       let employeeDropdown = await employee_model.getEmployeeDropDown();
       this.setState({
         leave,
@@ -201,10 +201,10 @@ class StickyHeadTable extends React.Component {
                               } `}
                             </TableCell>
                             <TableCell align="center">
-                              {dateFormat.toFormat(
-                                row.assignment_date,
-                                "DD/MM/YYYY"
-                              )}
+                              {
+                                dateFormat.formattedDate(row.assignment_date)
+                                  .formattedDateShort
+                              }
                             </TableCell>
                             <TableCell align="center">
                               {row.assignment_name}

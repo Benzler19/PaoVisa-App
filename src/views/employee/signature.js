@@ -105,14 +105,25 @@ class Insert extends React.Component {
     );
   };
 
+  // handleSignatureEnd = () => {
+  //   const sigCanvas = this.sigCanvas.current;
+  //   sigCanvas.willReadFrequently = true;
+  //   const signatureImage = sigCanvas.getTrimmedCanvas().toDataURL("image/png");
+  //   this.resizeFile(signatureImage);
+  //   // this.setState({
+  //   //   signatureImage,
+  //   // });
+  // };
+
   handleSignatureEnd = () => {
-    const canvas = this.sigCanvas.current;
-    canvas.willReadFrequently = true;
-    const signatureImage = canvas.getTrimmedCanvas().toDataURL("image/png");
-    this.resizeFile(signatureImage);
-    // this.setState({
-    //   signatureImage,
-    // });
+    const canvas = this.sigCanvas.current.getCanvas();
+    if (canvas) {
+      canvas.willReadFrequently = true;
+      const signatureImage = canvas.toDataURL('image/png');
+      this.resizeFile(signatureImage);
+    } else {
+      console.error('Canvas element not found.');
+    }
   };
 
   clearSignature = () => {
@@ -165,7 +176,8 @@ class Insert extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -179,7 +191,7 @@ class Insert extends React.Component {
                     style={{
                       marginTop: "1rem",
                       marginLeft: "1rem",
-                      fontSize: "20px",
+                      fontSize: "16px",
                     }}
                   >
                     เพิ่มลายเซ็น
@@ -191,27 +203,31 @@ class Insert extends React.Component {
                   {this.state.signatureBase64 && (
                     <>
                       <img
-                        style={{ marginTop: "1rem", maxWidth: "100%", height: "auto" }}
+                        style={{
+                          marginTop: "1rem",
+                          maxWidth: "100%",
+                          height: "auto",
+                        }}
                         src={this.state.signatureBase64}
                         // width="500rem"
                         // height="200rem"
                       />
                       <Grid item xs={12}>
-                      <Button
-                        // fullWidth
-                        color="secondary"
-                        variant="outlined"
-                        startIcon={<FileDownloadIcon />}
-                        sx={{ margin: 2 }}
-                        onClick={() =>
-                          triggerBase64Download(
-                            this.state.signatureBase64,
-                            "ลายเซ็น"
-                          )
-                        }
-                      >
-                        ดาวน์โหลด
-                      </Button>
+                        <Button
+                          // fullWidth
+                          color="secondary"
+                          variant="outlined"
+                          startIcon={<FileDownloadIcon />}
+                          sx={{ margin: 2 }}
+                          onClick={() =>
+                            triggerBase64Download(
+                              this.state.signatureBase64,
+                              "ลายเซ็น"
+                            )
+                          }
+                        >
+                          ดาวน์โหลด
+                        </Button>
                       </Grid>
                     </>
                   )}
@@ -225,7 +241,6 @@ class Insert extends React.Component {
                       style: { border: "1px solid pink" },
                     }}
                     onEnd={this.handleSignatureEnd}
-                  
                   />
                   <Button
                     color="primary"

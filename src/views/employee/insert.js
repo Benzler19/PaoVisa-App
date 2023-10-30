@@ -178,10 +178,10 @@ class Insert extends React.Component {
       employee_code: this.state.employee_code,
       first_name: this.state.first_name,
       last_name: this.state.last_name,
-      birthday: dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
+      birthday: dateFormat.dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
       citizen_id: this.state.citizen_id,
       department_table_uuid: this.state.department_table_uuid,
-      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      startdate: dateFormat.dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       employee_type: this.state.employee_type,
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
@@ -259,21 +259,6 @@ class Insert extends React.Component {
       );
     });
 
-  handleSignatureEnd = () => {
-    const signatureImage = this.sigCanvas.current
-      .getTrimmedCanvas()
-      .toDataURL("image/png");
-    console.log("Signature image:", signatureImage);
-    this.setState({
-      signatureImage,
-    });
-  };
-
-  clearSignature = () => {
-    // this.setState({sigCanvas: this.state.sigCanvas.current.clear()});
-    this.sigCanvas.current.clear();
-  };
-
   render() {
     const { page, rowsPerPage } = this.state;
 
@@ -281,7 +266,8 @@ class Insert extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -295,7 +281,7 @@ class Insert extends React.Component {
                     style={{
                       marginTop: "1rem",
                       marginLeft: "1rem",
-                      fontSize: "20px",
+                      fontSize: "16px",
                     }}
                   >
                     เพิ่มข้อมูลพนักงาน
@@ -304,7 +290,7 @@ class Insert extends React.Component {
               </Grid>
               <Grid
                 sx={{
-                  paddingTop: "1rem",
+                  padding: "1rem",
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
@@ -339,7 +325,7 @@ class Insert extends React.Component {
                   <Button
                     fullWidth
                     margin="normal"
-                    style={{ marginTop: ".5rem" }}
+                    style={{ marginTop: ".5rem"}}
                     color="secondary"
                     variant="outlined"
                     startIcon={<CloudUploadOutlinedIcon />}
@@ -559,6 +545,7 @@ class Insert extends React.Component {
                         วันที่เริ่มบรรจุ
                       </label>
                       <Calendar
+                       locale="th"
                         style={{
                           marginTop: ".5rem",
                           width: "100%",

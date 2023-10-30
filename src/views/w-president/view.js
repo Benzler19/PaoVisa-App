@@ -19,6 +19,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import { LeaveModel, AssignmentModel } from "../../models";
+import dateFormat from "../../utils/date-format";
 const leave_model = new LeaveModel();
 
 function createData(name, code, population, size) {
@@ -68,7 +69,8 @@ class StickyHeadTable extends React.Component {
       <div
         className="site-layout"
         style={{
-          margin: "3rem",
+          marginTop: "3rem",
+          marginBottom: "3rem",
           padding: "0 30px",
         }}
       >
@@ -106,12 +108,12 @@ class StickyHeadTable extends React.Component {
                               {`${row.first_name} ${row.last_name}`}
                             </TableCell>
                             <TableCell align="center">
-                              {row.startdate}
+                            {dateFormat.formattedDate(row.startdate).formattedDateShort}
                             </TableCell>
                             <TableCell align="center">
                               {row.starttime}
                             </TableCell>
-                            <TableCell align="center">{row.enddate}</TableCell>
+                            <TableCell align="center"> {dateFormat.formattedDate(row.enddate).formattedDateShort}</TableCell>
                             <TableCell align="center">{row.endtime}</TableCell>
                             <TableCell align="center">
                               {row.leave_type}
