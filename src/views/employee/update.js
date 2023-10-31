@@ -389,12 +389,31 @@ class Update extends React.Component {
     try {
       if (liff.isLoggedIn()) {
         console.log("success");
-        let profile = await liff.getProfile();
-        this.setState({
-          userLineID: profile.userId,
-          email: profile.email,
-        });
-        console.log('userLineID', this.state.userLineID)
+        // let profile = await liff.getProfile();
+        // this.setState({
+        //   userLineID: profile.userId,
+        //   email: liff.getDecodedIDToken().email;
+        // });
+        liff.getProfile().then(profile => {
+          const userProfile = profile.userId;
+          const displayName = profile.displayName;
+          const statusMessage = profile.statusMessage;
+          const pictureUrl = profile.pictureUrl;
+          const email = liff.getDecodedIDToken().email; 
+          this.setState({
+            userProfile,
+            displayName,
+            statusMessage,
+            pictureUrl,
+            email
+          });
+        }).catch(
+            err => console.error(err)
+          );
+         
+        console.log('email', this.state.userProfile)
+        console.log('displayName', this.state.displayName)
+        console.log('pictureUrl', this.state.pictureUrl)
         console.log('email', this.state.email)
         const LineObject = {
           line_table_uuid: this.state.line_table_uuid,
@@ -402,9 +421,7 @@ class Update extends React.Component {
           email: this.state.email,
           ref_uuid: this.state.user_table_uuid,
         };
-        console.log("LineObject", LineObject).then(
-          ({ value }) =>
-            value &&
+        console.log("LineObject", LineObject)
             this.setState({ loading: true }, async () => {
               try {
                 const promise1 = line_model.editLineTable(LineObject);
@@ -413,7 +430,6 @@ class Update extends React.Component {
                 console.log(err);
               }
             })
-        );
       } else {
         liff.login();
       }
