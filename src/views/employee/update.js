@@ -11,6 +11,7 @@ import {
   MenuItem,
   Avatar,
 } from "@mui/material";
+import liff from "@line/liff";
 import { Calendar } from "primereact/calendar";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -28,6 +29,7 @@ import {
   AddressModel,
   AttachmentModel,
   DepartmentModel,
+  LineModel,
 } from "../../models";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
@@ -43,6 +45,9 @@ const sub_district_model = new SubDistrictModel();
 const province_model = new ProvinceModel();
 const attachment_model = new AttachmentModel();
 const department_model = new DepartmentModel();
+const line_model = new LineModel();
+let user_local = localStorage.getItem("session-user");
+const { user_table_uuid } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -134,8 +139,11 @@ class Update extends React.Component {
       let attachment = await attachment_model.getAttachmentTableByProfile({
         ref_uuid: code,
       });
-      console.log("attachment", attachment);
       const { attachment_table_uuid, ref_uuid, ref_type } = attachment;
+      let line = await line_model.getLineTableById({
+        primaryKey: user_table_uuid,
+      })
+      console.log('line', line)
       this.setState({
         employee,
         contact,
@@ -173,6 +181,9 @@ class Update extends React.Component {
         ref_type,
         departmentDropdown,
         positionDropdown,
+        line_table_uuid: line.line_table_uuid,
+        userLineID: line.user_id,
+        email: line.email,
       });
     });
 
@@ -257,10 +268,16 @@ class Update extends React.Component {
       employee_code: this.state.employee_code,
       first_name: this.state.first_name,
       last_name: this.state.last_name,
-      birthday: dateFormat.dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
+      birthday: dateFormat.dateFormat.toFormat(
+        this.state.birthday,
+        "YYYY-MM-DD"
+      ),
       citizen_id: this.state.citizen_id,
       department_table_uuid: this.state.department_table_uuid,
-      startdate: dateFormat.dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      startdate: dateFormat.dateFormat.toFormat(
+        this.state.startdate,
+        "YYYY-MM-DD"
+      ),
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
       bureaus_table_uuid: this.state.bureaus_table_uuid,
@@ -363,6 +380,47 @@ class Update extends React.Component {
         "base64"
       );
     });
+
+  signInWithLine = async () => {
+    await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
+      throw err;
+    });
+    // liff.init({ liffId: "2000650758-3gOj5wMZ" });
+    try {
+      if (liff.isLoggedIn()) {
+        console.log("success");
+        let profile = await liff.getProfile();
+        this.setState({
+          userLineID: profile.userId,
+          email: profile.email,
+        });
+        console.log('userLineID', this.state.userLineID)
+        console.log('email', this.state.email)
+        const LineObject = {
+          line_table_uuid: this.state.line_table_uuid,
+          user_id: this.state.userLineID,
+          email: this.state.email,
+          ref_uuid: this.state.user_table_uuid,
+        };
+        console.log("LineObject", LineObject).then(
+          ({ value }) =>
+            value &&
+            this.setState({ loading: true }, async () => {
+              try {
+                const promise1 = line_model.editLineTable(LineObject);
+                // const [res1] = await Promise.all([promise1]);
+              } catch (err) {
+                console.log(err);
+              }
+            })
+        );
+      } else {
+        liff.login();
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   render() {
     const { page, rowsPerPage } = this.state;
@@ -662,7 +720,7 @@ class Update extends React.Component {
                         วันที่เริ่มบรรจุ
                       </label>
                       <Calendar
-                       locale="th"
+                        locale="th"
                         style={{
                           marginTop: ".5rem",
                           width: "100%",
@@ -857,6 +915,66 @@ class Update extends React.Component {
                     onChange={(e) =>
                       this.setState({ contact_email: e.target.value })
                     }
+                  />
+                </Grid>
+              </Grid>
+              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                <Grid item xs={12}>
+                  <label
+                    style={{
+                      marginTop: "1rem",
+                      marginLeft: "1rem",
+                      fontSize: "20px",
+                    }}
+                  >
+                    เพิ่ม LINE
+                  </label>
+                </Grid>
+              </Grid>
+              <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                <Grid item md={3} sm={6} xs={12}>
+                  <Button
+                    fullWidth
+                    color="success"
+                    type="submit"
+                    variant="contained"
+                    // endIcon={<SendIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={this.signInWithLine}
+                  >
+                    Login
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>email</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.email}
+                    // onChange={(e) =>
+                    //   this.setState({ name: e.target.value })
+                    // }
+                    disabled
+                  />
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>userid</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.userLineID}
+                    // onChange={(e) =>
+                    //   this.setState({ name: e.target.value })
+                    // }
+                    disabled
                   />
                 </Grid>
               </Grid>
