@@ -38,11 +38,13 @@ const SocialAuth = () => {
   const signInWithLine = async () => {
     try {
       if(liff.isLoggedIn()) {
+        console.log('success')
         let profile = await liff.getProfile();
         console.log('profile', profile.userId);
         console.log('name', profile.displayName)
       } else {
         liff.login();
+        console.log('login')
       }
     } catch (err) {
       console.log(err);
