@@ -384,10 +384,11 @@ class Update extends React.Component {
   signInWithLine = async () => {
     liff.init({ liffId: "2000650758-3gOj5wMZ" }).then(() => {
       if (liff.isLoggedIn()) {
+        console.log('success')       
         const accessToken = liff.getAccessToken();
         console.log("accessToken", accessToken);
         if (accessToken) {
-          fetch("https://pao-visa-api.vercel.app/api/lineTable", {
+          fetch("https://pao-visa-api.vercel.app/api/lineTable/verifyAccessToken", {
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${accessToken}`,
@@ -395,6 +396,7 @@ class Update extends React.Component {
           });
         }       
       } else {
+        console.log("pls login");
         liff.login();
       }
     });
