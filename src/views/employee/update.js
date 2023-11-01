@@ -387,7 +387,7 @@ class Update extends React.Component {
         const accessToken = liff.getAccessToken();
         console.log("accessToken", accessToken);
         if (accessToken) {
-          fetch("http://localhost:5005/api/lineTable", {
+          fetch("https://pao-visa-api.vercel.app/api/lineTable", {
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${accessToken}`,
