@@ -388,22 +388,29 @@ class Update extends React.Component {
     try {
       if (liff.isLoggedIn()) {
         console.log("success");
-        const accessToken = liff.getAccessToken();
-        console.log("accessToken", accessToken);
-        if (accessToken) {
-          console.log('send accessToken to backend')
-          fetch(
-            "https://pao-visa-api.vercel.app/api/lineTable/verifyAccessToken",
-            {
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${accessToken}`,
-              },
+        // const accessToken = liff.getAccessToken();
+        // console.log("accessToken", accessToken);
+        liff.getAccessToken()
+          .then((accessToken) => {
+            console.log("got accessToken", accessToken);
+            if (accessToken) {
+              console.log("accessToken send to backend");
+              fetch(
+                "https://pao-visa-api.vercel.app/api/lineTable/verifyAccessToken",
+                {
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${accessToken}`,
+                  },
+                }
+              );
+            } else {
+              console.error("Access token is not available");
             }
-          );
-        } else {
-          console.error("Access token is not available");
-        }
+          })
+          .catch((err) => {
+            console.error(err);
+          });
       } else {
         console.log("pls login");
         liff.login();
