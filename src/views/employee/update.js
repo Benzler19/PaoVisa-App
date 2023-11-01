@@ -140,10 +140,10 @@ class Update extends React.Component {
         ref_uuid: code,
       });
       const { attachment_table_uuid, ref_uuid, ref_type } = attachment;
-      let line = await line_model.getLineTableById({
-        primaryKey: user_table_uuid,
-      })
-      console.log('line', line)
+      // let line = await line_model.getLineTableById({
+      //   primaryKey: user_table_uuid,
+      // });
+      // console.log("line", line);
       this.setState({
         employee,
         contact,
@@ -181,9 +181,9 @@ class Update extends React.Component {
         ref_type,
         departmentDropdown,
         positionDropdown,
-        line_table_uuid: line.line_table_uuid,
-        userLineID: line.user_id,
-        email: line.email,
+        // line_table_uuid: line.line_table_uuid,
+        // userLineID: line.user_id,
+        // email: line.email,
       });
     });
 
@@ -382,60 +382,22 @@ class Update extends React.Component {
     });
 
   signInWithLine = async () => {
-    await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
-      throw err;
-    });
-    // liff.init({ liffId: "2000650758-3gOj5wMZ" });
-    try {
+    liff.init({ liffId: "2000650758-3gOj5wMZ" }).then(() => {
       if (liff.isLoggedIn()) {
-        console.log("success");
-        // let profile = await liff.getProfile();
-        // this.setState({
-        //   userLineID: profile.userId,
-        //   email: liff.getDecodedIDToken().email;
-        // });
-        liff.getProfile().then(profile => {
-          const userProfile = profile.userId;
-          const displayName = profile.displayName;
-          const statusMessage = profile.statusMessage;
-          const pictureUrl = profile.pictureUrl;
-          const email = liff.getDecodedIDToken().email; 
-          this.setState({
-            userProfile,
-            displayName,
-            statusMessage,
-            pictureUrl,
-            email
+        const accessToken = liff.getAccessToken();
+        if (accessToken) {
+          fetch("http://localhost:5005/api/lineTable", {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${accessToken}`,
+            },
           });
-        }).catch(
-            err => console.error(err)
-          );
-         
-        console.log('email', this.state.userProfile)
-        console.log('displayName', this.state.displayName)
-        console.log('pictureUrl', this.state.pictureUrl)
-        console.log('email', this.state.email)
-        const LineObject = {
-          line_table_uuid: this.state.line_table_uuid,
-          user_id: this.state.userLineID,
-          email: this.state.email,
-          ref_uuid: this.state.user_table_uuid,
-        };
-        console.log("LineObject", LineObject)
-            this.setState({ loading: true }, async () => {
-              try {
-                const promise1 = line_model.editLineTable(LineObject);
-                // const [res1] = await Promise.all([promise1]);
-              } catch (err) {
-                console.log(err);
-              }
-            })
+        }
+        console.log("accessToken", accessToken);
       } else {
         liff.login();
       }
-    } catch (err) {
-      console.log(err);
-    }
+    });
   };
 
   render() {
@@ -961,7 +923,7 @@ class Update extends React.Component {
                     Login
                   </Button>
                 </Grid>
-                <Grid item md={3} sm={6} xs={12}>
+                {/* <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>email</label>
                   <TextField
                     style={{ marginTop: ".5rem" }}
@@ -992,7 +954,7 @@ class Update extends React.Component {
                     // }
                     disabled
                   />
-                </Grid>
+                </Grid> */}
               </Grid>
 
               <Grid container spacing={1}>
