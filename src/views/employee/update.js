@@ -381,6 +381,45 @@ class Update extends React.Component {
       );
     });
 
+  // signInWithLine = async () => {
+  //   await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
+  //     throw err;
+  //   });
+  //   try {
+  //     if (liff.isLoggedIn()) {
+  //       console.log("success");
+  //       // const accessToken = liff.getAccessToken();
+  //       // console.log("accessToken", accessToken);
+  //       liff.getAccessToken()
+  //         .then((accessToken) => {
+  //           console.log("got accessToken", accessToken);
+  //           if (accessToken) {
+  //             console.log("accessToken send to backend");
+  //             fetch(
+  //               "https://pao-visa-api.vercel.app/api/lineTable/verifyAccessToken",
+  //               {
+  //                 headers: {
+  //                   "Content-Type": "application/json",
+  //                   Authorization: `Bearer ${accessToken}`,
+  //                 },
+  //               }
+  //             );
+  //           } else {
+  //             console.error("Access token is not available");
+  //           }
+  //         })
+  //         .catch((err) => {
+  //           console.error(err);
+  //         });
+  //     } else {
+  //       console.log("pls login");
+  //       liff.login();
+  //     }
+  //   } catch (err) {
+  //     console.log(err);
+  //   }
+  // };
+
   signInWithLine = async () => {
     await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
       throw err;
@@ -388,31 +427,25 @@ class Update extends React.Component {
     try {
       if (liff.isLoggedIn()) {
         console.log("success");
-        // const accessToken = liff.getAccessToken();
-        // console.log("accessToken", accessToken);
-        liff.getAccessToken()
-          .then((accessToken) => {
-            console.log("got accessToken", accessToken);
-            if (accessToken) {
-              console.log("accessToken send to backend");
-              fetch(
-                "https://pao-visa-api.vercel.app/api/lineTable/verifyAccessToken",
-                {
-                  headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${accessToken}`,
-                  },
-                }
-              );
-            } else {
-              console.error("Access token is not available");
-            }
+        // let profile = await liff.getProfile();
+        // this.setState({
+        //   userLineID: profile.userId,
+        //   email: liff.getDecodedIDToken().email;
+        // });
+        liff
+          .getProfile()
+          .then((profile) => {
+            const userProfile = profile.userId;
+            const email = liff.getDecodedIDToken().email;
+            this.setState({
+              userProfile,
+              email,
+            });
           })
-          .catch((err) => {
-            console.error(err);
-          });
+          .catch((err) => console.error(err));
+        console.log("id", this.state.userProfile);
+        console.log("email", this.state.email);
       } else {
-        console.log("pls login");
         liff.login();
       }
     } catch (err) {
