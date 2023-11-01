@@ -382,24 +382,34 @@ class Update extends React.Component {
     });
 
   signInWithLine = async () => {
-    liff.init({ liffId: "2000650758-3gOj5wMZ" }).then(() => {
-      if (liff.isLoggedIn()) {
-        console.log('success')       
-        const accessToken = liff.getAccessToken();
-        console.log("accessToken", accessToken);
-        if (accessToken) {
-          fetch("https://pao-visa-api.vercel.app/api/lineTable/verifyAccessToken", {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${accessToken}`,
-            },
-          });
-        }       
-      } else {
-        console.log("pls login");
-        liff.login();
-      }
-    });
+    liff
+      .init({ liffId: "2000650758-3gOj5wMZ" })
+      .then(() => {
+        if (liff.isLoggedIn()) {
+          console.log("success");
+          const accessToken = liff.getAccessToken();
+          console.log("accessToken", accessToken);
+          if (accessToken) {
+            fetch(
+              "https://pao-visa-api.vercel.app/api/lineTable/verifyAccessToken",
+              {
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${accessToken}`,
+                },
+              }
+            );
+          } else {
+            console.error("Access token is not available");
+          }
+        } else {
+          console.log("pls login");
+          liff.login();
+        }
+      })
+      .catch((error) => {
+        console.error("LIFF initialization failed:", error);
+      });
   };
 
   render() {
