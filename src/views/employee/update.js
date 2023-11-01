@@ -385,6 +385,7 @@ class Update extends React.Component {
     liff.init({ liffId: "2000650758-3gOj5wMZ" }).then(() => {
       if (liff.isLoggedIn()) {
         const accessToken = liff.getAccessToken();
+        console.log("accessToken", accessToken);
         if (accessToken) {
           fetch("http://localhost:5005/api/lineTable", {
             headers: {
@@ -392,8 +393,7 @@ class Update extends React.Component {
               Authorization: `Bearer ${accessToken}`,
             },
           });
-        }
-        console.log("accessToken", accessToken);
+        }       
       } else {
         liff.login();
       }
