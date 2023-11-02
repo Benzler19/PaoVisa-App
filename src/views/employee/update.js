@@ -182,7 +182,7 @@ class Update extends React.Component {
         departmentDropdown,
         positionDropdown,
         line_table_uuid: line.line_table_uuid,
-        userLineID: line.user_id,
+        user_id: line.user_id,
         email: line.email,
         access_token: line.access_token,
       });
@@ -446,12 +446,12 @@ class Update extends React.Component {
                 console.log('LineObject', LineObject)
                 this.setState(
                   {
-                    userProfile,
+                    user_id: userProfile ,
                     email,
-                    accessToken
+                    access_token: accessToken
                   },
                   () => {
-                    console.log("id", this.state.userProfile);
+                    console.log("id", this.state.user_id);
                     console.log("email", this.state.email);
                     console.log("access_token", this.state.access_token);
                     this.setState({ loading: true }, async () => {
@@ -472,6 +472,7 @@ class Update extends React.Component {
             console.error(err);
           });
       } else {
+        console.log("pls login");
         liff.login();
       }
     } catch (err) {
@@ -1027,7 +1028,7 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.userProfile}
+                    value={this.state.user_id}
                     // onChange={(e) =>
                     //   this.setState({ name: e.target.value })
                     // }
