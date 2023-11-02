@@ -140,10 +140,10 @@ class Update extends React.Component {
         ref_uuid: code,
       });
       const { attachment_table_uuid, ref_uuid, ref_type } = attachment;
-      // let line = await line_model.getLineTableById({
-      //   primaryKey: user_table_uuid,
-      // });
-      // console.log("line", line);
+      let line = await line_model.getLineTableById({
+        primaryKey: user_table_uuid,
+      });
+      console.log("line", line);
       this.setState({
         employee,
         contact,
@@ -181,9 +181,10 @@ class Update extends React.Component {
         ref_type,
         departmentDropdown,
         positionDropdown,
-        // line_table_uuid: line.line_table_uuid,
-        // userLineID: line.user_id,
-        // email: line.email,
+        line_table_uuid: line.line_table_uuid,
+        userLineID: line.user_id,
+        email: line.email,
+        access_token: line.access_token,
       });
     });
 
@@ -426,25 +427,50 @@ class Update extends React.Component {
     });
     try {
       if (liff.isLoggedIn()) {
-        console.log("success");
-        // let profile = await liff.getProfile();
-        // this.setState({
-        //   userLineID: profile.userId,
-        //   email: liff.getDecodedIDToken().email;
-        // });
         liff
-          .getProfile()
-          .then((profile) => {
-            const userProfile = profile.userId;
-            const email = liff.getDecodedIDToken().email;
-            this.setState({
-              userProfile,
-              email,
-            });
+          .getAccessToken()
+          .then((accessToken) => {
+            liff
+              .getProfile()
+              .then((profile) => {
+                const userProfile = profile.userId;
+                const email = liff.getDecodedIDToken().email;
+
+                const LineObject = {
+                  line_table_uuid: this.state.line_table_uuid,
+                  user_id: userProfile,
+                  email,
+                  user_table_uuid: user_table_uuid,
+                  access_token: accessToken,
+                };
+                console.log('LineObject', LineObject)
+                this.setState(
+                  {
+                    userProfile,
+                    email,
+                    accessToken
+                  },
+                  () => {
+                    console.log("id", this.state.userProfile);
+                    console.log("email", this.state.email);
+                    console.log("access_token", this.state.access_token);
+                    this.setState({ loading: true }, async () => {
+                      try {
+                        const promise1 = line_model.editLineTable(LineObject);
+                      } catch (err) {
+                        console.error(err);
+                      }
+                    });
+                  }
+                );
+              })
+              .catch((err) => {
+                console.error(err);
+              });
           })
-          .catch((err) => console.error(err));
-        console.log("id", this.state.userProfile);
-        console.log("email", this.state.email);
+          .catch((err) => {
+            console.error(err);
+          });
       } else {
         liff.login();
       }
@@ -976,7 +1002,7 @@ class Update extends React.Component {
                     Login
                   </Button>
                 </Grid>
-                {/* <Grid item md={3} sm={6} xs={12}>
+                <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>email</label>
                   <TextField
                     style={{ marginTop: ".5rem" }}
@@ -1001,13 +1027,29 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.userLineID}
+                    value={this.state.userProfile}
                     // onChange={(e) =>
                     //   this.setState({ name: e.target.value })
                     // }
                     disabled
                   />
-                </Grid> */}
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>accesstoken</label>
+                  <TextField
+                    style={{ marginTop: ".5rem" }}
+                    margin="normal"
+                    fullWidth
+                    required
+                    id=""
+                    name=""
+                    value={this.state.access_token}
+                    // onChange={(e) =>
+                    //   this.setState({ name: e.target.value })
+                    // }
+                    disabled
+                  />
+                </Grid>
               </Grid>
 
               <Grid container spacing={1}>
