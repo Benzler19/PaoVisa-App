@@ -520,6 +520,7 @@ class Update extends React.Component {
               }
             })
       } else {
+        console.log("pls login");
         liff.login();
       }
     } catch (err) {
@@ -527,7 +528,7 @@ class Update extends React.Component {
     }
   };
 
-  signInWithLine2 = async () => {
+  signInWithLine3 = async () => {
     await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
       throw err;
     });
@@ -575,6 +576,50 @@ class Update extends React.Component {
               }
             })
       } else {
+        console.log("pls login");
+        liff.login();
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  signInWithLine4 = async () => {
+    await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
+      throw err;
+    });
+    try {
+      
+      if (liff.isLoggedIn()) {
+        console.log("success");
+        liff.getProfile().then(profile => {
+          const userProfile = profile.userId;
+          const email = liff.getDecodedIDToken().email; 
+          this.setState({
+            userProfile,
+            email
+          });
+        }).catch(
+            err => console.error(err)
+          );     
+        console.log('id', this.state.userProfile)
+        console.log('email', this.state.email)
+        const LineObject = {
+          line_table_uuid: this.state.line_table_uuid,
+          user_id: this.state.userProfile,
+          email: this.state.email,
+         user_table_uuid: user_table_uuid,
+        };
+        console.log("LineObject", LineObject)
+            this.setState({ loading: true }, async () => {
+              try {
+                const promise1 = line_model.editLineTable(LineObject);
+              } catch (err) {
+                console.log(err);
+              }
+            })
+      } else {
+        console.log("pls login");
         liff.login();
       }
     } catch (err) {
@@ -1131,6 +1176,19 @@ class Update extends React.Component {
                     Login3
                   </Button>
                 </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <Button
+                    // fullWidth
+                    color="success"
+                    type="submit"
+                    variant="contained"
+                    // endIcon={<SendIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={this.signInWithLine4}
+                  >
+                    Login4
+                  </Button>
+                </Grid>
                 </Grid>
                 <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
@@ -1179,6 +1237,7 @@ class Update extends React.Component {
                     //   this.setState({ name: e.target.value })
                     // }
                     disabled
+                    multiline rows={4}
                   />
                 </Grid>
               </Grid>
