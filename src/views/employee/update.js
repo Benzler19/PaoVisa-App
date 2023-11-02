@@ -182,7 +182,7 @@ class Update extends React.Component {
         departmentDropdown,
         positionDropdown,
         line_table_uuid: line.line_table_uuid,
-        userLineID: line.user_id,
+        user_id: line.user_id,
         email: line.email,
         access_token: line.access_token,
       });
@@ -421,7 +421,7 @@ class Update extends React.Component {
   //   }
   // };
 
-  signInWithLine = async () => {
+  signInWithLine1 = async () => {
     await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
       throw err;
     });
@@ -446,12 +446,12 @@ class Update extends React.Component {
                 console.log('LineObject', LineObject)
                 this.setState(
                   {
-                    userProfile,
+                    user_id: userProfile ,
                     email,
-                    accessToken
+                    access_token: accessToken
                   },
                   () => {
-                    console.log("id", this.state.userProfile);
+                    console.log("id", this.state.user_id);
                     console.log("email", this.state.email);
                     console.log("access_token", this.state.access_token);
                     this.setState({ loading: true }, async () => {
@@ -471,6 +471,109 @@ class Update extends React.Component {
           .catch((err) => {
             console.error(err);
           });
+      } else {
+        console.log("pls login");
+        liff.login();
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  signInWithLine2 = async () => {
+    await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
+      throw err;
+    });
+    try {
+      
+      if (liff.isLoggedIn()) {
+        console.log("success");
+        // let profile = await liff.getProfile();
+        // this.setState({
+        //   userLineID: profile.userId,
+        //   email: liff.getDecodedIDToken().email;
+        // });
+        liff.getProfile().then(profile => {
+          const userProfile = profile.userId;
+          const email = liff.getDecodedIDToken().email; 
+          this.setState({
+            userProfile,
+            email
+          });
+        }).catch(
+            err => console.error(err)
+          );     
+        console.log('id', this.state.userProfile)
+        console.log('email', this.state.email)
+        const LineObject = {
+          line_table_uuid: this.state.line_table_uuid,
+          user_id: this.state.userProfile,
+          email: this.state.email,
+          user_table_uuid: user_table_uuid,
+        };
+        console.log("LineObject", LineObject)
+            this.setState({ loading: true }, async () => {
+              try {
+                const promise1 = line_model.editLineTable(LineObject);
+              } catch (err) {
+                console.log(err);
+              }
+            })
+      } else {
+        liff.login();
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  signInWithLine2 = async () => {
+    await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
+      throw err;
+    });
+    try {
+      
+      if (liff.isLoggedIn()) {
+        console.log("success");
+        liff.getProfile().then(profile => {
+          const userProfile = profile.userId;
+          const email = liff.getDecodedIDToken().email; 
+          this.setState({
+            userProfile,
+            email
+          });
+        }).catch(
+            err => console.error(err)
+          );
+          liff
+          .getAccessToken()
+          .then((accessToken) => {
+            console.log("Access Token:", accessToken);
+            this.setState({
+              accessToken
+            });
+          }).catch(
+            err => console.error(err)
+          );
+          
+        console.log('id', this.state.userProfile)
+        console.log('email', this.state.email)
+        console.log("Access Token:", this.state.accessToken);
+        const LineObject = {
+          line_table_uuid: this.state.line_table_uuid,
+          user_id: this.state.userProfile,
+          email: this.state.email,
+          user_table_uuid: user_table_uuid,
+          access_token: this.state.accessToken
+        };
+        console.log("LineObject", LineObject)
+            this.setState({ loading: true }, async () => {
+              try {
+                const promise1 = line_model.editLineTable(LineObject);
+              } catch (err) {
+                console.log(err);
+              }
+            })
       } else {
         liff.login();
       }
@@ -991,17 +1094,45 @@ class Update extends React.Component {
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
                   <Button
-                    fullWidth
+                    // fullWidth
                     color="success"
                     type="submit"
                     variant="contained"
                     // endIcon={<SendIcon />}
                     sx={{ margin: 2 }}
-                    onClick={this.signInWithLine}
+                    onClick={this.signInWithLine1}
                   >
-                    Login
+                    Login1
                   </Button>
                 </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <Button
+                    // fullWidth
+                    color="success"
+                    type="submit"
+                    variant="contained"
+                    // endIcon={<SendIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={this.signInWithLine2}
+                  >
+                    Login2
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <Button
+                    // fullWidth
+                    color="success"
+                    type="submit"
+                    variant="contained"
+                    // endIcon={<SendIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={this.signInWithLine3}
+                  >
+                    Login3
+                  </Button>
+                </Grid>
+                </Grid>
+                <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>email</label>
                   <TextField
@@ -1027,7 +1158,7 @@ class Update extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.userProfile}
+                    value={this.state.user_id}
                     // onChange={(e) =>
                     //   this.setState({ name: e.target.value })
                     // }
