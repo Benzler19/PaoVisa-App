@@ -224,6 +224,24 @@ const SidebarMenu = ({
               </ListItem>
             </>
           )}
+          <Divider />
+          {role_code === "R01" && (
+            <>
+              <Divider />
+              <ListItem disablePadding>
+                <ListItemButton
+                  onClick={handleCloseNavMenu}
+                  component={Link}
+                  to={`/employee/line/${employee_table_uuid}`}
+                >
+                  <ListItemIcon>
+                    <ManageAccountsIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="เพิ่มบัญชีไลน์" />
+                </ListItemButton>
+              </ListItem>
+            </>
+          )}
         </List>
       </Drawer>
     </Box>
