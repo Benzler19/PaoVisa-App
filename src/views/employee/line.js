@@ -161,15 +161,9 @@ class Update extends React.Component {
     await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
       throw err;
     });
-    try {
-      
+    try { 
       if (liff.isLoggedIn()) {
         console.log("success");
-        // let profile = await liff.getProfile();
-        // this.setState({
-        //   userLineID: profile.userId,
-        //   email: liff.getDecodedIDToken().email;
-        // });
         liff.getProfile().then(profile => {
           const userProfile = profile.userId;
           const email = liff.getDecodedIDToken().email; 
@@ -309,6 +303,104 @@ class Update extends React.Component {
     }
   };
 
+  signInWithLine5 = async () => {
+    await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
+      throw err;
+    });
+    try {
+        if (liff.isLoggedIn()) {
+          liff.getProfile().then(profile => {
+            const userProfile = profile.userId;
+            const email = liff.getDecodedIDToken().email;
+            
+            const LineObject = {
+              line_table_uuid: this.state.line_table_uuid,
+              user_id: userProfile,
+              email,
+              user_table_uuid: user_table_uuid,
+            };
+        
+            this.setState({
+              userProfile,
+              email
+            }, () => {
+              console.log('id', this.state.userProfile);
+              console.log('email', this.state.email);
+        
+              this.setState({ loading: true }, async () => {
+                try {
+                  const promise1 = line_model.editLineTable(LineObject);
+                } catch (err) {
+                  console.error(err);
+                }
+              });
+            });
+          }).catch(err => {
+            console.error(err);
+          });
+        } else {
+          liff.login();
+        }
+      } catch (err) {
+        console.log(err);
+      }
+  };
+
+  signInWithLine6 = async () => {
+    await liff.init({ liffId: "2000650758-3gOj5wMZ" }).catch((err) => {
+      throw err;
+    });
+    try {
+      if (liff.isLoggedIn()) {
+        liff.getAccessToken()
+          .then((accessToken) => {
+            console.log("Access Token:", accessToken);
+  
+            liff.getProfile()
+              .then((profile) => {
+                const userProfile = profile.userId;
+                const email = liff.getDecodedIDToken().email;
+  
+                const LineObject = {
+                  line_table_uuid: this.state.line_table_uuid,
+                  user_id: userProfile,
+                  email,
+                  ref_uuid: user_table_uuid,
+                  access_token: accessToken, // Include the access token in the LineObject
+                };
+  
+                this.setState({
+                  userProfile,
+                  email,
+                  accessToken, // Set the access token in the component state
+                }, () => {
+                  console.log('id', this.state.userProfile);
+                  console.log('email', this.state.email);
+                  console.log('accessToken', this.state.accessToken)
+                  this.setState({ loading: true }, async () => {
+                    try {
+                      const promise1 = line_model.editLineTable(LineObject);
+                    } catch (err) {
+                      console.error(err);
+                    }
+                  });
+                });
+              })
+              .catch((err) => {
+                console.error(err);
+              });
+          })
+          .catch((err) => {
+            console.error(err);
+          });
+      } else {
+        liff.login();
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   render() {
     const { page, rowsPerPage } = this.state;
 
@@ -335,19 +427,6 @@ class Update extends React.Component {
                     }}
                   >
                     เพิ่มบัญชีไลน์
-                  </label>
-                </Grid>
-              </Grid>
-              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                <Grid item xs={12}>
-                  <label
-                    style={{
-                      marginTop: "1rem",
-                      marginLeft: "1rem",
-                      fontSize: "20px",
-                    }}
-                  >
-                    เพิ่ม LINE
                   </label>
                 </Grid>
               </Grid>
@@ -402,6 +481,32 @@ class Update extends React.Component {
                     onClick={this.signInWithLine4}
                   >
                     Login4
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <Button
+                    // fullWidth
+                    color="success"
+                    type="submit"
+                    variant="contained"
+                    // endIcon={<SendIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={this.signInWithLine5}
+                  >
+                    Login5
+                  </Button>
+                </Grid>
+                <Grid item md={3} sm={6} xs={12}>
+                  <Button
+                    // fullWidth
+                    color="success"
+                    type="submit"
+                    variant="contained"
+                    // endIcon={<SendIcon />}
+                    sx={{ margin: 2 }}
+                    onClick={this.signInWithLine6}
+                  >
+                    Login6
                   </Button>
                 </Grid>
                 </Grid>
