@@ -8,6 +8,9 @@ import {
   FacebookAuthProvider,
 } from "firebase/auth";
 import liff from "@line/liff";
+import { AuthConsumer } from "../../role-access/authContext";
+import { LineModel } from "../../models";
+const line_model = new LineModel();
 
 const SocialAuth = () => {
   const signInWithGoogle = () => {
@@ -31,20 +34,24 @@ const SocialAuth = () => {
       });
   };
 
-  useEffect(() => {
-    liff.init({ liffId: "2000650758-3gOj5wMZ" });
-  }, []);
-
   const signInWithLine = async () => {
+    await liff.init({ liffId: "2000650758-3gOj5wMZ" })
+    let userProfile = ''
     try {
       if(liff.isLoggedIn()) {
-        console.log('success')
-        let profile = await liff.getProfile();
-        console.log('profile', profile.userId);
-        console.log('name', profile.displayName)
+        liff.getProfile().then(profile => {
+          userProfile = profile.userId;
+            // this.setState(
+            //   {
+            //     userProfile,
+            //   })
+        }).catch(
+          err => console.error(err)
+        );
+        const login = line_model.login(userProfile);
+        console.log('login', login)
       } else {
         liff.login();
-        console.log('login')
       }
     } catch (err) {
       console.log(err);

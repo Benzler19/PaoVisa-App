@@ -9,7 +9,7 @@ export default class LineModel extends BaseFetch {
 
   createLineTable = (data) =>
     this.authFetch({
-      url: "api/lineTable/editLineTable",
+      url: "api/lineTable/createLineTable",
       method: "POST",
       body: JSON.stringify(data),
     });
@@ -20,4 +20,18 @@ export default class LineModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+
+    verifyAccessToken = (data) =>
+    this.authFetch({
+      url: "api/lineTable/verifyAccessToken", 
+      method: "POST",
+      body: JSON.stringify(data),
+    });  
+    login = (data) =>
+    this.authFetch({
+      url: "api/lineTable/login", 
+      method: "POST",
+      body: JSON.stringify(data),
+    }); 
+    
 }
