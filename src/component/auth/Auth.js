@@ -3,10 +3,11 @@ import Swal from "sweetalert2";
 import jwt_decode from "jwt-decode";
 import { AuthProvider } from "../../role-access/authContext";
 import Authoring from "./Authoring";
-import { AuthenModel } from "../../models";
+import { AuthenModel, LineModel } from "../../models";
 import { token } from "../../config/access-token";
 
 const authen_model = new AuthenModel();
+const line_model = new LineModel();
 
 class Auth extends Component {
   state = {
@@ -19,39 +20,87 @@ class Auth extends Component {
     this._initiateAuthentication();
   }
 
-  _checkLogin = async ({ user_name, user_password }) => {
-    const res_login = await authen_model.login({ user_name, user_password });
-    console.log(res_login);
-    const { code, error_message, message } = res_login
+  // _checkLogin = async ({ user_name, user_password }) => {
+  //   const res_login = await authen_model.login({ user_name, user_password });
+  //   console.log(res_login);
+  //   const { code, error_message, message } = res_login;
+  //   if (code === 500) {
+  //     this.setState({ authcertifying: false }, () => {
+  //       Swal.fire({
+  //         title: "ไม่สามารถล็อคอินได้ !",
+  //         text: "โปรดตรวจสอบชื่อผู้ใช้และรหัสผ่านของคุณ",
+  //         icon: "error",
+  //       });
+  //     });
+  //   } else if (res_login.length === 0) {
+  //     this.setState({ authcertifying: false }, () => {
+  //       Swal.fire({
+  //         title: "ไม่สามารถล็อคอินได้ !",
+  //         text: "โปรดตรวจสอบชื่อผู้ใช้และรหัสผ่านของคุณ",
+  //         icon: "warning",
+  //       });
+  //     });
+  //   } else {
+  //     try {
+  //       localStorage.setItem("x-access-token", res_login.access_token);
+  //       localStorage.setItem("session-user", JSON.stringify(res_login));
+  //       localStorage.setItem("p", user_password);
+
+  //       token["x-access-token"] = res_login.access_token;
+  //       // const { permissions } = jwt_decode(res_login.permissions_token);
+  //       this.setState({
+  //         authcertifying: false,
+  //         authenticated: true,
+  //         // permissions: permissions || [],
+  //         user: res_login,
+  //       });
+  //     } catch (e) {
+  //       this.setState(
+  //         {
+  //           authcertifying: false,
+  //         },
+  //         () => {
+  //           console.log("_checkLogin ", e);
+  //         }
+  //       );
+  //     }
+  //   }
+  // };
+
+  _checkLogin = async ({ user_line }) => {
+    // console.log("user_line", user_line);
+    const res_login_line = await line_model.login({ user_line });
+    console.log(res_login_line);
+    const { code, error_message, message } = res_login_line;
     if (code === 500) {
       this.setState({ authcertifying: false }, () => {
         Swal.fire({
           title: "ไม่สามารถล็อคอินได้ !",
-          text: "โปรดตรวจสอบชื่อผู้ใช้และรหัสผ่านของคุณ",
+          text: "โปรดเพิ่มบัญชีไลน์ให้กับบัญชีผู้ใช้คุณ",
           icon: "error",
         });
       });
-    } else if (res_login.length === 0) {
+    } else if (res_login_line.length === 0) {
       this.setState({ authcertifying: false }, () => {
         Swal.fire({
           title: "ไม่สามารถล็อคอินได้ !",
-          text: "โปรดตรวจสอบชื่อผู้ใช้และรหัสผ่านของคุณ",
+          text: "โปรดเพิ่มบัญชีไลน์ให้กับบัญชีผู้ใช้คุณ",
           icon: "warning",
         });
       });
     } else {
       try {
-        localStorage.setItem("x-access-token", res_login.access_token);
-        localStorage.setItem("session-user", JSON.stringify(res_login));
-        localStorage.setItem("p", user_password);
+        localStorage.setItem("x-access-token", res_login_line.access_token);
+        localStorage.setItem("session-user", JSON.stringify(res_login_line));
+        localStorage.setItem("p", res_login_line.user_password);
 
-        token["x-access-token"] = res_login.access_token;
+        token["x-access-token"] = res_login_line.access_token;
         // const { permissions } = jwt_decode(res_login.permissions_token);
         this.setState({
           authcertifying: false,
           authenticated: true,
           // permissions: permissions || [],
-          user: res_login,
+          user: [res_login_line.user_name, res_login_line.user_password],
         });
       } catch (e) {
         this.setState(
@@ -59,13 +108,13 @@ class Auth extends Component {
             authcertifying: false,
           },
           () => {
-            console.log("_checkLogin ", e);
+            console.log("_checkLoginLine ", e);
           }
         );
       }
     }
   };
-  
+
   _initiateAuthentication = () => {
     try {
       const serialized = localStorage.getItem("session-user");
@@ -89,10 +138,17 @@ class Auth extends Component {
       );
     }
   };
-  _handleLogin = (data) =>
+
+  _handleLogin = (data) => {
+ console.log('data', data)
     !this.state.authcertifying &&
     this.setState({ authcertifying: true }, () => this._checkLogin(data));
-  
+  }
+
+  // _handleLoginLine = (data) =>
+  //   !this.state.authcertifying &&
+  //   this.setState({ authcertifying: true }, () => this._checkLoginLine(data));
+
   _handleLogout = () => {
     try {
       localStorage.clear();
@@ -108,6 +164,7 @@ class Auth extends Component {
         value={{
           ...this.state,
           _handleLogin: this._handleLogin,
+          _handleLoginLine: this._handleLoginLine,
           _handleLogout: this._handleLogout,
           _initiateAuthentication: this._initiateAuthentication,
         }}
