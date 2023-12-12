@@ -35,22 +35,41 @@ const SocialAuth = () => {
       });
   };
 
-  useEffect(() => {}, []);
+  useEffect(() => {
+    const initLiff = async () => {
+      await liff.init({ liffId: "2000650758-3gOj5wMZ" });
+      try {
+        // if(liff.isLoggedIn){
+        await signInWithLine()
+        // }
+        // if (liff.isLoggedIn()) {
+        //   const profile = await liff.getProfile();
+        //   let user_line = profile.userId;
+        //   setLine({ user_line });
+        //   console.log('line', line)
+        // } else {
+        //   liff.login();
+        // }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+    initLiff();
+  }, []);
 
   const signInWithLine = async () => {
-    await liff.init({ liffId: "2000650758-3gOj5wMZ" });
+    // await liff.init({ liffId: "2000650758-3gOj5wMZ" });
     try {
-      let user_line = "";
       if (liff.isLoggedIn()) {
         const profile = await liff.getProfile();
-        user_line = profile.userId;
+        let user_line = profile.userId;
         // console.log("user_line", user_line);
         // lineObject = {
         //   user_line,
         // };
         // setLine(user_line);
         setLine({ user_line });
-        // _handleLogin(line);
+        // console.log('line login', line)
         // setLine((prevLine) => ({
         //   ...prevLine,
         //   user_line,
@@ -62,7 +81,7 @@ const SocialAuth = () => {
       console.log(err);
     }
   };
-  console.log("line", line);
+  console.log('line', line)
 
   return (
     <>
@@ -95,7 +114,7 @@ const SocialAuth = () => {
           />
         </IconButton>
         <AuthConsumer>
-          {({ _handleLogin }) => (
+          {({ _handleLoginLine }) => (
             <IconButton
               type="submit"
               sx={{
@@ -111,12 +130,13 @@ const SocialAuth = () => {
               // }}
               onClick={() => {
                 signInWithLine();
+                _handleLoginLine(line);
               }}
               // onClick={() => {
               //   signInWithLine().then(() => {
               //     // Now you can access the updated state if needed
               //     console.log("Updated line state:", line);
-            
+
               //     // Call _handleLogin or any other logic that uses the updated state
               //     _handleLogin(line);
               //   });
