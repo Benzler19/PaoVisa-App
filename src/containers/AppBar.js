@@ -38,6 +38,7 @@ import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import SidebarMenu from "./Sidebar";
 import { Link } from "react-router-dom";
 import { AttachmentModel } from "../models";
+import liff from "@line/liff";
 const attachment_model = new AttachmentModel();
 
 const pages = [
@@ -90,6 +91,9 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
   };
 
   const logout = () => {
+    if (liff.isLoggedIn()) {
+      liff.logout();
+    }
     localStorage.setItem("first_name", "logout");
     localStorage.setItem("last_name", "logout");
     localStorage.setItem("employee_table_uuid", "logout");
