@@ -1,16 +1,16 @@
-import { Link } from "react-router-dom"
-import { AuthConsumer } from "../../role-access/authContext"
-import icon_ta from "../../assets/image/abg.png"
+import { Link } from "react-router-dom";
+import { AuthConsumer } from "../../role-access/authContext";
+import icon_ta from "../../assets/image/abg.png";
 // import bg_login from "../../assets/image/zzzz.png"
-import React, { useState } from "react"
-import { InputText } from "primereact/inputtext"
-import { Button } from "primereact/button"
-import { Password } from "primereact/password"
-import styled from "styled-components"
+import React, { useState } from "react";
+import { InputText } from "primereact/inputtext";
+import { Button } from "primereact/button";
+import { Password } from "primereact/password";
+import styled from "styled-components";
 // import Swal from "sweetalert2"
 // import TheRadio from "../../share/component/akp-radio/akp-radio"
 // import { Divider,Typography } from 'antd';
-import SocialAuth from "../../component/auth/SocialAuth"
+import SocialAuth from "../../component/auth/SocialAuth";
 
 // const RootStyle = styled("div")({
 //   background: "rgb(249, 250, 251)",
@@ -18,8 +18,6 @@ import SocialAuth from "../../component/auth/SocialAuth"
 //   display: "grid",
 //   placeItems: "center",
 // })
-
-
 
 // const ContentStyle = styled("div")({
 //   maxWidth: 480,
@@ -31,7 +29,7 @@ import SocialAuth from "../../component/auth/SocialAuth"
 //   background: "#fff",
 // })
 
-let easing = [0.6, -0.05, 0.01, 0.99]
+let easing = [0.6, -0.05, 0.01, 0.99];
 const fadeInUp = {
   initial: {
     y: 60,
@@ -46,20 +44,21 @@ const fadeInUp = {
       ease: easing,
     },
   },
-}
+};
 const Login = () => {
   const [state, setState] = React.useState({
     user_name: "",
     user_password: "",
-  })
-  const [loading, setLoading] = useState(false)
+  });
+  const [loading, setLoading] = useState(false);
   const load = () => {
-    setLoading(true)
+    setLoading(true);
 
     setTimeout(() => {
-      setLoading(false)
-    }, 2000)
-  }
+      setLoading(false);
+    }, 2000);
+  };
+
   return (
     <AuthConsumer>
       {({ _handleLogin }) => (
@@ -80,8 +79,8 @@ const Login = () => {
               >
                 <form
                   onSubmit={(e) => {
-                    e.preventDefault()
-                    _handleLogin(state)
+                    e.preventDefault();
+                      _handleLogin(state);
                   }}
                 >
                   <div className="text-center mb-5">
@@ -132,7 +131,7 @@ const Login = () => {
                       toggleMask
                       required
                     ></Password>
-{/* 
+                    {/* 
                     <Divider sx={{ my: 3 }} {...fadeInUp}>
                       <Typography
                         variant="body2"
@@ -142,9 +141,7 @@ const Login = () => {
                       </Typography>
                     </Divider> */}
 
-                    <div {...fadeInUp}>
-                      <SocialAuth />
-                    </div>
+              
 
                     <div className="flex align-items-center justify-content-between mb-5 gap-5">
                       <div className="flex align-items-center">
@@ -192,15 +189,18 @@ const Login = () => {
                     </LayoutButton>
                   </div>
                 </form>
+                <div {...fadeInUp}>
+                  <SocialAuth />
+                </div>
               </div>
             </div>
           </div>
         </div>
       )}
     </AuthConsumer>
-  )
-}
-export default Login
+  );
+};
+export default Login;
 
 export const LayoutButton = styled.div`
   display: flex;
@@ -209,8 +209,8 @@ export const LayoutButton = styled.div`
   height: 100%;
   width: 100%;
   margin-left: 1rem;
-`
+`;
 
 export const Button1 = styled.button`
   color: red !important;
-`
+`;

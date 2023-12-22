@@ -98,11 +98,13 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
     localStorage.setItem("last_name", "logout");
     localStorage.setItem("employee_table_uuid", "logout");
     localStorage.setItem("role_code", "logout");
+    localStorage.setItem("user_line", "logout");
     localStorage.clear();
     window.location.reload();
   };
 
   useEffect(() => {
+    liff.init({ liffId: "2000650758-3gOj5wMZ" });
     fetchData();
   }, []);
 

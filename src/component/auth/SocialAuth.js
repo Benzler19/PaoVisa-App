@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext  } from "react";
 import { Icon } from "@iconify/react";
 import { Stack, IconButton } from "@mui/material";
 import { authentication } from "../../config/firebase";
@@ -9,11 +9,14 @@ import {
 } from "firebase/auth";
 import liff from "@line/liff";
 import { AuthConsumer } from "../../role-access/authContext";
+import  AuthContext  from "../../role-access/authContext"
+import Line from "../auth/Line";
 
 const SocialAuth = () => {
   const [line, setLine] = useState({
     user_line: "",
   });
+  const authContext = useContext(AuthContext);
   const signInWithGoogle = () => {
     const provider = new GoogleAuthProvider();
     signInWithPopup(authentication, provider)
@@ -39,49 +42,37 @@ const SocialAuth = () => {
     const initLiff = async () => {
       await liff.init({ liffId: "2000650758-3gOj5wMZ" });
       try {
-        // if(liff.isLoggedIn){
-        await signInWithLine()
-        // }
-        // if (liff.isLoggedIn()) {
-        //   const profile = await liff.getProfile();
-        //   let user_line = profile.userId;
-        //   setLine({ user_line });
-        //   console.log('line', line)
-        // } else {
-        //   liff.login();
-        // }
+        if (liff.isLoggedIn()) {
+          await signInWithLine();
+        }
+        if (line.user_line) {
+      
+          authContext._handleLoginLine({ user_line: line.user_line });
+        }
       } catch (err) {
         console.log(err);
       }
     };
     initLiff();
-  }, []);
+  }, [line.user_line]);
+  
 
   const signInWithLine = async () => {
-    // await liff.init({ liffId: "2000650758-3gOj5wMZ" });
     try {
-      if (liff.isLoggedIn()) {
-        const profile = await liff.getProfile();
-        let user_line = profile.userId;
-        // console.log("user_line", user_line);
-        // lineObject = {
-        //   user_line,
-        // };
-        // setLine(user_line);
-        setLine({ user_line });
-        // console.log('line login', line)
-        // setLine((prevLine) => ({
-        //   ...prevLine,
-        //   user_line,
-        // }));
-      } else {
+      if (!liff.isLoggedIn()) {
         liff.login();
+        return false;
       }
+      const profile = await liff.getProfile();
+      let user_line = profile.userId;
+      setLine({ user_line });
+
     } catch (err) {
       console.log(err);
     }
   };
-  console.log('line', line)
+
+  console.log("line", line);
 
   return (
     <>
@@ -113,44 +104,38 @@ const SocialAuth = () => {
             height={22}
           />
         </IconButton>
-        <AuthConsumer>
-          {({ _handleLoginLine }) => (
-            <IconButton
-              type="submit"
-              sx={{
-                border: "2px solid #ccc",
-                borderRadius: "5px",
-                padding: "0.5675rem",
-                flex: 1,
-              }}
-              // onClick={() => {
-              //   signInWithLine().then(() => {
-              //     _handleLogin(line);
-              //   });
-              // }}
-              onClick={() => {
-                signInWithLine();
-                _handleLoginLine(line);
-              }}
-              // onClick={() => {
-              //   signInWithLine().then(() => {
-              //     // Now you can access the updated state if needed
-              //     console.log("Updated line state:", line);
 
-              //     // Call _handleLogin or any other logic that uses the updated state
-              //     _handleLogin(line);
-              //   });
-              // }}
-            >
-              <Icon
-                icon="mingcute:line-app-fill"
-                color="#00b900"
-                width={22}
-                height={22}
-              />
-            </IconButton>
+        {/* <AuthConsumer>
+          {({ _handleLoginLine }) => (
+            <> */}
+        <IconButton
+          type="submit"
+          sx={{
+            border: "2px solid #ccc",
+            borderRadius: "5px",
+            padding: "0.5675rem",
+            flex: 1,
+          }}
+          onClick={() => {
+            // handleLoginLine()
+            // if (line.user_line != "") {
+            //     _handleLoginLine({ user_line: line.user_line });
+
+            // } else {
+            signInWithLine();
+            // }
+          }}
+        >
+          <Icon
+            icon="mingcute:line-app-fill"
+            color="#00b900"
+            width={22}
+            height={22}
+          />
+        </IconButton>
+        {/* </>
           )}
-        </AuthConsumer>
+        </AuthConsumer> */}
       </Stack>
     </>
   );
