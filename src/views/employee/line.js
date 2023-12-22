@@ -273,7 +273,7 @@ class Update extends React.Component {
         };  
         console.log('LineObject', LineObject)
         if (accessToken) { 
-          const access_token = line_model.verifyAccessToken(LineObject);
+          const access_token = await line_model.verifyAccessToken(LineObject);
           console.log('access_token', access_token)
         } else {
           console.error("Access token is not available");
