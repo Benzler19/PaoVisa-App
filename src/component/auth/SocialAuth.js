@@ -45,8 +45,8 @@ const SocialAuth = () => {
         if (liff.isLoggedIn()) {
           await signInWithLine();
         }
+        setLine({ user_line: "" });
         if (line.user_line) {
-      
           authContext._handleLoginLine({ user_line: line.user_line });
         }
       } catch (err) {
