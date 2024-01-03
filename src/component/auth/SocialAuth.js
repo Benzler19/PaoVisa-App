@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext  } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import { Icon } from "@iconify/react";
 import { Stack, IconButton } from "@mui/material";
 import { authentication } from "../../config/firebase";
@@ -8,9 +8,8 @@ import {
   FacebookAuthProvider,
 } from "firebase/auth";
 import liff from "@line/liff";
-import { AuthConsumer } from "../../role-access/authContext";
-import  AuthContext  from "../../role-access/authContext"
-import Line from "../auth/Line";
+// import { AuthConsumer } from "../../role-access/authContext";
+import AuthContext from "../../role-access/authContext";
 
 const SocialAuth = () => {
   const [line, setLine] = useState({
@@ -45,17 +44,21 @@ const SocialAuth = () => {
         if (liff.isLoggedIn()) {
           await signInWithLine();
         }
-        setLine({ user_line: "" });
         if (line.user_line) {
-          authContext._handleLoginLine({ user_line: line.user_line });
+          authContext._handleLoginLine({
+            user_line: line.user_line,
+          });
+
+        
+           
         }
+        setLine({ user_line: "" });
       } catch (err) {
         console.log(err);
       }
     };
     initLiff();
   }, [line.user_line]);
-  
 
   const signInWithLine = async () => {
     try {
@@ -66,7 +69,6 @@ const SocialAuth = () => {
       const profile = await liff.getProfile();
       let user_line = profile.userId;
       setLine({ user_line });
-
     } catch (err) {
       console.log(err);
     }
