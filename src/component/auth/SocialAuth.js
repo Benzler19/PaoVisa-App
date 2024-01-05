@@ -74,7 +74,7 @@ const SocialAuth = () => {
     }
   };
 
-  console.log("line", line);
+  // console.log("line", line);
 
   return (
     <>

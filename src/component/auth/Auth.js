@@ -66,13 +66,14 @@ class Auth extends Component {
   // };
 
   _checkLogin = async ({ user_name, user_password, user_line }) => {
+    console.log('user_line', user_line)
     const res_login = await authen_model.loginWithSocial({
       user_name,
       user_password,
       user_line,
     });
     const { code, error_message, message } = res_login;
-    if (code === 500 && res_login.user_line == "") {
+    if (code === 500 && !user_line) {
       this.setState({ authcertifying: false }, () => {
         Swal.fire({
           title: "ไม่สามารถล็อคอินได้ !",
@@ -88,7 +89,7 @@ class Auth extends Component {
           icon: "error",
         });
       });
-    } else if (code === 500 && res_login.user_line != "") {
+    } else if (code === 500 && user_line) {
       this.setState({ authcertifying: false }, () => {
         Swal.fire({
           title: "ไม่สามารถล็อคอินได้ !",
