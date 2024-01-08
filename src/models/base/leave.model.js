@@ -97,4 +97,10 @@ export default class LeaveModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+  getTotalLeaveOfMonth = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/getTotalLeaveOfMonth",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }
