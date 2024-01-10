@@ -74,7 +74,7 @@ const Dashboard = () => {
         >
           {/* <CardContent> */}
           <Grid sx={{ paddingTop: "1rem", paddingBottom: "1rem"}} container spacing={1} direction="row">
-            <Grid item xs={12} md={4} sm={4}>
+            <Grid item xs={12} md={4} sm={5}>
               <Grid container spacing={1}>
                 <Grid item xs={12}>
                   <Card>
@@ -121,9 +121,9 @@ const Dashboard = () => {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid item xs={12} md={8} sm={8}>
+            <Grid item xs={12} md={8} sm={7}>
               <Grid container spacing={1}>
-                <Grid item xs={3}>
+                <Grid item xs={6} md={3} sm={6}>
                   <Card>
                     <CardMedia
                       style={{ backgroundColor: "#50CCC4", height: "13vh", display: "flex", alignItems: "center", justifyContent: "center" }}
@@ -144,7 +144,7 @@ const Dashboard = () => {
                     </CardContent>
                   </Card>
                 </Grid>
-                <Grid item xs={3}>
+                <Grid item xs={6} md={3} sm={6}>
                   <Card>
                     <CardMedia
                       style={{ backgroundColor: "#EDF114", height: "13vh", display: "flex", alignItems: "center", justifyContent: "center" }}
@@ -165,7 +165,7 @@ const Dashboard = () => {
                     </CardContent>
                   </Card>
                 </Grid>
-                <Grid item xs={3}>
+                <Grid item xs={6} md={3} sm={6}>
                   <Card>
                     <CardMedia
                       style={{ backgroundColor: "#F8767D", height: "13vh", display: "flex", alignItems: "center", justifyContent: "center" }}
@@ -186,7 +186,7 @@ const Dashboard = () => {
                     </CardContent>
                   </Card>
                 </Grid>
-                <Grid item xs={3}>
+                <Grid item xs={6} md={3} sm={6}>
                   <Card>
                     <CardMedia
                       style={{ backgroundColor: "#26CD2C", height: "13vh", display: "flex", alignItems: "center", justifyContent: "center" }}
@@ -207,7 +207,7 @@ const Dashboard = () => {
                     </CardContent>
                   </Card>
                 </Grid>
-                <Grid item xs={8} md={8} sm={12}>
+                <Grid item xs={12} md={8} sm={12}>
                   <Grid style={{ height: "100%" }}>
                     <Card style={{ height: "100%", width: "100%" }}>
                       <CardContent>
@@ -223,14 +223,14 @@ const Dashboard = () => {
                     </Card>
                   </Grid>
                 </Grid>
-                <Grid item xs={4} md={4} sm={12}>
+                <Grid item xs={12} md={4} sm={12}>
                   <Grid container spacing={2}>
                     {[
                       { text: "สรุปผลการลา", to: "/leave" },
                       { text: "อนุมัติแบบฟอร์ม", to: "/leave" },
                       { text: "เสนอเอกสารลา", to: "/leave/insert" },
                     ].map((button, index) => (
-                      <Grid item xs={12} key={index}>
+                      <Grid item xs={12} md={12} sm={12} key={index}>
                         <Link to={button.to} style={{ textDecoration: "none" }}>
                           <Button
                             variant="filled"
