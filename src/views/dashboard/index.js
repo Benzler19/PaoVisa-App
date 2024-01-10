@@ -226,7 +226,7 @@ const Dashboard = () => {
                 <Grid item xs={12} md={4} sm={12}>
                   <Grid container spacing={2}>
                     {[
-                      { text: "สรุปผลการลา", to: "/leave" },
+                      { text: "สรุปผลการลา", to: "/report/summary-of-leave/view" },
                       { text: "อนุมัติแบบฟอร์ม", to: "/leave" },
                       { text: "เสนอเอกสารลา", to: "/leave/insert" },
                     ].map((button, index) => (
