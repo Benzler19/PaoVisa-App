@@ -109,4 +109,10 @@ export default class LeaveModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+  getLeaveOfMonthByFiscalYear = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/getLeaveOfMonthByFiscalYear",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }
