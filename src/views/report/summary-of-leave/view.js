@@ -1,5 +1,6 @@
 import React from "react";
-import { Card, Button, Select, Typography, Grid, Divider, MenuItem, CardContent, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
+import { Card, Button, Select, Typography, Grid, MenuItem, CardContent, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
+import { Divider } from "primereact"
 import { Chart } from "primereact/chart";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { EmployeeModel, LeaveModel, FiscalYearModel } from "../../../models";
@@ -15,30 +16,66 @@ class ViewComponent extends React.Component {
     this.state = {
       chart_fiscal_year: [],
       chart_leave_month: [],
+      fiscalYearDropdown: [],
+      fiscalYear: "",
+      fiscalYear: "",
       options: {
         responsive: true,
         cutout: "60%",
-      },
-      fiscalYearDropdown: [],
-
-      fiscalYear: "",
-      options_bar: {
         plugins: {
-          title: {
-            display: false,
-            text: "Chart.js Bar Chart - Stacked",
+          legend: {
+            display: true,
+            labels: {
+              font: {
+                family: "Kanit",
+                size: 12,
+              },
+            },
           },
         },
+      },
+
+      options_bar: {
+        plugins: {
+          legend: {
+            display: true,
+            labels: {
+              font: {
+                family: "Kanit",
+                size: 12,
+              },
+            },
+          },
+        },
+
         responsive: true,
         scales: {
           x: {
             stacked: true,
+            ticks: {
+              font: {
+                family: "Kanit",
+                size: 12,
+              },
+            },
           },
           y: {
             stacked: true,
+            ticks: {
+              font: {
+                family: "Kanit",
+                size: 12,
+              },
+            },
+
             title: {
               display: true,
               text: "จำนวนวันลา",
+              color: "black",
+              font: {
+                family: "Kanit",
+                size: 14,
+              },
             },
           },
         },
@@ -92,7 +129,11 @@ class ViewComponent extends React.Component {
         primaryKey: employee_table_uuid,
         date: `${fiscalYear}`,
       });
-      console.log("leave_of_month", leave_of_month);
+      let remainingLeave = await leave_model.getRemainingLeave({
+        primaryKey: employee_table_uuid,
+        date: `${fiscalYear}`,
+      });
+      console.log("remainingLeave", remainingLeave);
       const monthlyData = Array.from({ length: 12 }, (_, index) => {
         const monthIndex = (index + 9) % 12;
         const monthVationData = leave_of_month.totalVationLeave.find((item) => parseInt(item.month) === monthIndex + 1);
@@ -112,6 +153,9 @@ class ViewComponent extends React.Component {
         totalVationLeave: leave_of_fiscal_year.totalVationLeave[0].total_vation_leave,
         totalPersonalLeave: leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave,
         totalSickLeave: leave_of_fiscal_year.totalSickLeave[0].total_sick_leave,
+        remainingVation: remainingLeave.remaining_vation,
+        remainingPersonal: remainingLeave.remaining_personal,
+        remainingSick: remainingLeave.remaining_sick,
         chart_fiscal_year: [
           {
             labels: ["ลาพักผ่อน", "ลากิจส่วนตัว", "ลาป่วย"],
@@ -125,7 +169,7 @@ class ViewComponent extends React.Component {
                     : 0,
                   leave_of_fiscal_year.totalSickLeave[0].total_sick_leave ? leave_of_fiscal_year.totalSickLeave[0].total_sick_leave : 0,
                 ],
-                backgroundColor: ["rgb(255, 99, 132)", "rgb(54, 162, 235)", "rgb(255, 205, 86)"],
+                backgroundColor: ["rgb(238, 44, 44)", "rgb(54, 162, 235)", "rgb(255, 205, 86)"],
                 hoverOffset: 4,
               },
             ],
@@ -151,7 +195,7 @@ class ViewComponent extends React.Component {
               {
                 label: "ลาพักผ่อน",
                 data: monthlyData.map((data) => data[0]),
-                backgroundColor: "rgb(255, 99, 132)",
+                backgroundColor: "rgb(238, 44, 44)",
               },
               {
                 label: "ลากิจส่วนตัว",
@@ -178,6 +222,10 @@ class ViewComponent extends React.Component {
       primaryKey: employee_table_uuid,
       date: `${selectedFiscalYear}`,
     });
+    let remainingLeave = await leave_model.getRemainingLeave({
+      primaryKey: employee_table_uuid,
+      date: `${selectedFiscalYear}`,
+    });
     const monthlyData = Array.from({ length: 12 }, (_, index) => {
       const monthIndex = (index + 9) % 12;
       const monthVationData = leave_of_month.totalVationLeave.find((item) => parseInt(item.month) === monthIndex + 1);
@@ -191,6 +239,9 @@ class ViewComponent extends React.Component {
     });
     this.setState({
       monthlyData,
+      remainingVation: remainingLeave.remaining_vation,
+      remainingPersonal: remainingLeave.remaining_personal,
+      remainingSick: remainingLeave.remaining_sick,
       totalLeave: leave_of_fiscal_year.totalLeaveOfFiscalYear[0].total_leave,
       totalVationLeave: leave_of_fiscal_year.totalVationLeave[0].total_vation_leave,
       totalPersonalLeave: leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave,
@@ -206,7 +257,7 @@ class ViewComponent extends React.Component {
                 leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave,
                 leave_of_fiscal_year.totalSickLeave[0].total_sick_leave ? leave_of_fiscal_year.totalSickLeave[0].total_sick_leave : 0,
               ],
-              backgroundColor: ["rgb(255, 99, 132)", "rgb(54, 162, 235)", "rgb(255, 205, 86)"],
+              backgroundColor: ["rgb(238, 44, 44)", "rgb(54, 162, 235)", "rgb(255, 205, 86)"],
               hoverOffset: 4,
             },
           ],
@@ -232,7 +283,7 @@ class ViewComponent extends React.Component {
             {
               label: "ลาพักผ่อน",
               data: monthlyData.map((data) => data[0]),
-              backgroundColor: "rgb(255, 99, 132)",
+              backgroundColor: "rgb(238, 44, 44)",
             },
             {
               label: "ลากิจส่วนตัว",
@@ -253,7 +304,7 @@ class ViewComponent extends React.Component {
   render() {
     return (
       <>
-        <div className="site-layout" style={{ margin: "1rem", padding: "0 30px" }}>
+        <div className="site-layout" style={{ margin: "1rem", padding: "0 10px" }}>
           <Card
             style={{
               padding: "30px",
@@ -272,8 +323,8 @@ class ViewComponent extends React.Component {
                   วันที่ 1 ตุลาคม พ.ศ. {this.state.fiscalYear - 1} ถึง วันที่ 30 กันยายน พ.ศ. {this.state.fiscalYear}
                 </Typography>
               </Grid>
-              <Grid item xs={10}></Grid>
-              <Grid item xs={2}>
+              <Grid item xs={8} md={10} sm={9}></Grid>
+              <Grid item xs={4} md={2} sm={3}>
                 <Select
                   style={{ marginTop: ".5rem" }}
                   fullWidth
@@ -296,24 +347,25 @@ class ViewComponent extends React.Component {
               </Grid>
             </Grid>
 
-            <Grid container spacing={1}>
-              <Grid item xs={2}>
+            <Grid container spacing={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Grid item xs={7} md={2} sm={5} style={{ textAlign: 'center', height: '100%' }} >
                 <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>สรุปการลารายปี</Typography>
                 <Chart type="doughnut" data={this.state.chart_fiscal_year[0]} options={this.state.options} />
               </Grid>
-              <Grid item xs={1}>
-                <Divider orientation="vertical" />
+              <Grid item xs={12} md={1} sm={12} >
+              {/* <Divider layout="vertical" className="hidden md:flex sm:hidden" /> */}
+              <Divider layout="horizontal" className="block sm:flex lg:hidden md:hidden" align="center" />
               </Grid>
-              <Grid item xs={9}>
+              <Grid item xs={12} md={9} sm={10} style={{ height: "100%", textAlign: 'center' }} >
                 <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>
                   สรุปการลารายเดือน
                 </Typography>
-                <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="70" />
+                <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} style={{ height: '100%' }}/>
               </Grid>
             </Grid>
           </Card>
         </div>
-        <div className="site-layout" style={{ margin: "1rem", padding: "0 30px" }}>
+        <div className="site-layout" style={{ margin: "1rem", padding: "0 10px" }}>
           <Card
             style={{
               padding: "30px",
@@ -321,80 +373,105 @@ class ViewComponent extends React.Component {
               height: "100%",
             }}
           >
-            <Grid container spacing={1}>
-              <Grid item xs={4}>
-                <Card
-                  style={{
-                    backgroundColor: "#C9CEFF",
-                  }}
-                >
-                  <CardContent>
-                    <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>
-                      สรุปการลารายปี
-                    </Typography>
+            <Grid sx={{ paddingTop: "1rem", paddingBottom: "1rem" }} container spacing={1} direction="row">
+              <Grid item xs={12} md={3} sm={12}>
+                <Grid container spacing={1}>
+                  <Grid item xs={12} md={12} sm={6}>
+                    <Card
+                      style={{
+                        backgroundColor: "#C9CEFF",
+                      }}
+                    >
+                      <CardContent
+                        style={{
+                          height: "100%",
+                        }}
+                      >
+                        <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", fontWeight: "bold", textAlign: "center" }}>
+                          สรุปการลารายปี
+                        </Typography>
 
-                    <Typography>ลาทั้งหมด {this.state.totalLeave ? this.state.totalLeave : 0} วัน</Typography>
-                    <Typography>ลาพักผ่อน {this.state.totalVationLeave ? this.state.totalVationLeave : 0} วัน</Typography>
-                    <Typography>ลากิจส่วนตัว {this.state.totalPersonalLeave ? this.state.totalPersonalLeave : 0} วัน</Typography>
-                    <Typography>ลาป่วย {this.state.totalSickLeave ? this.state.totalSickLeave : 0} วัน</Typography>
-                  </CardContent>
-                </Card>
+                        <Typography>ลาทั้งหมด {this.state.totalLeave ? this.state.totalLeave : 0} วัน</Typography>
+                        <Typography>ลาพักผ่อน {this.state.totalVationLeave ? this.state.totalVationLeave : 0} วัน</Typography>
+                        <Typography>ลากิจส่วนตัว {this.state.totalPersonalLeave ? this.state.totalPersonalLeave : 0} วัน</Typography>
+                        <Typography>ลาป่วย {this.state.totalSickLeave ? this.state.totalSickLeave : 0} วัน</Typography>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                  <Grid item xs={12} md={12} sm={6}>
+                    <Card
+                      style={{
+                        backgroundColor: "#FFDFC9",
+                      }}
+                    >
+                      <CardContent
+                        style={{
+                          height: "100%",
+                        }}
+                      >
+                        <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", fontWeight: "bold", textAlign: "center" }}>
+                          จำนวนวันลาที่เหลือ
+                        </Typography>
+                        <Typography>
+                          ลาพักผ่อน{" "}
+                          {this.state.remainingVation >= 0
+                            ? this.state.remainingVation + " วัน"
+                            : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingVation) + " วัน"}
+                        </Typography>
+                        <Typography>
+                          ลากิจส่วนตัว{" "}
+                          {this.state.remainingPersonal >= 0
+                            ? this.state.remainingPersonal + " วัน"
+                            : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingPersonal) + " วัน"}
+                        </Typography>
+                        <Typography>
+                          ลาป่วย{" "}
+                          {this.state.remainingSick >= 0
+                            ? this.state.remainingSick + " วัน"
+                            : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingSick) + " วัน"}
+                        </Typography>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                </Grid>
               </Grid>
-              <Grid item xs={4}>
+              <Grid item xs={12} md={9} sm={12}>
                 <Card
                   style={{
                     backgroundColor: "#E4C9FF",
+                    height: "100%",
                   }}
                 >
                   <CardContent>
-                    <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>
+                    <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", fontWeight: "bold", textAlign: "center" }}>
                       สรุปการลารายเดือน
                     </Typography>
+                    <Grid container spacing={1}>
+                      {this.state.monthlyData.map((data, index) => {
+                        const reversedIndex = (this.state.thaiMonthNames.length + index) % this.state.thaiMonthNames.length;
+                        const isPreviousFiscalYear = index <= 2; // Check if it's October, November, or December
 
-                    {this.state.monthlyData.map((data, index) => {
-                      const reversedIndex = (this.state.thaiMonthNames.length + index) % this.state.thaiMonthNames.length;
-                      const isPreviousFiscalYear = index <= 2; // Check if it's October, November, or December
-
-                      return (
-                        <Accordion key={index}>
-                          <AccordionSummary
-                            expandIcon={<ExpandMoreIcon />}
-                            aria-controls={`panel${index + 1}-content`}
-                            id={`panel${index + 1}-header`}
-                          >
-                            <Typography>
-                              {this.state.thaiMonthNames[reversedIndex]} {isPreviousFiscalYear ? this.state.fiscalYear - 1 : this.state.fiscalYear}
-                            </Typography>
-                          </AccordionSummary>
-                          <AccordionDetails>
-                            <Typography>
-                              ลาพักผ่อน: {data[0]} วัน
-                              <br />
-                              ลากิจส่วนตัว: {data[1]} วัน
-                              <br />
-                              ลาป่วย: {data[2]} วัน
-                            </Typography>
-                          </AccordionDetails>
-                        </Accordion>
-                      );
-                    })}
-                  </CardContent>
-                </Card>
-              </Grid>
-
-              <Grid item xs={4}>
-                <Card
-                  style={{
-                    backgroundColor: "#FFDFC9",
-                  }}
-                >
-                  <CardContent>
-                    <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>
-                      จำนวนวันลาที่เหลือ
-                    </Typography>
-                    <Typography>ลาพักผ่อน 0 วัน</Typography>
-                    <Typography>ลากิจส่วนตัว 0 วัน</Typography>
-                    <Typography>ลาป่วย 0 วัน</Typography>
+                        return (
+                          <Grid key={index} item xs={12} md={2} sm={6}>
+                            <Card style={{ backgroundColor: "#FFF0F5", height: "100%", padding: "2px" }}>
+                              <CardContent>
+                                <Typography style={{ marginBottom: "8px", textAlign: "center" }}>
+                                  {this.state.thaiMonthNames[reversedIndex]}{" "}
+                                  {isPreviousFiscalYear ? this.state.fiscalYear - 1 : this.state.fiscalYear}
+                                </Typography>
+                                <Typography style={{ fontSize: "14px" }}>
+                                  ลาพักผ่อน: {data[0]} วัน
+                                  <br />
+                                  ลากิจส่วนตัว: {data[1]} วัน
+                                  <br />
+                                  ลาป่วย: {data[2]} วัน
+                                </Typography>
+                              </CardContent>
+                            </Card>
+                          </Grid>
+                        );
+                      })}
+                    </Grid>
                   </CardContent>
                 </Card>
               </Grid>
