@@ -134,6 +134,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 color: "#212121",
                 textDecoration: "none",
                 height: "5rem",
+                borderRadius: "40px",
               }}
               component={Link}
               to={"/"}

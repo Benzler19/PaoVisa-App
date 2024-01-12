@@ -113,7 +113,6 @@ class Detail extends React.Component {
         president_approve,
         created_date,
       } = leave;
-      console.log("created_date", leave.created_date);
       const year = new Date(leave.startdate).getFullYear();
       const { sumVationLeave, sumPersonalLeave, sumSickLeave } =
         await leave_model.initialDataDayOfLeave({
