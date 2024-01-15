@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, Button, Select, Typography, Grid, MenuItem, CardContent, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
-import { Divider } from "primereact"
+import { Divider } from "primereact";
 import { Chart } from "primereact/chart";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { EmployeeModel, LeaveModel, FiscalYearModel } from "../../../models";
@@ -18,7 +18,6 @@ class ViewComponent extends React.Component {
       chart_leave_month: [],
       fiscalYearDropdown: [],
       fiscalYear: "",
-      fiscalYear: "",
       options: {
         responsive: true,
         cutout: "60%",
@@ -26,6 +25,7 @@ class ViewComponent extends React.Component {
           legend: {
             display: true,
             labels: {
+              color: "black",
               font: {
                 family: "Kanit",
                 size: 12,
@@ -34,12 +34,12 @@ class ViewComponent extends React.Component {
           },
         },
       },
-
       options_bar: {
         plugins: {
           legend: {
             display: true,
             labels: {
+              color: "black",
               font: {
                 family: "Kanit",
                 size: 12,
@@ -47,27 +47,30 @@ class ViewComponent extends React.Component {
             },
           },
         },
-
         responsive: true,
         scales: {
           x: {
             stacked: true,
             ticks: {
+              color: "black",
               font: {
                 family: "Kanit",
                 size: 12,
               },
+            },
+            grid: {
+              display: false,
             },
           },
           y: {
             stacked: true,
             ticks: {
+              color: "black",
               font: {
                 family: "Kanit",
                 size: 12,
               },
             },
-
             title: {
               display: true,
               text: "จำนวนวันลา",
@@ -133,7 +136,6 @@ class ViewComponent extends React.Component {
         primaryKey: employee_table_uuid,
         date: `${fiscalYear}`,
       });
-      console.log("remainingLeave", remainingLeave);
       const monthlyData = Array.from({ length: 12 }, (_, index) => {
         const monthIndex = (index + 9) % 12;
         const monthVationData = leave_of_month.totalVationLeave.find((item) => parseInt(item.month) === monthIndex + 1);
@@ -347,20 +349,24 @@ class ViewComponent extends React.Component {
               </Grid>
             </Grid>
 
-            <Grid container spacing={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Grid item xs={7} md={2} sm={5} style={{ textAlign: 'center', height: '100%' }} >
+            <Grid container spacing={1} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Grid item xs={7} md={2} sm={5} style={{ textAlign: "center", height: "100%" }}>
                 <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>สรุปการลารายปี</Typography>
                 <Chart type="doughnut" data={this.state.chart_fiscal_year[0]} options={this.state.options} />
               </Grid>
-              <Grid item xs={12} md={1} sm={12} >
-              {/* <Divider layout="vertical" className="hidden md:flex sm:hidden" /> */}
-              <Divider layout="horizontal" className="block sm:flex lg:hidden md:hidden" align="center" />
+              <Grid item xs={12} md={1} sm={12}>
+                {/* <Divider layout="vertical" className="hidden md:flex sm:hidden" /> */}
+                <Divider layout="horizontal" className="block sm:flex lg:hidden md:hidden" align="center" />
               </Grid>
-              <Grid item xs={12} md={9} sm={10} style={{ height: "100%", textAlign: 'center' }} >
+              <Grid item xs={12} md={9} sm={10} style={{ height: "100%", textAlign: "center" }}>
                 <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>
                   สรุปการลารายเดือน
                 </Typography>
-                <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} style={{ height: '100%' }}/>
+                {window.innerWidth <= 600 || window.innerWidth <= 960 ? (
+                  <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="150%"/>
+                ) : (
+                  <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="80%" />
+                )}
               </Grid>
             </Grid>
           </Card>
@@ -380,6 +386,7 @@ class ViewComponent extends React.Component {
                     <Card
                       style={{
                         backgroundColor: "#C9CEFF",
+                        height: "100%",
                       }}
                     >
                       <CardContent
@@ -402,6 +409,7 @@ class ViewComponent extends React.Component {
                     <Card
                       style={{
                         backgroundColor: "#FFDFC9",
+                        height: "100%",
                       }}
                     >
                       <CardContent
@@ -412,6 +420,7 @@ class ViewComponent extends React.Component {
                         <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", fontWeight: "bold", textAlign: "center" }}>
                           จำนวนวันลาที่เหลือ
                         </Typography>
+
                         <Typography>
                           ลาพักผ่อน{" "}
                           {this.state.remainingVation >= 0
@@ -430,6 +439,7 @@ class ViewComponent extends React.Component {
                             ? this.state.remainingSick + " วัน"
                             : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingSick) + " วัน"}
                         </Typography>
+                        <br />
                       </CardContent>
                     </Card>
                   </Grid>
@@ -449,13 +459,13 @@ class ViewComponent extends React.Component {
                     <Grid container spacing={1}>
                       {this.state.monthlyData.map((data, index) => {
                         const reversedIndex = (this.state.thaiMonthNames.length + index) % this.state.thaiMonthNames.length;
-                        const isPreviousFiscalYear = index <= 2; // Check if it's October, November, or December
+                        const isPreviousFiscalYear = index <= 2;
 
                         return (
                           <Grid key={index} item xs={12} md={2} sm={6}>
                             <Card style={{ backgroundColor: "#FFF0F5", height: "100%", padding: "2px" }}>
                               <CardContent>
-                                <Typography style={{ marginBottom: "8px", textAlign: "center" }}>
+                                <Typography style={{ marginBottom: "8px", textAlign: "center", fontSize: "14px", fontWeight: "bold" }}>
                                   {this.state.thaiMonthNames[reversedIndex]}{" "}
                                   {isPreviousFiscalYear ? this.state.fiscalYear - 1 : this.state.fiscalYear}
                                 </Typography>
