@@ -131,7 +131,7 @@ class StickyHeadTable extends React.Component {
           // });
           const [res] = await Promise.all([promise]);
           if (res) {
-            Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success" });
+            Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success", showConfirmButton: false, timer: 1500 });
             this._fetchData();
           } else {
             this.setState(
@@ -155,13 +155,7 @@ class StickyHeadTable extends React.Component {
     const items = [];
     if (this.state.idDocStatusSet === this.state.status_draft) {
       items.push(
-        <MenuItem
-          key="edit"
-          onClick={this.handleClose}
-          component={Link}
-          to={`/leave/update/${this.state.idLeaveSet}`}
-          disableRipple
-        >
+        <MenuItem key="edit" onClick={this.handleClose} component={Link} to={`/leave/update/${this.state.idLeaveSet}`} disableRipple>
           <EditIcon color="warning" />
           แก้ไขข้อมูล
         </MenuItem>,
@@ -181,13 +175,7 @@ class StickyHeadTable extends React.Component {
 
     if (this.state.idDocStatusSet === this.state.status_complete) {
       items.push(
-        <MenuItem
-          key="cancel"
-          component={Link}
-          to={`/leave/cancel/${this.state.idLeaveSet}`}
-          disableRipple
-          onClick={this.handleClose}
-        >
+        <MenuItem key="cancel" component={Link} to={`/leave/cancel/${this.state.idLeaveSet}`} disableRipple onClick={this.handleClose}>
           <EventBusyIcon color="error" />
           ยกเลิกการลา
         </MenuItem>
@@ -218,13 +206,7 @@ class StickyHeadTable extends React.Component {
           </IconButton>
         </Grid> */}
           <Grid sx={{ textAlign: "right" }}>
-            <Button
-              variant="outlined"
-              color="success"
-              startIcon={<AddIcon />}
-              component={Link}
-              to="/leave/insert"
-            >
+            <Button variant="outlined" color="success" startIcon={<AddIcon />} component={Link} to="/leave/insert">
               เพิ่มข้อมูล
             </Button>
           </Grid>
@@ -244,110 +226,62 @@ class StickyHeadTable extends React.Component {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {Array.isArray(this.state.leave) &&
-                  Array.isArray(this.state.assignment)
-                    ? this.state.leave
-                        .slice(
-                          page * rowsPerPage,
-                          page * rowsPerPage + rowsPerPage
-                        )
-                        .map((row, index) => {
-                          // const assignmentRow = this.state.assignment[index];
-                          return (
-                            <TableRow
-                              hover
-                              role="checkbox"
-                              tabIndex={0}
-                              key={index}
-                            >
-                              <TableCell align="center">
-                                {`${row.first_name} ${row.last_name}`}
-                              </TableCell>
-                              <TableCell align="center">
-                              {dateFormat.formattedDate(row.startdate).formattedDateShort}
-                              </TableCell>
-                              <TableCell align="center">
-                                {row.starttime}
-                              </TableCell>
-                              <TableCell align="center">
-                              {dateFormat.formattedDate(row.enddate).formattedDateShort}
-                              </TableCell>
-                              <TableCell align="center">
-                                {row.endtime}
-                              </TableCell>
-                              <TableCell align="center">
-                                {row.leave_type}
-                              </TableCell>
-                              <TableCell align="center">
-                                {row.status_name}
-                              </TableCell>
-                              <TableCell align="center">
-                                <Stack
-                                  direction="row"
-                                  spacing={2}
-                                  alignItems="center"
-                                  justifyContent="center"
-                                >
-                                  {(row.document_status_table_uuid ===
-                                    this.state.status_draft ||
-                                    row.document_status_table_uuid ===
-                                      this.state.status_complete) && (
+                  {Array.isArray(this.state.leave) && Array.isArray(this.state.assignment)
+                    ? this.state.leave.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row, index) => {
+                        // const assignmentRow = this.state.assignment[index];
+                        return (
+                          <TableRow hover role="checkbox" tabIndex={0} key={index}>
+                            <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
+                            <TableCell align="center">{dateFormat.formattedDate(row.startdate).formattedDateShort}</TableCell>
+                            <TableCell align="center">{row.starttime}</TableCell>
+                            <TableCell align="center">{dateFormat.formattedDate(row.enddate).formattedDateShort}</TableCell>
+                            <TableCell align="center">{row.endtime}</TableCell>
+                            <TableCell align="center">{row.leave_type}</TableCell>
+                            <TableCell align="center">{row.status_name}</TableCell>
+                            <TableCell align="center">
+                              <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
+                                {(row.document_status_table_uuid === this.state.status_draft ||
+                                  row.document_status_table_uuid === this.state.status_complete) && (
+                                  <>
+                                    <Avatar
+                                      alt="manage1"
+                                      src={icon_content}
+                                      aria-controls={open ? "menumanage" : undefined}
+                                      aria-expanded={open ? "true" : undefined}
+                                      aria-haspopup="true"
+                                      onClick={(event) => this.handleClick(event, row)}
+                                    />
+                                  </>
+                                )}
+                                {row.document_status_table_uuid != this.state.status_draft &&
+                                  row.document_status_table_uuid != this.state.status_complete && (
                                     <>
-                                      <Avatar
-                                        alt="manage1"
-                                        src={icon_content}
-                                        aria-controls={
-                                          open ? "menumanage" : undefined
-                                        }
-                                        aria-expanded={
-                                          open ? "true" : undefined
-                                        }
-                                        aria-haspopup="true"
-                                        onClick={(event) =>
-                                          this.handleClick(event, row)
-                                        }
-                                      />
+                                      <Avatar alt="manage1" src={icon_content} />
                                     </>
                                   )}
-                                  {row.document_status_table_uuid !=
-                                    this.state.status_draft &&
-                                    row.document_status_table_uuid !=
-                                      this.state.status_complete && (
-                                      <>
-                                        <Avatar
-                                          alt="manage1"
-                                          src={icon_content}
-                                        />
-                                      </>
-                                    )}
 
-                                  <Avatar
-                                    alt="detail"
-                                    src={icon_detail}
-                                    component={Link}
-                                    to={`/leave/detail/${row.leave_table_uuid}`}
-                                  />
-                                </Stack>
-                                <Menu
-                                  id="menumanage"
-                                  anchorEl={anchorEl}
-                                  open={open}
-                                  onClose={this.handleClose}
-                                  anchorOrigin={{
-                                    vertical: "bottom",
-                                    horizontal: "left",
-                                  }}
-                                  transformOrigin={{
-                                    vertical: "top",
-                                    horizontal: "left",
-                                  }}
-                                >
-                                  {this.openMenuItems()}
-                                </Menu>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })
+                                <Avatar alt="detail" src={icon_detail} component={Link} to={`/leave/detail/${row.leave_table_uuid}`} />
+                              </Stack>
+                              <Menu
+                                id="menumanage"
+                                anchorEl={anchorEl}
+                                open={open}
+                                onClose={this.handleClose}
+                                anchorOrigin={{
+                                  vertical: "bottom",
+                                  horizontal: "left",
+                                }}
+                                transformOrigin={{
+                                  vertical: "top",
+                                  horizontal: "left",
+                                }}
+                              >
+                                {this.openMenuItems()}
+                              </Menu>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
                     : ""}
                 </TableBody>
               </Table>
