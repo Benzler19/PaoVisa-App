@@ -1,6 +1,21 @@
 import React from "react";
 import Resizer from "react-image-file-resizer";
-import { Paper, Button, Grid, Box, Card, TextField, Select, MenuItem, Radio, RadioGroup, FormControlLabel, Autocomplete } from "@mui/material";
+import {
+  Paper,
+  Button,
+  Grid,
+  Box,
+  Card,
+  TextField,
+  Select,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  FormControlLabel,
+  Autocomplete,
+  CardContent,
+  Typography,
+} from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import Swal from "sweetalert2";
@@ -17,6 +32,7 @@ import {
   AddressModel,
   AttachmentModel,
 } from "../../models";
+import ContactDialog from "../../component/customComponent/contact-dialog";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
@@ -51,6 +67,8 @@ class Insert extends React.Component {
       zip_code: [],
       base64StringFirst: "",
       selectedValue: "",
+      isDialogOpen: false,
+      isSecondDialogOpen: false,
     };
   }
 
@@ -82,31 +100,15 @@ class Insert extends React.Component {
         primaryKey: employee_table_uuid,
         date: `${fiscalYear}`,
       });
-      console.log("leave_of_fiscal_year", leave_of_fiscal_year.totalLeaveOfFiscalYear[0].total_leave);
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
-      let contact = await contact_model.getContactfromCreateLeave({
+      let contactDefault = await contact_model.getContactTableDefault({
         primaryKey: employee_table_uuid,
       });
-      const { contact_table_uuid, address_table_uuid, contact_telephone, contact_email } = contact;
-      let address = await address_model.getAddressTableById({
-        primaryKey: address_table_uuid,
-      });
-      const { address_detail, province_table_id, district_table_id, sub_district_table_id } = address;
-      let province = await province_model.getProvinceDropDown();
-      let district = await district_model.getDistrictDropdownByProvince({
-        primaryKey: address.province_table_id,
-      });
-      let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
-        primaryKey: address.district_table_id,
-      });
-      let zip_code = await sub_district_model.getDropdownZipCode({
-        primaryKey: sub_district_table_id,
-      });
+      console.log("contactDefault", contactDefault);
       this.setState({
         employee,
-        contact,
         statusdraft,
         status_name,
         status_code,
@@ -125,59 +127,18 @@ class Insert extends React.Component {
         employee_assignment_uuid: "",
         assignment_name: "",
         assignment_description: "",
-        contact_table_uuid,
-        address_table_uuid,
-        address_detail,
-        contact_telephone,
-        contact_email,
-        province_table_id,
-        district_table_id,
-        sub_district_table_id,
-        province,
-        district,
-        sub_district,
-        zip_code,
         sumDayLeave: leave_of_fiscal_year.totalLeaveOfFiscalYear[0].total_leave,
+        contact_table_uuid: contactDefault.contact.contact_table_uuid,
+        address_table_uuid: contactDefault.address.address_table_uuid,
+        address_detail: contactDefault.address.address_detail,
+        sub_district: contactDefault.address.name_th,
+        drstrict: contactDefault.address.district_name_th,
+        province: contactDefault.address.name,
+        zip_code: contactDefault.address.zip_code,
+        telephone: contactDefault.contact.contact_telephone,
+        email: contactDefault.contact.contact_email,
       });
     });
-
-  handDistrict = (e) => {
-    const province_id = e;
-    this.setState({ district_table_id: "", sub_district_table_id: "", zip_code: "" }, async () => {
-      let district = await district_model.getDistrictDropdownByProvince({
-        primaryKey: province_id,
-      });
-      console.log(district);
-      this.setState({
-        district,
-      });
-    });
-  };
-  handSubDistrict = (e) => {
-    const district_id = e;
-    this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
-      let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
-        primaryKey: district_id,
-      });
-      console.log(sub_district);
-      this.setState({
-        sub_district,
-      });
-    });
-  };
-
-  handZipCode = (e) => {
-    const id = e;
-    this.setState({ zip_code: "" }, async () => {
-      let zip_code = await sub_district_model.getDropdownZipCode({
-        primaryKey: id,
-      });
-      console.log(zip_code);
-      this.setState({
-        zip_code,
-      });
-    });
-  };
 
   _onSubmit = async (e, submit) => {
     e.preventDefault();
@@ -198,13 +159,7 @@ class Insert extends React.Component {
       assignment_name: this.state.assignment_name,
       assignment_date: dateFormat.dateFormat.toFormat(this.state.assignment_date, "YYYY-MM-DD"),
       assignment_description: this.state.assignment_description,
-      contact_telephone: this.state.contact_telephone,
-      contact_email: this.state.contact_email,
-      address_detail: this.state.address_detail,
-      province_table_id: this.state.province_table_id,
-      district_table_id: this.state.district_table_id,
-      sub_district_table_id: this.state.sub_district_table_id,
-      zip_code: this.state.zip_code.id,
+      contact_table_uuid: this.state.contact_table_uuid,
       file_content: this.state.base64StringFirst,
       ref_type: 3,
     };
@@ -318,9 +273,42 @@ class Insert extends React.Component {
       );
     });
 
+  handleOpenDialog = () => {
+    this.setState({ isDialogOpen: true });
+  };
+
+  handleCloseDialog = () => {
+    this.setState({ isDialogOpen: false });
+  };
+
+  handleAddressItemClick = (clickedData) => {
+    this.setState({
+      contact_table_uuid: clickedData.contact_table_uuid,
+      address_table_uuid: clickedData.address_table_uuid,
+      address_detail: clickedData.address_detail,
+      sub_district: clickedData.name_th,
+      district: clickedData.district_name_th,
+      province: clickedData.name,
+      zip_code: clickedData.zip_code,
+      telephone: clickedData.contact_telephone,
+      email: clickedData.contact_email,
+    });
+  };
+
+  handleAddButtonClick = () => {
+    this.setState({
+      isSecondDialogOpen: true,
+    });
+  };
+
+  handleCloseSecondDialog = () => {
+    this.setState({
+      isSecondDialogOpen: false,
+    });
+  };
+
   render() {
-    const { page, rowsPerPage } = this.state;
-    const { selectedValue, leaveDay } = this.state;
+    const { selectedValue, leaveDay, isDialogOpen } = this.state;
     return (
       <div
         className="site-layout"
@@ -694,27 +682,11 @@ class Insert extends React.Component {
                       <label style={{ textAlign: "left" }}>ผู้ได้รับมอบหมายงาน</label>
                       <Autocomplete
                         options={this.state.EmployeeDropDown.filter((option) => {
-                          return (
-                            option.department === this.state.department_table_uuid &&
-                            option.value !== this.state.employee_table_uuid
-                          );
+                          return option.department === this.state.department_table_uuid && option.value !== this.state.employee_table_uuid;
                         })}
                         getOptionLabel={(option) => option.label}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            style={{ marginTop: ".5rem" }}
-                            variant="outlined"
-                            fullWidth
-                          />
-                        )}
-                        value={
-                          this.state.EmployeeDropDown.find(
-                            (option) =>
-                              option.value ===
-                              this.state.employee_assignment_uuid
-                          ) || null
-                        }
+                        renderInput={(params) => <TextField {...params} style={{ marginTop: ".5rem" }} variant="outlined" fullWidth />}
+                        value={this.state.EmployeeDropDown.find((option) => option.value === this.state.employee_assignment_uuid) || null}
                         onChange={(e, newValue) =>
                           this.setState({
                             employee_assignment_uuid: newValue?.value || "",
@@ -792,203 +764,32 @@ class Insert extends React.Component {
                 </Grid>
               </Grid>
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>ที่อยู่</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.address_detail}
-                    onChange={(e) => {
-                      this.setState({ address_detail: e.target.value });
-                    }}
-                    multiline
-                    rows={4}
-                  />
+                <Grid item md={5} sm={6} xs={12}>
+                  <Card>
+                    <CardContent>
+                      <Typography>
+                        {this.state.address_detail ? this.state.address_detail : ""} ตำบล{this.state.sub_district ? this.state.sub_district : "-"}{" "}
+                        อำเภอ{this.state.district ? this.state.district : "-"} จังหวัด{this.state.province ? this.state.province : "-"}{" "}
+                        {this.state.zip_code ? this.state.zip_code : "-"}
+                      </Typography>
+                      <Typography>โทรศัพท์: {this.state.telephone ? this.state.telephone : "-"} </Typography>
+                      <Typography>อีเมล: {this.state.email ? this.state.email : "-"}</Typography>
+                    </CardContent>
+                  </Card>
                 </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>จังหวัด</label>
-                  {/* <Autocomplete
-                    style={{ marginTop: ".5rem" }}
-                    disablePortal
-                    margin="normal"
+                <Grid item md={7} sm={6}></Grid>
+                <Grid item md={2} sm={6} xs={12}>
+                  <Button
                     fullWidth
-                    required
-                    id=""
-                    value={this.state.province_table_id}
-                    options={this.state.province.map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    getOptionLabel={(option) => option.label}
-                    renderInput={(params) => <TextField {...params} />}
-                    onChange={(e, newValue) =>
-                      this.setState(
-                        {
-                          province_table_id: newValue?.value || "",
-                        },
-                        () => {
-                          this.handDistrict(newValue?.value || "");
-                        }
-                      )
-                    }
-                  /> */}
-                  <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.province_table_id || ""}
-                    onChange={(e) => {
-                      this.setState({ province_table_id: e.target.value }, () => {
-                        this.handDistrict(e.target.value);
-                      });
-                    }}
+                    color="secondary"
+                    type="submit"
+                    variant="contained"
+                    // endIcon={<SendIcon />}
+                    // sx={{ margin: 2 }}
+                    onClick={this.handleOpenDialog}
                   >
-                    {this.state.province.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>อำเภอ</label>
-                  {/* <Autocomplete
-                    style={{ marginTop: ".5rem" }}
-                    disablePortal
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    value={this.state.district_table_id}
-                    options={this.state.district.map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    getOptionLabel={(option) => option.label}
-                    renderInput={(params) => <TextField {...params} />}
-                    onChange={(e, newValue) =>
-                      this.setState(
-                        {
-                          district_table_id: newValue?.value || "" }, () => { this.handSubDistrict(newValue?.value || "");
-                        },
-                      )
-                    }
-                    disabled={!this.state.province_table_id}
-                  /> */}
-                  <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.district_table_id || ""}
-                    onChange={(e) => {
-                      this.setState({ district_table_id: e.target.value }, () => {
-                        this.handSubDistrict(e.target.value);
-                      });
-                    }}
-                    disabled={!this.state.province_table_id}
-                  >
-                    {this.state.district.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>ตำบล</label>
-                  {/* <Autocomplete
-                    style={{ marginTop: ".5rem" }}
-                    disablePortal
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    value={this.state.sub_district_table_id}
-                    options={this.state.sub_district.map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    getOptionLabel={(option) => option.label}
-                    renderInput={(params) => <TextField {...params} />}
-                    onChange={(e, newValue) =>
-                      this.setState(
-                        {
-                          sub_district_table_id: newValue?.value || "" }, () => { this.handZipCode(newValue?.value || "");
-                        },                     
-                      )
-                    }
-                    disabled={!this.state.district_table_id}
-                  /> */}
-                  <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.sub_district_table_id || ""}
-                    onChange={(e) => {
-                      this.setState({ sub_district_table_id: e.target.value }, () => {
-                        this.handZipCode(e.target.value);
-                      });
-                    }}
-                    disabled={!this.state.district_table_id}
-                  >
-                    {this.state.sub_district.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>รหัสไปรษณีย์</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.zip_code.zip_code || ""}
-                    // onChange={(e) => {
-                    //   this.setState({ zip_code: e.target.value });
-                    // }}
-                    disabled
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>โทรศัพท์</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.contact_telephone || ""}
-                    onChange={(e) => this.setState({ contact_telephone: e.target.value })}
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>อีเมล</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.contact_email || ""}
-                    onChange={(e) => this.setState({ contact_email: e.target.value })}
-                  />
+                    เลือกที่อยู่
+                  </Button>
                 </Grid>
               </Grid>
               <Grid container spacing={1} justifyContent="center" alignItems="center" direction={"row"}>
@@ -1017,7 +818,7 @@ class Insert extends React.Component {
                     fullWidth
                     variant="contained"
                     sx={{ margin: 2 }}
-                    // endIcon={<SendIcon />}s
+                    // endIcon={<SendIcon />}
                     onClick={(e) => this._onSubmit(e, true)}
                     //onClick={this._onSend}
                   >
@@ -1029,6 +830,14 @@ class Insert extends React.Component {
             </Card>
           </Box>
         </Paper>
+        {isDialogOpen && (
+          <ContactDialog
+            onClose={this.handleCloseDialog}
+            onItemClick={this.handleAddressItemClick}
+            onAddButtonClick={this.handleAddButtonClick}
+            employeeTableUuid={this.state.employee_table_uuid}
+          />
+        )}
       </div>
     );
   }

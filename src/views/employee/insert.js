@@ -242,7 +242,6 @@ class Insert extends React.Component {
     });
 
   render() {
-    const { isDialogOpen } = this.state;
 
     return (
       <div
@@ -690,33 +689,6 @@ class Insert extends React.Component {
                     name=""
                     value={this.state.contact_email}
                     onChange={(e) => this.setState({ contact_email: e.target.value })}
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <Button
-                    fullWidth
-                    color="secondary"
-                    type="submit"
-                    variant="contained"
-                    // endIcon={<SendIcon />}
-                    sx={{ margin: 2 }}
-                    onClick={this.handleOpenDialog}
-                  >
-                    เลือกที่อยู่
-                  </Button>
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>อีเมล</label>
-                  <TextField
-                    type="email"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.contact_email2}
-                    // onChange={(e) => this.setState({ contact_email: e.target.value })}
                   />
                 </Grid>
               </Grid>

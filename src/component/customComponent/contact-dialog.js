@@ -52,9 +52,10 @@ class ContactDialog extends React.Component {
 
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
+      const { employeeTableUuid } = this.props;
       let address = [];
       let contact = await contact_model.getContactTableByEmployee({
-        primaryKey: employee_table_uuid,
+        primaryKey: employeeTableUuid,
       });
       if (contact && contact.length > 0) {
         address = await Promise.all(
@@ -66,20 +67,20 @@ class ContactDialog extends React.Component {
         );
       }
       const addressData = address.map((address, index) => ({
+        address_table_uuid: address.address_table_uuid,
         address_detail: address.address_detail,
         name_th: address.name_th,
         district_name_th: address.district_name_th,
         name: address.name,
         zip_code: address.zip_code,
+        contact_table_uuid: contact[index].contact_table_uuid,
         contact_primary: contact[index].is_primary,
         contact_telephone: contact[index].contact_telephone,
         contact_email: contact[index].contact_email,
       }));
-      console.log("All addresses:", address);
       let contactDefault = await contact_model.getContactTableDefault({
         primaryKey: employee_table_uuid,
       });
-      console.log('contactDefault', contactDefault)
       this.setState({
         addressData,
         loading: false,
