@@ -117,21 +117,15 @@ class Detail extends React.Component {
       } else {
         fiscalYear = year;
       }
-      console.log('fiscalYear', fiscalYear)
       const { sumVationLeave, sumPersonalLeave, sumSickLeave } =
         await leave_model.initialDataDayOfLeave({
           primaryKey: employee_table_uuid,
           year: `${fiscalYear}`,
           startdate: startdate,
         });
-      console.log("sumSickLeave", sumSickLeave);
-      let leave_of_fiscal_year = await leave_model.getTotalLeaveOfFiscalYear({
-        primaryKey: employee_table_uuid,
-        date: `${fiscalYear}`,
-      });
-      let totalPersonalLeave = leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave;
-      let totalSickLeave = leave_of_fiscal_year.totalSickLeave[0].total_sick_leave;
-      let totalVationLeave = leave_of_fiscal_year.totalVationLeave[0].total_vation_leave;
+      let totalPersonalLeave = sumPersonalLeave;
+      let totalSickLeave = sumSickLeave;
+      let totalVationLeave = sumVationLeave;
       if (leave_type === "ลากิจส่วนตัว") {
         totalPersonalLeave += leaveDay;
       } else if (leave_type === "ลาป่วย") {
@@ -141,6 +135,7 @@ class Detail extends React.Component {
       }
       let latestLeave = await leave_model.getLatestLeave({
         primaryKey: employee_table_uuid,
+        year: `${fiscalYear}`,
         startdate: startdate,
       });
       const {
@@ -163,7 +158,6 @@ class Detail extends React.Component {
         primaryKey: contact_table_uuid,
       });
       const contactData = contact.error ? "" : contact
-      console.log('contactData', contactData)
       let cancel = await cancel_model.getCancelTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -288,9 +282,9 @@ class Detail extends React.Component {
         presidentFirstName: employeePresident.first_name,
         presidentLastName: employeePresident.last_name,
         presidentPosition: employeePresident.position_table_uuid,
-        sumVationLeave: leave_of_fiscal_year.totalVationLeave[0].total_vation_leave,
-        sumPersonalLeave: leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave,
-        sumSickLeave: leave_of_fiscal_year.totalSickLeave[0].total_sick_leave,
+        sumVationLeave,
+        sumPersonalLeave,
+        sumSickLeave,
         totalVationLeave,
         totalPersonalLeave,
         totalSickLeave,

@@ -147,6 +147,7 @@ class ViewComponent extends React.Component {
           monthSickData ? monthSickData.total_sick_leave : 0,
         ];
       });
+      console.log("leave_of_fiscal_year", leave_of_fiscal_year);
       this.setState({
         fiscalYearDropdown,
         fiscalYear,
@@ -165,11 +166,9 @@ class ViewComponent extends React.Component {
               {
                 label: "จำนวนวันลา",
                 data: [
-                  leave_of_fiscal_year.totalVationLeave[0].total_vation_leave ? leave_of_fiscal_year.totalVationLeave[0].total_vation_leave : 0,
-                  leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave
-                    ? leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave
-                    : 0,
-                  leave_of_fiscal_year.totalSickLeave[0].total_sick_leave ? leave_of_fiscal_year.totalSickLeave[0].total_sick_leave : 0,
+                  leave_of_fiscal_year.totalVationLeave[0]?.total_vation_leave,
+                  leave_of_fiscal_year.totalPersonalLeave[0]?.total_personal_leave,
+                  leave_of_fiscal_year.totalSickLeave[0]?.total_sick_leave,
                 ],
                 backgroundColor: ["rgb(238, 44, 44)", "rgb(54, 162, 235)", "rgb(255, 205, 86)"],
                 hoverOffset: 4,
@@ -255,9 +254,9 @@ class ViewComponent extends React.Component {
             {
               label: "จำนวนวันลา",
               data: [
-                leave_of_fiscal_year.totalVationLeave[0].total_vation_leave,
-                leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave,
-                leave_of_fiscal_year.totalSickLeave[0].total_sick_leave ? leave_of_fiscal_year.totalSickLeave[0].total_sick_leave : 0,
+                leave_of_fiscal_year.totalVationLeave[0]?.total_vation_leave,
+                leave_of_fiscal_year.totalPersonalLeave[0]?.total_personal_leave,
+                leave_of_fiscal_year.totalSickLeave[0]?.total_sick_leave,
               ],
               backgroundColor: ["rgb(238, 44, 44)", "rgb(54, 162, 235)", "rgb(255, 205, 86)"],
               hoverOffset: 4,
@@ -352,7 +351,11 @@ class ViewComponent extends React.Component {
             <Grid container spacing={1} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Grid item xs={7} md={2} sm={5} style={{ textAlign: "center", height: "100%" }}>
                 <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>สรุปการลารายปี</Typography>
+                {/* {this.state.chart_fiscal_year[0].datasets[0].data.some((value) => value === null) ? (
+                  <div>ไม่มีข้อมูลการลา</div>
+                ) : ( */}
                 <Chart type="doughnut" data={this.state.chart_fiscal_year[0]} options={this.state.options} />
+                {/* )} */}
               </Grid>
               <Grid item xs={12} md={1} sm={12}>
                 {/* <Divider layout="vertical" className="hidden md:flex sm:hidden" /> */}
@@ -363,7 +366,7 @@ class ViewComponent extends React.Component {
                   สรุปการลารายเดือน
                 </Typography>
                 {window.innerWidth <= 600 || window.innerWidth <= 960 ? (
-                  <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="150%"/>
+                  <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="150%" />
                 ) : (
                   <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="80%" />
                 )}

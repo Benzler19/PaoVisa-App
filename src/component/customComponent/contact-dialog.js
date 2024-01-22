@@ -27,9 +27,6 @@ import AddContactDialog from "./add-contact-dialog";
 import { Edit } from "@mui/icons-material";
 const contact_model = new ContactModel();
 const address_model = new AddressModel();
-const district_model = new DistrictModel();
-const sub_district_model = new SubDistrictModel();
-const province_model = new ProvinceModel();
 let user_local = localStorage.getItem("session-user");
 const { employee_table_uuid } = JSON.parse(user_local);
 
@@ -69,18 +66,15 @@ class ContactDialog extends React.Component {
       const addressData = address.map((address, index) => ({
         address_table_uuid: address.address_table_uuid,
         address_detail: address.address_detail,
-        name_th: address.name_th,
-        district_name_th: address.district_name_th,
-        name: address.name,
+        sub_district: address.name_th,
+        district: address.district_name_th,
+        province: address.name,
         zip_code: address.zip_code,
         contact_table_uuid: contact[index].contact_table_uuid,
         contact_primary: contact[index].is_primary,
         contact_telephone: contact[index].contact_telephone,
         contact_email: contact[index].contact_email,
       }));
-      let contactDefault = await contact_model.getContactTableDefault({
-        primaryKey: employee_table_uuid,
-      });
       this.setState({
         addressData,
         loading: false,
@@ -111,7 +105,6 @@ class ContactDialog extends React.Component {
     });
   };
 
- 
   handleCloseAddDialog = () => {
     this.setState({
       isSecondDialogOpen: false,
@@ -156,9 +149,9 @@ class ContactDialog extends React.Component {
                       <ListItemText
                         primary={
                           <>
-                            <Typography
-                              style={{ fontSize: 12 }}
-                            >{`${address.address_detail}, ตำบล${address.name_th}, อำเภอ${address.district_name_th}, จังหวัด${address.name}, ${address.zip_code}`}</Typography>
+                            <Typography style={{ fontSize: 12 }}>{`${address.address_detail ? address.address_detail + "," : ""} ตำบล${address.sub_district? address.sub_district: "-"} อำเภอ${address.district ? address.district : "-"}, จังหวัด${address.province ? address.province : "-"}, ${
+                              address.zip_code ? address.zip_code : ""
+                            }`}</Typography>
                             <Typography style={{ fontSize: 12 }}>{`โทรศัพท์ ${address.contact_telephone} อีเมล ${address.contact_email}`}</Typography>
                             {/* {address.contact_primary == true ? "ค่าเริ่มต้น" : ""} */}
                           </>
