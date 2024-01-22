@@ -106,7 +106,6 @@ class Insert extends React.Component {
       let contactDefault = await contact_model.getContactTableDefault({
         primaryKey: employee_table_uuid,
       });
-      console.log("contactDefault", contactDefault);
       this.setState({
         employee,
         statusdraft,

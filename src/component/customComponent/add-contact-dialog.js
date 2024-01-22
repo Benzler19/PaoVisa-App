@@ -68,7 +68,6 @@ class AddContactDialog extends React.Component {
       let district = await district_model.getDistrictDropdownByProvince({
         primaryKey: province_id,
       });
-      console.log(district);
       this.setState({
         district,
       });
@@ -77,12 +76,10 @@ class AddContactDialog extends React.Component {
 
   handSubDistrict = (e) => {
     const district_id = e;
-    console.log("district_id", district_id);
     this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
       let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
         primaryKey: district_id,
       });
-      console.log(sub_district);
       this.setState({
         sub_district,
       });
@@ -91,12 +88,10 @@ class AddContactDialog extends React.Component {
 
   handZipCode = (e) => {
     const id = e;
-    console.log("id", id);
     this.setState({ zip_code: "" }, async () => {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       });
-      console.log(zip_code);
       this.setState({
         zip_code,
       });
@@ -111,7 +106,6 @@ class AddContactDialog extends React.Component {
   };
 
   handleListItemClick = (data) => {
-    console.log("data", data);
     if (this.props.onItemClick) {
       this.props.onItemClick(data);
     }
@@ -130,13 +124,9 @@ class AddContactDialog extends React.Component {
       sub_district_table_id: this.state.sub_district_table_id,
       zip_code: this.state.zip_code.id,
     };
-
-    console.log("ContactObject", ContactObject);
-
     this.setState({ loading: true }, async () => {
       const res = await contact_model.createContactAndAddress(ContactObject);
       const { code, error_message, message } = res;
-      console.log("res.required", res);
       if (res && res.address && res.contact) {
         this.setState({ loading: false }, () => {
           this.toast.show({

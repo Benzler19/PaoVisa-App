@@ -25,6 +25,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import StarIcon from "@mui/icons-material/Star";
 import AddContactDialog from "./add-contact-dialog";
 import { Edit } from "@mui/icons-material";
+import { Toast } from "primereact";
 const contact_model = new ContactModel();
 const address_model = new AddressModel();
 let user_local = localStorage.getItem("session-user");
@@ -112,11 +113,49 @@ class ContactDialog extends React.Component {
     this._fetchData();
   };
 
+  _onDataUpdated = () => {
+    const { onDataUpdated } = this.props;
+    if (onDataUpdated) {
+      onDataUpdated();
+    }
+  };
+
+  _onDelete = (contact, address) => {
+    this.setState({ loading: true }, async () => {
+      const res = await contact_model.deleteContactTable({
+        primaryKey: contact
+      });
+      const res2 = await address_model.deleteAddressTable({
+        primaryKey: address
+      })
+      if (res && res2) {
+        this.setState({ loading: false }, () => {
+          this.toast.show({
+            severity: "success",
+            summary: "ลบข้อมูลสำเร็จ",
+            detail: "ลบข้อมูลสำเร็จ",
+            life: 3000,
+           
+          });
+          // this.props.onDataUpdated();
+          setTimeout(() => {
+
+            this.handleCloseDialog();
+          }, 1000);
+        });
+      } else {
+        this.setState({ loading: false }, () => {
+          this.toast.show({ severity: "warn", summary: "เกิดข้อผิดพลาด", detail: "กรุณาลบข้อมูลใหม่อีกครั้ง", life: 3000 });
+        });
+      }
+    });
+  }
+
   render() {
     const { loading, data } = this.state;
-    console.log("this.state.data", this.state.addressData);
     return (
       <>
+      <Toast ref={(el) => (this.toast = el)} />
         <Dialog open={true} fullWidth maxWidth="sm">
           <DialogTitle sx={{ m: 0, p: 2 }}>ที่อยู่และข้อมูลติดต่อ</DialogTitle>
           <IconButton
@@ -149,7 +188,9 @@ class ContactDialog extends React.Component {
                       <ListItemText
                         primary={
                           <>
-                            <Typography style={{ fontSize: 12 }}>{`${address.address_detail ? address.address_detail + "," : ""} ตำบล${address.sub_district? address.sub_district: "-"} อำเภอ${address.district ? address.district : "-"}, จังหวัด${address.province ? address.province : "-"}, ${
+                            <Typography style={{ fontSize: 12 }}>{`${address.address_detail ? address.address_detail + "," : ""} ตำบล${
+                              address.sub_district ? address.sub_district : "-"
+                            } อำเภอ${address.district ? address.district : "-"}, จังหวัด${address.province ? address.province : "-"}, ${
                               address.zip_code ? address.zip_code : ""
                             }`}</Typography>
                             <Typography style={{ fontSize: 12 }}>{`โทรศัพท์ ${address.contact_telephone} อีเมล ${address.contact_email}`}</Typography>
@@ -157,11 +198,29 @@ class ContactDialog extends React.Component {
                           </>
                         }
                       />
-                      <EditIcon />
-
-                      <DeleteIcon />
                     </ListItemButton>
+
+                    <IconButton
+                      aria-label="edit"
+                      color="warning"
+                      title="แก้ไขที่อยู่"
+                      // component={Link}
+                      // to={`/employee/signature/${row.employee_table_uuid}`}
+                    >
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton
+                      aria-label="delete"
+                      color="error"
+                      title="ลบที่อยู่"
+                      onClick={(e) =>
+                        this._onDelete(address.contact_table_uuid, address.address_table_uuid)
+                      }
+                    >
+                      <DeleteIcon />
+                    </IconButton>
                   </ListItem>
+
                   {index < this.state.addressData.length - 1 && <Divider />}
                 </div>
               ))}
