@@ -14,6 +14,7 @@ const routes = [
   { key: 'การมอบหมายงาน', name: "การมอบหมายงาน", path: "/assignment", component: React.lazy(() => import("./views/assignment"))},
   { key: 'จัดการผู้ใช้', name: "จัดการผู้ใช้", path: "/user", component: React.lazy(() => import("./views/user"))},
   { key: 'สรุปผลการลา', name: "สรุปผลการลา", path: "/report/summary-of-leave", component: React.lazy(() => import("./views/report/summary-of-leave"))},
+  { key: 'รายงานการลา', name: "รายงานการลา", path: "/export-report/report-leave", component: React.lazy(() => import("./views/export-report/report-leave"))},
   { path: '/',  key: 'dashboard', name: "dashboard",  exact: true, component: React.lazy(() => import("./views/dashboard"))},
 ]
 export default routes

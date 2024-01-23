@@ -31,6 +31,7 @@ import {
 } from "../../models";
 import { AttachFile, ContactEmergency } from "@mui/icons-material";
 import dateFormat from "../../utils/date-format";
+import ExportReport from "../../component/customComponent/report-pdf";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
@@ -204,7 +205,6 @@ class Detail extends React.Component {
       let employeePresident = await employee_model.getEmployeeTableById({
         primaryKey: president_name,
       });
-     
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -340,6 +340,10 @@ class Detail extends React.Component {
   handleClose = () => {
     this.setState({ open: false });
   };
+
+  _onDataReport = () => {
+    this._fetchData();
+  }
 
   render() {
     const { page, rowsPerPage } = this.state;
@@ -1512,6 +1516,7 @@ class Detail extends React.Component {
               </Card>
             </Box>
           </Paper>
+          <ExportReport  onData={this._fetchData}/>
         </div>
       </div>
     );

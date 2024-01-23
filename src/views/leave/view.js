@@ -25,16 +25,16 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
-import SearchIcon from "@mui/icons-material/Search";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
+import DownloadIcon from "@mui/icons-material/Download";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import { LeaveModel, AssignmentModel, DocumentStatusModel } from "../../models";
 import icon_content from "../../assets/image/icon-content.png";
 import icon_detail from "../../assets/image/icon-magnifying-glass.png";
+import icon_download from "../../assets/image/download-pdf.png";
 import dateFormat from "../../utils/date-format";
+import ExportReport from "../../component/customComponent/report-pdf";
 const leave_model = new LeaveModel();
 const assignment_model = new AssignmentModel();
 const status_model = new DocumentStatusModel();
@@ -55,6 +55,7 @@ class StickyHeadTable extends React.Component {
       page: 0,
       rowsPerPage: 10,
       anchorEl: null,
+      openPDF: false,
     };
   }
 
@@ -185,9 +186,14 @@ class StickyHeadTable extends React.Component {
     return items;
   }
 
+  handleDownloadPDF = () => {
+    
+    this.exportReportRef.exportPDF();
+  };
+
   render() {
     const { page, rowsPerPage } = this.state;
-    const { anchorEl } = this.state;
+    const { anchorEl, openPDF } = this.state;
     const open = Boolean(anchorEl);
 
     return (
@@ -200,11 +206,7 @@ class StickyHeadTable extends React.Component {
             padding: "0 30px",
           }}
         >
-          {/* <Grid sx={{ textAlign: "right" }}>
-          <IconButton>
-            <NotificationsIcon />
-          </IconButton>
-        </Grid> */}
+          <ExportReport ref={(ref) => (this.exportReportRef = ref)} />
           <Grid sx={{ textAlign: "right" }}>
             <Button variant="outlined" color="success" startIcon={<AddIcon />} component={Link} to="/leave/insert">
               เพิ่มข้อมูล
@@ -261,6 +263,7 @@ class StickyHeadTable extends React.Component {
                                   )}
 
                                 <Avatar alt="detail" src={icon_detail} component={Link} to={`/leave/detail/${row.leave_table_uuid}`} />
+                                <Avatar alt="download" src={icon_download} onClick={this.handleDownloadPDF} />
                               </Stack>
                               <Menu
                                 id="menumanage"
@@ -296,6 +299,8 @@ class StickyHeadTable extends React.Component {
               onRowsPerPageChange={this.handleChangeRowsPerPage}
             />
           </Paper>
+
+          {/* <ExportReport ref={(ref) => (this.exportReportRef = ref)} /> */}
         </div>
       </>
     );
