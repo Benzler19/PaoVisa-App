@@ -2,11 +2,11 @@ import React from "react";
 import { Button } from "@mui/material";
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
-import { EmployeeModel, LeaveModel, AttachmentModel, ContactModel, AddressModel } from "../../models";
-
+import { EmployeeModel, LeaveModel, AttachmentModel, ContactModel } from "../../models";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const contact_model = new ContactModel();
+const attachment_model = new AttachmentModel();
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 pdfMake.fonts = {
@@ -49,7 +49,6 @@ class ExportReport extends React.Component {
     });
 
   formattedDate = (formatdate) => {
-    console.log("formatdate", formatdate);
     if (!formatdate || isNaN(new Date(formatdate))) {
       return {
         formattedDate: `วันที่ .............. เดือน ............................ พ.ศ. .................`,
@@ -67,7 +66,7 @@ class ExportReport extends React.Component {
   };
 
   dataPDF = async (dataToExportPDF) => {
-    console.log("dataToExportPDF", dataToExportPDF);
+    console.log('dataToExportPDF', dataToExportPDF)
     let employee = await employee_model.getEmployeeTableById({
       primaryKey: dataToExportPDF.employee_table_uuid,
     });
@@ -98,9 +97,9 @@ class ExportReport extends React.Component {
     if (leave.leave_type === "ลากิจส่วนตัว") {
       totalPersonalLeave += leave.day_diff;
     } else if (leave.leave_type === "ลาป่วย") {
-      totalSickLeave +=  leave.day_diff;
+      totalSickLeave += leave.day_diff;
     } else if (leave.leave_type === "ลาพักผ่อน") {
-      totalVationLeave +=  leave.day_diff;
+      totalVationLeave += leave.day_diff;
     }
     let latestLeave = await leave_model.getLatestLeave({
       primaryKey: leave.employee_table_uuid,
@@ -110,33 +109,44 @@ class ExportReport extends React.Component {
     let contact = await contact_model.getContactTableByLeave({
       primaryKey: leave.contact_table_uuid,
     });
-    const contactData = contact.error ? "" : contact;
-    const latestLeaveData = latestLeave.error? "" : latestLeave;
-    console.log("employee", employee);
+    if (leave.lead_name) {
+      let leadData = await employee_model.getEmployeeTableById({
+        primaryKey: leave.lead_name,
+      });
+      console.log("leadData", leadData);
+    }
+    let attachment = await attachment_model.getAttachmentTableBySignature({
+      ref_uuid: leave.employee_table_uuid,
+    });
+    // console.log("contactData", contactData);
     console.log("leave", leave);
+    const contactData = contact.error ? "" : contact;
+    const latestLeaveData = latestLeave.error ? "" : latestLeave;
     this.setState(
       {
         loading: false,
         employeeData: employee,
         leaveData: leave,
         latestLeaveData,
-        contactData,
+        contactData: contactData.contact,
+        addressData: contactData.address,
         sumVationLeave,
         sumPersonalLeave,
         sumSickLeave,
+        totalVationLeave,
+        totalPersonalLeave,
+        totalSickLeave,
+        base64StringFirst: attachment.file_content,
       },
       () => {
         this.exportPDF();
       }
     );
   };
+
   exportPDF = async () => {
     if (this.state.employeeData && this.state.leaveData) {
-      // console.log('this.state.dataToExport', this.state.dataToExport)
-      // this.state.dataToExport.map(async (e, index) => {
-      // console.log('date',  this.formattedDate(this.state.leaveData.startdate).formattedDateLeave)
-      // })
-      console.log('this.state.latestLeave', this.state.latestLeaveData)
+      console.log("this.state.latestLeave", this.state.latestLeaveData);
       var docDefinition = {
         pageSize: "A4",
         // pageMargins: [60, 40, 40, 40],
@@ -164,29 +174,46 @@ class ExportReport extends React.Component {
             text: `เนื่องจาก ...........................................................................................`,
             margin: [235, -18.8, 0, 0],
           },
-          { text: `${this.state.leaveData.description}`, margin: [300, -23, 0, 0] },
+          { text: `${this.state.leaveData.description? this.state.leaveData.description: "-"}`, margin: [300, -23, 0, 0] },
           { text: `ตั้งแต่วันที่ ..........................................................` },
           { text: `${this.formattedDate(this.state.leaveData.startdate).formattedDateLeave}`, margin: [70, -23, 0, 0] },
           { text: `ถึงวันที่ .....................................................`, margin: [200, -18.8, 0, 0] },
           { text: `${this.formattedDate(this.state.leaveData.enddate).formattedDateLeave}`, margin: [250, -23, 0, 0] },
           { text: `มีกำหนด ............................... วัน`, margin: [375, -18.7, 0, 0] },
-          // { text: `${Number.isNaN(this.state.leaveData.day_diff) ? "" : this.state.leaveData.day_diff.toFixed(2)}`, margin: [420 - 23, 0, 0] },
+          { text: `${this.state.leaveData.day_diff}`, margin: [455, -23, 0, 0] },
           {
             text: `ครั้งสุดท้ายข้าพเจ้าได้ ..................................................................................................................................................................`,
           },
-          { text: `${this.state.latestLeaveData ? this.state.latestLeaveData.leave_type : "-"}`, margin: [50, -23, 0, 0] },
+          { text: `${this.state.latestLeaveData ? this.state.latestLeaveData.leave_type : "-"}`, margin: [115, -23, 0, 0] },
           { text: `ตั้งแต่วันที่ ..........................................................` },
-          { text: `ถึงวันที่ .....................................................`, margin: [200, -20.9, 0, 0] },
-          { text: `มีกำหนด ............................... วัน`, margin: [375, -20.9, 0, 0] },
+          { text: `${this.formattedDate(this.state.latestLeaveData.startdate).formattedDateLeave}`, margin: [70, -23, 0, 0] },
+          { text: `ถึงวันที่ .....................................................`, margin: [200, -18.8, 0, 0] },
+          { text: `${this.formattedDate(this.state.latestLeaveData.enddate).formattedDateLeave}`, margin: [250, -23, 0, 0] },
+          { text: `มีกำหนด ............................... วัน`, margin: [375, -18.7, 0, 0] },
+          { text: `${this.state.latestLeaveData.day_diff? this.state.latestLeaveData.day_diff: "-"}`, margin: [455, -23, 0, 0] },
           {
             text: `ในระหว่างการลาครั้งนี้ติดต่อข้าพเจ้าได้ที่ ....................................................................................................................................`,
           },
+          {
+            text: `......................................................................................................................................................................................................`,
+          },
+          {
+            text: `${this.state.addressData.address_detail ? this.state.addressData.address_detail: ""} ตำบล${this.state.addressData.name_th} อำเภอ${this.state.addressData.district_name_th} จังหวัด${this.state.addressData.name} ${this.state.addressData.zip_code}`,
+            margin: [190, -44, 0, 0],
+          },
+
           { text: `(ลงชื่อ) ........................................................`, margin: [270, 30, 0, 0] },
-          { text: `(                                       )`, margin: [298, 0, 0, 0] },
-          { text: `ตำแหน่ง .....................................................................`, margin: [245, 0, 0, 0] },
+          { image: `${this.state.base64StringFirst}`, width: 100, height: 40, margin: [320, -43, 0, 0] },
+          {
+            text: `( ${this.state.employeeData.prefix_name}${this.state.employeeData.first_name}  ${this.state.employeeData.last_name} )`,
+            margin: [299, 0, 0, 0],
+          },
+          { text: `ตำแหน่ง .....................................................................`, margin: [250, 0, 0, 0] },
+          { text: `${this.state.employeeData.position_name}`, margin: [300, -23, 0, 0] },
           { text: `ความเห็นของผู้บังคับบัญชา `, margin: [300, 30, 0, 0] },
           { text: ` อนุญาต          ไม่อนุญาต `, margin: [280, 0, 0, 0] },
           { text: `................................................................`, margin: [280, 0, 0, 0] },
+          { text: `${this.state.lead_reason? this.state.lead_reason: "-"}`, margin: [360, -23, 0, 0] },
           { text: `................................................................`, margin: [280, 0, 0, 0] },
           { text: `(ลงชื่อ) ...................................................`, margin: [280, 0, 0, 0] },
           { text: `ตำแหน่ง .................................................`, margin: [280, 0, 0, 0] },
@@ -228,17 +255,17 @@ class ExportReport extends React.Component {
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.sumSickLeave}`,
                     alignment: "center",
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.leaveData.leave_type == "ลาป่วย" ? this.state.leaveData.day_diff : "0"}`,
                     alignment: "center",
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.totalSickLeave}`,
                     alignment: "center",
                     fontSize: 14,
                   },
@@ -250,39 +277,39 @@ class ExportReport extends React.Component {
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.sumPersonalLeave}`,
                     alignment: "center",
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.leaveData.leave_type == "ลากิจส่วนตัว" ? this.state.leaveData.day_diff : "0"}`,
                     alignment: "center",
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.sumPersonalLeave}`,
                     alignment: "center",
                     fontSize: 14,
                   },
                 ],
                 [
                   {
-                    text: "ลาพักผ่อน",
+                    text: "พักผ่อน",
                     alignment: "center",
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.sumVationLeave}`,
                     alignment: "center",
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.leaveData.leave_type == "ลาพักผ่อน" ? this.state.leaveData.day_diff : "0"}`,
                     alignment: "center",
                     fontSize: 14,
                   },
                   {
-                    text: "",
+                    text: `${this.state.totalVationLeave}`,
                     alignment: "center",
                     fontSize: 14,
                   },
@@ -297,6 +324,7 @@ class ExportReport extends React.Component {
           { text: `ความเห็นของผู้อำนวยการฯ`, margin: [70, 30, 0, 0] },
           { text: ` อนุญาต          ไม่อนุญาต `, margin: [50, 0, 0, 0] },
           { text: `.................................................`, margin: [50, 0, 0, 0] },
+          { text: `${this.state.director_reason? this.state.director_reason: "-"}`, margin: [70, -23, 0, 0] },
           { text: `.................................................`, margin: [50, 0, 0, 0] },
           { text: `(ลงชื่อ)..........................................`, margin: [40, 0, 0, 0] },
           { text: `(..................................................)`, margin: [50, 0, 0, 0] },
@@ -305,6 +333,7 @@ class ExportReport extends React.Component {
           { text: `ความเห็นของนายกฯ`, margin: [320, -146, 0, 0] },
           { text: ` อนุญาต          ไม่อนุญาต `, margin: [300, 0, 0, 0] },
           { text: `.................................................`, margin: [300, 0, 0, 0] },
+          { text: `${this.state.president_reason? this.state.president_reason: "-"}`, margin: [360, -23, 0, 0] },
           { text: `.................................................`, margin: [300, 0, 0, 0] },
           { text: `(ลงชื่อ)..........................................`, margin: [290, 0, 0, 0] },
           { text: `(..................................................)`, margin: [300, 0, 0, 0] },
