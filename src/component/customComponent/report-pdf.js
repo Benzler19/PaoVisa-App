@@ -58,15 +58,17 @@ class ExportReport extends React.Component {
       const date = new Date(formatdate);
       const day = date.getDate();
       const month = date.toLocaleString("default", { month: "long" });
+      const monthShort = date.toLocaleString("default", { month: "short" });
       const year = date.getFullYear();
       const formattedDate = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       const formattedDateLeave = `${day} ${month} พ.ศ. ${year + 543}`;
-      return { formattedDate, formattedDateLeave };
+      const formattedDateShort = `${day} ${monthShort} ${year + 543}`;
+      return { formattedDate, formattedDateLeave, formattedDateShort };
     }
   };
 
   dataPDF = async (dataToExportPDF) => {
-    console.log('dataToExportPDF', dataToExportPDF)
+    // console.log("dataToExportPDF", dataToExportPDF);
     let employee = await employee_model.getEmployeeTableById({
       primaryKey: dataToExportPDF.employee_table_uuid,
     });
@@ -109,19 +111,25 @@ class ExportReport extends React.Component {
     let contact = await contact_model.getContactTableByLeave({
       primaryKey: leave.contact_table_uuid,
     });
-    if (leave.lead_name) {
-      let leadData = await employee_model.getEmployeeTableById({
-        primaryKey: leave.lead_name,
-      });
-      console.log("leadData", leadData);
-    }
-    let attachment = await attachment_model.getAttachmentTableBySignature({
-      ref_uuid: leave.employee_table_uuid,
-    });
+    const uuidSignature = [leave.employee_table_uuid, leave.lead_name, leave.adminofficer_name, leave.director_name, leave.president_name];
+    attachment_model.getAttachmentBySignature = async (refUuidArray) => {
+      const attachments = [];
+      for (const refUuid of refUuidArray) {
+        const attachment = await attachment_model.getAttachmentTableBySignature({ ref_uuid: refUuid });
+        attachments.push({ ref_uuid: refUuid, attachment });
+      }
+      return attachments;
+    };
+    
+    let attachment = await attachment_model.getAttachmentBySignature(uuidSignature);
+    // let attachmentLead = await attachment_model.getAttachmentTableBySignature({
+    //   ref_uuid: leave.lead_name,
+    // });
     // console.log("contactData", contactData);
-    console.log("leave", leave);
+    // console.log("attachments", attachments);
     const contactData = contact.error ? "" : contact;
     const latestLeaveData = latestLeave.error ? "" : latestLeave;
+    console.log('attachment', attachment[0].attachment.file_content)
     this.setState(
       {
         loading: false,
@@ -136,7 +144,11 @@ class ExportReport extends React.Component {
         totalVationLeave,
         totalPersonalLeave,
         totalSickLeave,
-        base64StringFirst: attachment.file_content,
+        employeeSignature: attachment[0].attachment.file_content,
+        leadSignature: attachment[1].attachment.file_content,
+        adminofficerSignature: attachment[2].attachment.file_content,
+        directorSignature: attachment[3].attachment.file_content,
+        presidentSignature: attachment[4].attachment.file_content,
       },
       () => {
         this.exportPDF();
@@ -145,6 +157,7 @@ class ExportReport extends React.Component {
   };
 
   exportPDF = async () => {
+    console.log('this.state.employeeSignature', this.state.employeeSignature)
     if (this.state.employeeData && this.state.leaveData) {
       console.log("this.state.latestLeave", this.state.latestLeaveData);
       var docDefinition = {
@@ -174,7 +187,7 @@ class ExportReport extends React.Component {
             text: `เนื่องจาก ...........................................................................................`,
             margin: [235, -18.8, 0, 0],
           },
-          { text: `${this.state.leaveData.description? this.state.leaveData.description: "-"}`, margin: [300, -23, 0, 0] },
+          { text: `${this.state.leaveData.description ? this.state.leaveData.description : "-"}`, margin: [300, -23, 0, 0] },
           { text: `ตั้งแต่วันที่ ..........................................................` },
           { text: `${this.formattedDate(this.state.leaveData.startdate).formattedDateLeave}`, margin: [70, -23, 0, 0] },
           { text: `ถึงวันที่ .....................................................`, margin: [200, -18.8, 0, 0] },
@@ -190,7 +203,7 @@ class ExportReport extends React.Component {
           { text: `ถึงวันที่ .....................................................`, margin: [200, -18.8, 0, 0] },
           { text: `${this.formattedDate(this.state.latestLeaveData.enddate).formattedDateLeave}`, margin: [250, -23, 0, 0] },
           { text: `มีกำหนด ............................... วัน`, margin: [375, -18.7, 0, 0] },
-          { text: `${this.state.latestLeaveData.day_diff? this.state.latestLeaveData.day_diff: "-"}`, margin: [455, -23, 0, 0] },
+          { text: `${this.state.latestLeaveData.day_diff ? this.state.latestLeaveData.day_diff : "-"}`, margin: [455, -23, 0, 0] },
           {
             text: `ในระหว่างการลาครั้งนี้ติดต่อข้าพเจ้าได้ที่ ....................................................................................................................................`,
           },
@@ -198,12 +211,14 @@ class ExportReport extends React.Component {
             text: `......................................................................................................................................................................................................`,
           },
           {
-            text: `${this.state.addressData.address_detail ? this.state.addressData.address_detail: ""} ตำบล${this.state.addressData.name_th} อำเภอ${this.state.addressData.district_name_th} จังหวัด${this.state.addressData.name} ${this.state.addressData.zip_code}`,
+            text: `${this.state.addressData.address_detail ? this.state.addressData.address_detail : ""} ตำบล${this.state.addressData.name_th} อำเภอ${
+              this.state.addressData.district_name_th
+            } จังหวัด${this.state.addressData.name} ${this.state.addressData.zip_code}`,
             margin: [190, -44, 0, 0],
           },
 
           { text: `(ลงชื่อ) ........................................................`, margin: [270, 30, 0, 0] },
-          { image: `${this.state.base64StringFirst}`, width: 100, height: 40, margin: [320, -43, 0, 0] },
+          { image: `${this.state.employeeSignature}`, width: 80, height: 30, margin: [320, -33, 0, 0] },
           {
             text: `( ${this.state.employeeData.prefix_name}${this.state.employeeData.first_name}  ${this.state.employeeData.last_name} )`,
             margin: [299, 0, 0, 0],
@@ -213,11 +228,18 @@ class ExportReport extends React.Component {
           { text: `ความเห็นของผู้บังคับบัญชา `, margin: [300, 30, 0, 0] },
           { text: ` อนุญาต          ไม่อนุญาต `, margin: [280, 0, 0, 0] },
           { text: `................................................................`, margin: [280, 0, 0, 0] },
-          { text: `${this.state.lead_reason? this.state.lead_reason: "-"}`, margin: [360, -23, 0, 0] },
+          { text: `${this.state.lead_reason ? this.state.lead_reason : "-"}`, margin: [360, -23, 0, 0] },
           { text: `................................................................`, margin: [280, 0, 0, 0] },
-          { text: `(ลงชื่อ) ...................................................`, margin: [280, 0, 0, 0] },
-          { text: `ตำแหน่ง .................................................`, margin: [280, 0, 0, 0] },
-          { text: `สถิตการลาในปีงบประมาณนี้`, margin: [60, -190, 0, 0] },
+          { text: `(ลงชื่อ) ...................................................`, margin: [280, 15, 0, 0] },
+          { image: `${this.state.leadSignature}`, width: 80, height: 30, margin: [330, -39, 0, 0] },
+          // { text: `(..................................................)`, margin: [305, 8, 0, 0] },
+          {
+            text: `( ${this.state.employeeData.prefix_name}${this.state.employeeData.first_name}  ${this.state.employeeData.last_name} )`,
+            margin: [305, 8, 0, 0] ,
+          },
+          { text: `ตำแหน่ง ........................................................................`, margin: [240, 0, 0, 0] },
+          { text: `${this.state.employeeData.position_name}`, margin: [290, -23, 0, 0] },
+          { text: `สถิตการลาในปีงบประมาณนี้`, margin: [60, -220, 0, 0] },
           {
             widths: "auto",
             margin: [20, 0, 0, 0],
@@ -317,27 +339,46 @@ class ExportReport extends React.Component {
               ],
             },
           },
-          { text: `......................................................`, margin: [50, 30, 0, 0] },
-          { text: `(ลงชื่อ)..........................................ผู้ตรวจสอบ`, margin: [35, 0, 0, 0] },
-          { text: `ตำแหน่ง............................................`, margin: [40, 0, 0, 0] },
-          { text: `วันที่ ............ เดือน ......................... พ.ศ. ...........`, margin: [35, 0, 0, 0] },
-          { text: `ความเห็นของผู้อำนวยการฯ`, margin: [70, 30, 0, 0] },
+          { text: `(ลงชื่อ).................................................ผู้ตรวจสอบ`, margin: [25, 25, 0, 0] },
+          { image: `${this.state.adminofficerSignature}`, width: 80, height: 30, margin: [75, -40, 0, 0] },
+          // { text: `(..................................................)`, margin: [50, 10, 0, 0] },
+          {
+            text: `( ${this.state.employeeData.prefix_name}${this.state.employeeData.first_name}  ${this.state.employeeData.last_name} )`,
+            margin: [50, 8, 0, 0] ,
+          },
+          { text: `ตำแหน่ง..........................................................`, margin: [15, 0, 0, 0] },
+          { text: `${this.state.employeeData.position_name}`, margin: [60, -23, 0, 0] },
+          // { text: `วันที่ ............ เดือน ......................... พ.ศ. ...........`, margin: [35, 0, 0, 0] },
+          { text: `วันที่ ${this.formattedDate(this.state.leaveData.adminofficer_examine_date).formattedDateLeave}`, margin: [50, 0, 0, 0] },
+          { text: `ความเห็นของผู้อำนวยการฯ`, margin: [70, 25, 0, 0] },
           { text: ` อนุญาต          ไม่อนุญาต `, margin: [50, 0, 0, 0] },
           { text: `.................................................`, margin: [50, 0, 0, 0] },
-          { text: `${this.state.director_reason? this.state.director_reason: "-"}`, margin: [70, -23, 0, 0] },
+          { text: `${this.state.director_reason ? this.state.director_reason : "-"}`, margin: [70, -23, 0, 0] },
           { text: `.................................................`, margin: [50, 0, 0, 0] },
-          { text: `(ลงชื่อ)..........................................`, margin: [40, 0, 0, 0] },
-          { text: `(..................................................)`, margin: [50, 0, 0, 0] },
-          { text: `ตำแหน่ง............................................`, margin: [40, 0, 0, 0] },
+          { text: `(ลงชื่อ)..................................................`, margin: [40, 15, 0, 0] },
+          { image: `${this.state.directorSignature}`, width: 100, height: 40, margin: [80, -47, 0, 0] },
+          // { text: `(..................................................)`, margin: [50, 0, 0, 0] },
+          {
+            text: `( ${this.state.employeeData.prefix_name}${this.state.employeeData.first_name}  ${this.state.employeeData.last_name} )`,
+            margin: [60, 8, 0, 0] ,
+          },
+          { text: `ตำแหน่ง..........................................................`, margin: [15, 0, 0, 0] },
+          { text: `${this.state.employeeData.position_name}`, margin: [60, -23, 0, 0] },
 
-          { text: `ความเห็นของนายกฯ`, margin: [320, -146, 0, 0] },
+          { text: `ความเห็นของนายกฯ`, margin: [320, -160, 0, 0] },
           { text: ` อนุญาต          ไม่อนุญาต `, margin: [300, 0, 0, 0] },
           { text: `.................................................`, margin: [300, 0, 0, 0] },
-          { text: `${this.state.president_reason? this.state.president_reason: "-"}`, margin: [360, -23, 0, 0] },
+          { text: `${this.state.president_reason ? this.state.president_reason : "-"}`, margin: [360, -23, 0, 0] },
           { text: `.................................................`, margin: [300, 0, 0, 0] },
-          { text: `(ลงชื่อ)..........................................`, margin: [290, 0, 0, 0] },
-          { text: `(..................................................)`, margin: [300, 0, 0, 0] },
-          { text: `ตำแหน่ง............................................`, margin: [290, 0, 0, 0] },
+          { text: `(ลงชื่อ)..................................................`, margin: [290, 15, 0, 0] },
+          { image: `${this.state.presidentSignature}`, width: 100, height: 40, margin: [330, -47, 0, 0] },
+          // { text: `(..................................................)`, margin: [300, 0, 0, 0] },
+          {
+            text: `( ${this.state.employeeData.prefix_name}${this.state.employeeData.first_name}  ${this.state.employeeData.last_name} )`,
+            margin: [315, 8, 0, 0] ,
+          },
+          { text: `ตำแหน่ง..........................................................`, margin: [270, 0, 0, 0] },
+          { text: `${this.state.employeeData.position_name}`, margin: [320, -23, 0, 0] },
         ],
         styles: {
           // icon: {
