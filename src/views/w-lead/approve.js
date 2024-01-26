@@ -307,7 +307,12 @@ class Detail extends React.Component {
   _onSubmit = (e) => {
     e.preventDefault();
     const { history } = this.props;
-
+    let lead_approve = "";
+    if (this.state.leadSelected === "approve") {
+      lead_approve = true;
+    } else if (this.state.leadSelected === "disapproval") {
+      lead_approve = false;
+    }
     if (!this.state.lead_reason || !this.state.leadSelected) {
       Swal.fire({
         title: "เกิดข้อผิดพลาด!",
@@ -326,6 +331,7 @@ class Detail extends React.Component {
       employee_table_uuid: this.state.employee_table_uuid,
       document_status_table_uuid: this.state.document_status_table_uuid,
       description: this.state.description,
+      lead_approve: lead_approve,
       lead_reason: this.state.lead_reason,
       director_reason: this.state.director_reason,
       president_reason: this.state.president_reason,

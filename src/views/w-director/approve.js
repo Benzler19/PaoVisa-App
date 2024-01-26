@@ -325,7 +325,6 @@ class Detail extends React.Component {
 
   handleRadioDirector = async (event) => {
     const directorSelected = event.target.value;
-    console.log("employee_type", this.state.employee_type);
     try {
       const statusdirectorapprove = await status_model.InitialDataStatusDirectorApprove();
       const statusdirectordisapproval = await status_model.InitialDataStatusDirectorDisapproval();

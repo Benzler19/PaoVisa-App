@@ -181,7 +181,6 @@ class StickyHeadTable extends React.Component {
   }
   
   handleDownloadPDF = (event, row) => {
-    console.log('row', row)
     this.setState({
       exportData: row,
       openPDF: true,
