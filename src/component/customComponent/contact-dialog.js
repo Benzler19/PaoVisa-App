@@ -67,8 +67,11 @@ class ContactDialog extends React.Component {
       const addressData = address.map((address, index) => ({
         address_table_uuid: address.address_table_uuid,
         address_detail: address.address_detail,
+        sub_district_table_id: address.sub_district_table_id,
         sub_district: address.name_th,
+        district_table_id: address.district_table_id,
         district: address.district_name_th,
+        province_table_id: address.province_table_id,
         province: address.name,
         zip_code: address.zip_code,
         contact_table_uuid: contact[index].contact_table_uuid,
@@ -100,9 +103,10 @@ class ContactDialog extends React.Component {
     this.props.onClose();
   };
 
-  handleAddButtonClick = () => {
+  handleAddButtonClick = (address) => {
     this.setState({
       isSecondDialogOpen: true,
+      address: address
     });
   };
 
@@ -123,11 +127,11 @@ class ContactDialog extends React.Component {
   _onDelete = (contact, address) => {
     this.setState({ loading: true }, async () => {
       const res = await contact_model.deleteContactTable({
-        primaryKey: contact
+        primaryKey: contact,
       });
       const res2 = await address_model.deleteAddressTable({
-        primaryKey: address
-      })
+        primaryKey: address,
+      });
       if (res && res2) {
         this.setState({ loading: false }, () => {
           this.toast.show({
@@ -135,13 +139,12 @@ class ContactDialog extends React.Component {
             summary: "ลบข้อมูลสำเร็จ",
             detail: "ลบข้อมูลสำเร็จ",
             life: 3000,
-           
           });
           // this.props.onDataUpdated();
           setTimeout(() => {
-
             this.handleCloseDialog();
           }, 1000);
+          this._fetchData();
         });
       } else {
         this.setState({ loading: false }, () => {
@@ -149,13 +152,13 @@ class ContactDialog extends React.Component {
         });
       }
     });
-  }
+  };
 
   render() {
     const { loading, data } = this.state;
     return (
       <>
-      <Toast ref={(el) => (this.toast = el)} />
+        <Toast ref={(el) => (this.toast = el)} />
         <Dialog open={true} fullWidth maxWidth="sm">
           <DialogTitle sx={{ m: 0, p: 2 }}>ที่อยู่และข้อมูลติดต่อ</DialogTitle>
           <IconButton
@@ -187,15 +190,19 @@ class ContactDialog extends React.Component {
                     >
                       <ListItemText
                         primary={
-                          <>
-                            <Typography style={{ fontSize: 12 }}>{`${address.address_detail ? address.address_detail + "," : ""} ตำบล${
-                              address.sub_district ? address.sub_district : "-"
-                            } อำเภอ${address.district ? address.district : "-"}, จังหวัด${address.province ? address.province : "-"}, ${
-                              address.zip_code ? address.zip_code : ""
-                            }`}</Typography>
-                            <Typography style={{ fontSize: 12 }}>{`โทรศัพท์ ${address.contact_telephone} อีเมล ${address.contact_email}`}</Typography>
-                            {/* {address.contact_primary == true ? "ค่าเริ่มต้น" : ""} */}
-                          </>
+                          address ? (
+                            <>
+                              <Typography style={{ fontSize: 12 }}>{`${address.address_detail ? address.address_detail + "," : ""} ตำบล${
+                                address.sub_district ? address.sub_district : "-"
+                              } อำเภอ${address.district ? address.district : "-"}, จังหวัด${address.province ? address.province : "-"}, ${
+                                address.zip_code ? address.zip_code : ""
+                              }`}</Typography>
+                              <Typography
+                                style={{ fontSize: 12 }}
+                              >{`โทรศัพท์ ${address.contact_telephone} อีเมล ${address.contact_email}`}</Typography>
+                              {/* {address.contact_primary == true ? "ค่าเริ่มต้น" : ""} */}
+                            </>
+                          ) : null
                         }
                       />
                     </ListItemButton>
@@ -204,8 +211,7 @@ class ContactDialog extends React.Component {
                       aria-label="edit"
                       color="warning"
                       title="แก้ไขที่อยู่"
-                      // component={Link}
-                      // to={`/employee/signature/${row.employee_table_uuid}`}
+                      onClick={() => this.handleAddButtonClick(address)}
                     >
                       <EditIcon />
                     </IconButton>
@@ -213,9 +219,7 @@ class ContactDialog extends React.Component {
                       aria-label="delete"
                       color="error"
                       title="ลบที่อยู่"
-                      onClick={(e) =>
-                        this._onDelete(address.contact_table_uuid, address.address_table_uuid)
-                      }
+                      onClick={(e) => this._onDelete(address.contact_table_uuid, address.address_table_uuid)}
                     >
                       <DeleteIcon />
                     </IconButton>
@@ -263,7 +267,12 @@ class ContactDialog extends React.Component {
           </DialogActions>
         </Dialog>
         {this.state.isSecondDialogOpen && (
-          <AddContactDialog open={true} onClose={this.handleCloseAddDialog} onDataUpdated={this._onAddContactDialogDataUpdated} />
+          <AddContactDialog
+            open={true}
+            onClose={this.handleCloseAddDialog}
+            onDataUpdated={this._onAddContactDialogDataUpdated}
+            addressData={this.state.address}
+          />
         )}
       </>
     );

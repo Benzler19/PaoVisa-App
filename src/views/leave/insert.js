@@ -26,10 +26,6 @@ import {
   DocumentStatusModel,
   EmployeeModel,
   ContactModel,
-  SubDistrictModel,
-  DistrictModel,
-  ProvinceModel,
-  AddressModel,
   AttachmentModel,
 } from "../../models";
 import ContactDialog from "../../component/customComponent/contact-dialog";
@@ -37,10 +33,6 @@ const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
 const contact_model = new ContactModel();
-const address_model = new AddressModel();
-const district_model = new DistrictModel();
-const sub_district_model = new SubDistrictModel();
-const province_model = new ProvinceModel();
 const attachment_model = new AttachmentModel();
 let user_local = localStorage.getItem("session-user");
 const { employee_table_uuid } = JSON.parse(user_local);
@@ -127,15 +119,15 @@ class Insert extends React.Component {
         assignment_name: "",
         assignment_description: "",
         sumDayLeave: leave_of_fiscal_year.totalLeaveOfFiscalYear[0].total_leave,
-        contact_table_uuid: contactDefault.contact.contact_table_uuid,
-        address_table_uuid: contactDefault.address.address_table_uuid,
-        address_detail: contactDefault.address.address_detail,
-        sub_district: contactDefault.address.name_th,
-        drstrict: contactDefault.address.district_name_th,
-        province: contactDefault.address.name,
-        zip_code: contactDefault.address.zip_code,
-        telephone: contactDefault.contact.contact_telephone,
-        email: contactDefault.contact.contact_email,
+        contact_table_uuid: contactDefault.contact ? contactDefault.contact.contact_table_uuid: "",
+        address_table_uuid: contactDefault.address ? contactDefault.address.address_table_uuid: "",
+        address_detail: contactDefault.address ? contactDefault.address.address_detail: "",
+        sub_district: contactDefault.address ? contactDefault.address.name_th: "",
+        district: contactDefault.address ? contactDefault.address.district_name_th:  "",
+        province: contactDefault.address ? contactDefault.address.name: "",
+        zip_code: contactDefault.address ? contactDefault.address.zip_code: "",
+        telephone: contactDefault.contact ? contactDefault.contact.contact_telephone: "",
+        email: contactDefault.contact ? contactDefault.contact.contact_telephone: "",
       });
     });
 
@@ -168,7 +160,6 @@ class Insert extends React.Component {
     } else {
       LeaveObject.document_status_table_uuid = this.state.document_status_table_uuid;
     }
-    console.log("LeaveObject", LeaveObject);
     Swal.fire({
       title: confirmText,
       text: actionText,
@@ -232,7 +223,6 @@ class Insert extends React.Component {
 
   handleRadioChange = (event) => {
     const selectedValue = event.target.value;
-    console.log("selectedValue", selectedValue);
     const defaultStartTime = selectedValue === "halfmorning" ? "08:30" : "13:00";
     const defaultEndTime = selectedValue === "halfafternoon" ? "16:30" : "12:00";
     const defaultStartDate = selectedValue === "halfmorning" || "halfafternoon" ? new Date() : "";
@@ -285,9 +275,9 @@ class Insert extends React.Component {
       contact_table_uuid: clickedData.contact_table_uuid,
       address_table_uuid: clickedData.address_table_uuid,
       address_detail: clickedData.address_detail,
-      sub_district: clickedData.name_th,
-      district: clickedData.district_name_th,
-      province: clickedData.name,
+      sub_district: clickedData.sub_district,
+      district: clickedData.district,
+      province: clickedData.province,
       zip_code: clickedData.zip_code,
       telephone: clickedData.contact_telephone,
       email: clickedData.contact_email,

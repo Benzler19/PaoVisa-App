@@ -159,15 +159,15 @@ class Update extends React.Component {
         ref_type,
         base64StringFirst: attachment.file_content,
         sumDayLeave,
-        contact_table_uuid: contactData.contact.contact_table_uuid,
-        address_table_uuid: contactData.address.address_table_uuid,
-        address_detail: contactData.address.address_detail,
-        sub_district: contactData.address.name_th,
-        drstrict: contactData.address.district_name_th,
-        province: contactData.address.name,
-        zip_code: contactData.address.zip_code,
-        telephone: contactData.contact.contact_telephone,
-        email: contactData.contact.contact_email,
+        contact_table_uuid: contactData.contact ? contactData.contact.contact_table_uuid: "",
+        address_table_uuid: contactData.address ? contactData.address.address_table_uuid: "",
+        address_detail: contactData.address ? contactData.address.address_detail: "",
+        sub_district: contactData.address ? contactData.address.name_th: "",
+        district: contactData.address ? contactData.address.district_name_th:  "",
+        province: contactData.address ? contactData.address.name: "",
+        zip_code: contactData.address ? contactData.address.zip_code: "",
+        telephone: contactData.contact ? contactData.contact.contact_telephone: "",
+        email: contactData.contact ? contactData.contact.contact_telephone: "",
       });
     });
 
@@ -214,7 +214,6 @@ class Update extends React.Component {
       LeaveObject.document_status_table_uuid =
         this.state.document_status_table_uuid;
     }
-    console.log("LeaveObject", LeaveObject);
     Swal.fire({
       title: confirmText,
       text: actionText,

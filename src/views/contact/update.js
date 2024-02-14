@@ -97,8 +97,6 @@ class Insert extends React.Component {
         is_primary,
       } = contact
 
-      console.log("contact", contact)
-
       let address = await address_model.getAddressTableById({
         primaryKey: address_table_uuid,
       })
@@ -151,7 +149,6 @@ class Insert extends React.Component {
         let district = await district_model.getDistrictDropdownByProvince({
           primaryKey: province_id,
         })
-        console.log(district)
         this.setState({
           district,
         })
@@ -166,7 +163,6 @@ class Insert extends React.Component {
         await sub_district_model.getSubDistrictDropdownByDistrict({
           primaryKey: district_id,
         })
-      console.log(sub_district)
       this.setState({
         sub_district,
       })
@@ -179,7 +175,6 @@ class Insert extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       })
-      console.log(zip_code)
       this.setState({
         zip_code,
       })

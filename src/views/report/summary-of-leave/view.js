@@ -147,7 +147,6 @@ class ViewComponent extends React.Component {
           monthSickData ? monthSickData.total_sick_leave : 0,
         ];
       });
-      console.log("leave_of_fiscal_year", leave_of_fiscal_year);
       this.setState({
         fiscalYearDropdown,
         fiscalYear,

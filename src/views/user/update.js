@@ -80,9 +80,6 @@ class Insert extends React.Component {
       role_table_uuid: this.state.role_table_uuid,
       employee_table_uuid: this.state.employee_table_uuid,
     };
-
-    console.log("UserObject", UserObject);
-
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันเพิ่มรายการนี้",

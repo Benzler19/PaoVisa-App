@@ -87,7 +87,6 @@ class StickyHeadTable extends React.Component {
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
-      console.log("employee.department_table_uuid", employee.department_table_uuid);
       let statusforadminofficer = await leave_model.getLeaveTableListWaitFromAdminofficer({
         primaryKey: employee.department_table_uuid,
       });

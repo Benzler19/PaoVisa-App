@@ -93,7 +93,6 @@ class Insert extends React.Component {
       let district = await district_model.getDistrictDropdownByProvince({
         primaryKey: province_id,
       });
-      console.log(district);
       this.setState({
         district,
       });
@@ -102,12 +101,10 @@ class Insert extends React.Component {
 
   handSubDistrict = (e) => {
     const district_id = e;
-    console.log("district_id", district_id);
     this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
       let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
         primaryKey: district_id,
       });
-      console.log(sub_district);
       this.setState({
         sub_district,
       });
@@ -116,12 +113,10 @@ class Insert extends React.Component {
 
   handZipCode = (e) => {
     const id = e;
-    console.log("id", id);
     this.setState({ zip_code: "" }, async () => {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       });
-      console.log(zip_code);
       this.setState({
         zip_code,
       });
@@ -130,7 +125,6 @@ class Insert extends React.Component {
 
   handDepartment = (e) => {
     const bureaus_table_uuid = e;
-    console.log("bueraus_table_uuid", bureaus_table_uuid);
     this.setState({ department_table_uuid: "", position_model: "" }, async () => {
       let departmentDropdown = await department_model.getDepartmentDropdownByBureaus({
         primaryKey: bureaus_table_uuid,
@@ -143,7 +137,6 @@ class Insert extends React.Component {
 
   handPosition = (e) => {
     const department_table_uuid = e;
-    console.log("department_table_uuid", department_table_uuid);
     this.setState({ position_model: "" }, async () => {
       let positionDropdown = await position_model.getPositionDropdownByDepartment({
         primaryKey: department_table_uuid,
@@ -179,8 +172,6 @@ class Insert extends React.Component {
       file_content: this.state.base64StringFirst,
       ref_type: 1,
     };
-
-    console.log("EmployeeObject", EmployeeObject);
 
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",

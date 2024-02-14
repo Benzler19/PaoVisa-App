@@ -289,7 +289,6 @@ class Detail extends React.Component {
   };
 
   formattedDate = (formatdate) => {
-    console.log("formatdate", formatdate);
     if (!formatdate) {
       return {
         formattedDate: `วันที่ .............. เดือน ............................ พ.ศ. .................`,

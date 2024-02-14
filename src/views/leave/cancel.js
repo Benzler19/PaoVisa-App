@@ -105,7 +105,6 @@ class Cancel extends React.Component {
         president_reason,
         day_diff: old_daydiff,
       } = leave;
-      console.log("leave", leave);
       let assignment = await assignment_model.getAssignmentTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -115,7 +114,6 @@ class Cancel extends React.Component {
         assignment_name,
         description: assignment_description,
       } = assignment;
-      console.log("assignment", assignment);
       let contact = await contact_model.getContactTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -125,7 +123,6 @@ class Cancel extends React.Component {
         contact_telephone,
         contact_email,
       } = contact;
-      console.log("contact", contact);
       let address = await address_model.getAddressTableById({
         primaryKey: address_table_uuid,
       });
@@ -135,7 +132,6 @@ class Cancel extends React.Component {
         district_table_id,
         sub_district_table_id,
       } = address;
-      console.log("address", address);
       let province = await province_model.getProvinceDropDown();
       let district = await district_model.getDistrictDropdownByProvince({
         primaryKey: address.province_table_id,
@@ -198,7 +194,6 @@ class Cancel extends React.Component {
         let district = await district_model.getDistrictDropdownByProvince({
           primaryKey: province_id,
         });
-        console.log(district);
         this.setState({
           district,
         });
@@ -212,7 +207,6 @@ class Cancel extends React.Component {
         await sub_district_model.getSubDistrictDropdownByDistrict({
           primaryKey: district_id,
         });
-      console.log(sub_district);
       this.setState({
         sub_district,
       });
@@ -225,7 +219,6 @@ class Cancel extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       });
-      console.log(zip_code);
       this.setState({
         zip_code,
       });
@@ -261,8 +254,6 @@ class Cancel extends React.Component {
       president_reason: this.state.president_reason,
       day_diff: this.state.old_daydiff,
     };
-    console.log("CancelObject",CancelObject);
-    console.log("LeaveObject",LeaveObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันส่งรายการนี้",
@@ -318,13 +309,10 @@ class Cancel extends React.Component {
     const checkEndDate = new Date(this.state.new_enddate);
     var timeDiff = Math.abs(checkEndDate.getTime() - checkStartDate.getTime());
     var day_diff = Math.floor(timeDiff / (1000 * 3600 * 24));
-    console.log("checkStartDate", checkStartDate);
-    console.log("checkEndDate", checkEndDate);
     day_diff = day_diff + 1
     this.setState({
       day_diff,
     });
-    console.log("day_diff", day_diff);
   };
 
   handleRadioChange = (event) => {

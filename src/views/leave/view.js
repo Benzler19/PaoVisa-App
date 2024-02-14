@@ -71,7 +71,6 @@ class StickyHeadTable extends React.Component {
       // idAssignmentSet: assignmentRow.assignment_table_uuid,
       idDocStatusSet: row.document_status_table_uuid,
     });
-    console.log('idLeaveSet', this.state.idLeaveSet)
   };
 
   handleClose = () => {

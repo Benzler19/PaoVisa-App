@@ -790,15 +790,15 @@ class Detail extends React.Component {
                           : ""
                       }  ${
                         this.state.sub_district
-                          ? `ตำบล ${this.state.sub_district}`
+                          ? `ตำบล${this.state.sub_district}`
                           : ""
                       } ${
                         this.state.district
-                          ? `อำเภอ ${this.state.district}`
+                          ? `อำเภอ${this.state.district}`
                           : ""
                       } ${
                         this.state.province
-                          ? `จังหวัด ${this.state.province}`
+                          ? `จังหวัด${this.state.province}`
                           : ""
                       } ${
                         this.state.zip_code

@@ -111,7 +111,6 @@ class Update extends React.Component {
       let lineData = await line_model.getLineTableById({
         primaryKey: code,
       });
-
       this.setState({
         employee,
         employee_table_uuid,
@@ -136,16 +135,15 @@ class Update extends React.Component {
         departmentDropdown,
         positionDropdown,
         line_table_uuid: lineData.line_table_uuid,
-
-        contact_table_uuid: contactDefault.contact.contact_table_uuid,
-        address_table_uuid: contactDefault.address.address_table_uuid,
-        address_detail: contactDefault.address.address_detail,
-        sub_district: contactDefault.address.name_th,
-        drstrict: contactDefault.address.district_name_th,
-        province: contactDefault.address.name,
-        zip_code: contactDefault.address.zip_code,
-        telephone: contactDefault.contact.contact_telephone,
-        email: contactDefault.contact.contact_email,
+        contact_table_uuid: contactDefault.contact ? contactDefault.contact.contact_table_uuid: "",
+        address_table_uuid: contactDefault.address ? contactDefault.address.address_table_uuid: "",
+        address_detail: contactDefault.address ? contactDefault.address.address_detail: "",
+        sub_district: contactDefault.address ? contactDefault.address.name_th: "",
+        district: contactDefault.address ? contactDefault.address.district_name_th:  "",
+        province: contactDefault.address ? contactDefault.address.name: "",
+        zip_code: contactDefault.address ? contactDefault.address.zip_code: "",
+        telephone: contactDefault.contact ? contactDefault.contact.contact_telephone: "",
+        email: contactDefault.contact ? contactDefault.contact.contact_telephone: "",
       });
     });
 
@@ -278,7 +276,6 @@ class Update extends React.Component {
       if (liff.isLoggedIn()) {
         const email = liff.getDecodedIDToken().email;
         const accessToken = liff.getAccessToken();
-        console.log("accessToken", accessToken);
         const LineObject = {
           line_table_uuid: this.state.line_table_uuid,
           email,
@@ -311,9 +308,9 @@ class Update extends React.Component {
     this.setState({
       address_table_uuid: clickedData.address_table_uuid,
       address_detail: clickedData.address_detail,
-      sub_district: clickedData.name_th,
-      district: clickedData.district_name_th,
-      province: clickedData.name,
+      sub_district: clickedData.sub_district,
+      district: clickedData.district,
+      province: clickedData.province,
       zip_code: clickedData.zip_code,
       telephone: clickedData.contact_telephone,
       email: clickedData.contact_email,
@@ -482,19 +479,6 @@ class Update extends React.Component {
                   </Grid>
                   <Grid item md={3} sm={6} xs={12}>
                     <label style={{ textAlign: "left" }}>วันเกิด</label>
-                    {/* <TextField
-                    type="date"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.birthday}
-                    onChange={(e) =>
-                      this.setState({ birthday: e.target.value })
-                    }
-                  /> */}
                     <Calendar
                       locale="th"
                       style={{

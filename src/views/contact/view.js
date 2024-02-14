@@ -146,7 +146,7 @@ class StickyHeadTable extends React.Component {
                 <CircularProgress />
               </div>
             )} */}
-            <TableContainer sx={{ maxHeight: 440 }}>
+            <TableContainer sx={{ maxHeight: "100%" }}>
               <Table stickyHeader aria-label="sticky table">
                 <TableHead>
                   <TableRow>

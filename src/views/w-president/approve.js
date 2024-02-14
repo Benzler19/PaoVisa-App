@@ -337,7 +337,6 @@ class Detail extends React.Component {
 
   handleRadioPresident = async (event) => {
     const presidentSelected = event.target.value;
-    console.log("presidentelected", presidentSelected);
     try {
       const statuspresidentapprove = await status_model.InitialDataStatusComplete();
       const statuspresidentdisapproval = await status_model.InitialDataStatusComplete();
@@ -404,7 +403,6 @@ class Detail extends React.Component {
         this.setState({ loading: true }, async () => {
           try {
             const promise1 = leave_model.editLeaveTable(LeaveObject);
-            console.log("promise1", promise1);
             const [res1] = await Promise.all([promise1]);
             //   const { code, error_message, message } = res
             if (res1) {

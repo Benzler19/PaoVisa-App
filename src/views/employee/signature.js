@@ -59,7 +59,6 @@ class Insert extends React.Component {
       ref_uuid: this.state.employee_table_uuid,
       ref_type: 2,
     };
-    console.log("attachmentObject", attachmentObject);
 
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",

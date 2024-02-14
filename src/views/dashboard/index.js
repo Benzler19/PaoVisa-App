@@ -46,7 +46,6 @@ const Dashboard = () => {
       let contact = await contact_model.getContactTableDefault({
         primaryKey: employee_table_uuid,
       });
-      console.log("contactData", contact);
       const totalLeaveOfMonth = total_leave.totalLeaveOfMonth[0].total_leave;
       const totalPersonalLeave = total_leave.totalPersonalLeave[0].total_personal_leave;
       const totalVationLeave = total_leave.totalVationLeave[0].total_vation_leave;
