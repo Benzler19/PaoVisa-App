@@ -68,7 +68,6 @@ class Detail extends React.Component {
         role_table_uuid,
         employee_table_uuid,
       } = user;
-      console.log('user', user)
       this.setState({
         roleDropdown,
         employeeDropdown,

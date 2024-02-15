@@ -66,7 +66,6 @@ class Auth extends Component {
   // };
 
   _checkLogin = async ({ user_name, user_password, user_line }) => {
-    console.log('user_line', user_line)
     const res_login = await authen_model.loginWithSocial({
       user_name,
       user_password,

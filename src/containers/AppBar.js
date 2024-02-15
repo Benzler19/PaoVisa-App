@@ -41,14 +41,7 @@ import { AttachmentModel } from "../models";
 import liff from "@line/liff";
 const attachment_model = new AttachmentModel();
 
-const pages = [
-  "หน้าหลัก",
-  "ข้อมูลส่วนตัว",
-  "ลายเซ็น",
-  "การลา",
-  "การมอบหมายงาน",
-  "การติดต่อ",
-];
+const pages = ["หน้าหลัก", "ข้อมูลส่วนตัว", "ลายเซ็น", "การลา", "การมอบหมายงาน", "การติดต่อ"];
 const iconMap = {
   Products: <HomeIcon />,
   Pricing: <PersonIcon />,
@@ -58,8 +51,7 @@ const settings = ["Profile", "Account", "Dashboard", "Logout"];
 
 const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
   let user_local = localStorage.getItem("session-user");
-  const { role_code, first_name, last_name, employee_table_uuid } =
-    JSON.parse(user_local);
+  const { role_code, first_name, last_name, employee_table_uuid } = JSON.parse(user_local);
   const [anchorElNav, setAnchorElNav] = useState(null);
   const [anchorElUser, setAnchorElUser] = useState(null);
   const [navigations, setNavigation] = useState([]);
@@ -141,11 +133,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
             >
               <Box sx={{ display: "flex", flexDirection: "column" }}>
                 <CardContent sx={{ flex: "1 0 auto" }}>
-                  <Avatar
-                    alt="logo"
-                    src={icon_ta}
-                    sx={{ width: 56, height: 56 }}
-                  />
+                  <Avatar alt="logo" src={icon_ta} sx={{ width: 56, height: 56 }} />
                 </CardContent>
               </Box>
               <CardContent
@@ -157,18 +145,11 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                   height: "100%",
                 }}
               >
-                <Typography style={{ color: "#FB7CA9" }}>
-                  องค์การบริหารส่วนจังหวัดนครราชสีมา
-                </Typography>
+                <Typography style={{ color: "#FB7CA9" }}>องค์การบริหารส่วนจังหวัดนครราชสีมา</Typography>
               </CardContent>
             </Card>
 
-            <SidebarMenu
-              pages={pages}
-              anchorElNav={anchorElNav}
-              handleCloseNavMenu={handleCloseNavMenu}
-              handleOpenNavMenu={handleOpenNavMenu}
-            />
+            <SidebarMenu pages={pages} anchorElNav={anchorElNav} handleCloseNavMenu={handleCloseNavMenu} handleOpenNavMenu={handleOpenNavMenu} />
             {/* <AdbIcon sx={{ display: { xs: "flex", md: "none" }, mr: 1 }} />
           <Typography
             variant="h5"
@@ -210,7 +191,8 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 }}
                 startIcon={<HomeIcon />}
                 fullWidth
-                href="/"
+                component={Link}
+                to={"/"}
               >
                 <span style={{ marginTop: "auto" }}>หน้าหลัก</span>
               </Button>
@@ -224,7 +206,8 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 }}
                 startIcon={<PersonIcon />}
                 fullWidth
-                href="/employee"
+                component={Link}
+                to={"/employee"}
               >
                 <span style={{ marginTop: "auto" }}>ข้อมูลส่วนตัว</span>
               </Button>
@@ -272,7 +255,6 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 }}
                 startIcon={<ListAltIcon />}
                 fullWidth
-                // href="/leave"
                 onClick={handleOpenMenuLeave}
               >
                 <span style={{ marginTop: "auto" }}>การลา</span>
@@ -301,17 +283,11 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                     <Typography textAlign="center">สำหรับบุคคลากร</Typography>
                   </MenuItem>,
                   role_code === "R06" || role_code === "R01" ? (
-                    <MenuItem
-                      component={Link}
-                      to="/w-adminofficer"
-                      key="adminofficer"
-                    >
+                    <MenuItem component={Link} to="/w-adminofficer" key="adminofficer">
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
-                      <Typography textAlign="center">
-                        สำหรับเจ้าหน้าที่
-                      </Typography>
+                      <Typography textAlign="center">สำหรับเจ้าหน้าที่</Typography>
                     </MenuItem>
                   ) : null,
                   role_code === "R04" || role_code === "R01" ? (
@@ -319,9 +295,7 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
-                      <Typography textAlign="center">
-                        สำหรับหัวหน้าฝ่าย
-                      </Typography>
+                      <Typography textAlign="center">สำหรับหัวหน้าฝ่าย</Typography>
                     </MenuItem>
                   ) : null,
                   role_code === "R03" || role_code === "R01" ? (
@@ -329,17 +303,11 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
-                      <Typography textAlign="center">
-                        สำหรับผู้อำนวยการฯ
-                      </Typography>
+                      <Typography textAlign="center">สำหรับผู้อำนวยการฯ</Typography>
                     </MenuItem>
                   ) : null,
                   role_code === "R02" || role_code === "R01" ? (
-                    <MenuItem
-                      component={Link}
-                      to="/w-president"
-                      key="president"
-                    >
+                    <MenuItem component={Link} to="/w-president" key="president">
                       <ListItemIcon>
                         <ArrowRightIcon fontSize="small" />
                       </ListItemIcon>
@@ -358,7 +326,8 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 }}
                 startIcon={<AssignmentIndIcon />}
                 fullWidth
-                href="/assignment"
+                component={Link}
+                to={"/assignment"}
               >
                 <span style={{ marginTop: "auto" }}>การมอบหมายงาน</span>
               </Button>
@@ -425,7 +394,8 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 }}
                 startIcon={<ContactPhoneIcon />}
                 fullWidth
-                href="/contact"
+                component={Link}
+                to={"/contact"}
               >
                 <span style={{ marginTop: "auto" }}>การติดต่อ</span>
               </Button>
@@ -440,27 +410,25 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                   }}
                   startIcon={<ManageAccountsIcon />}
                   fullWidth
-                  href="/user"
+                  component={Link}
+                to={"/user"}
                 >
                   <span style={{ marginTop: "auto" }}>จัดการผู้ใช้</span>
                 </Button>
               )}
             </Box>
 
-            <Box sx={{ flexGrow: 0}}>
+            <Box sx={{ flexGrow: 0 }}>
               <Tooltip title="Open settings">
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Avatar
-                    sx={{ width: 50, height: 50 }}
-                    src={base64StringFirst}
-                  />
+                  <Avatar sx={{ width: 50, height: 50 }} src={base64StringFirst} />
                   <ArrowDropDownIcon />
                 </IconButton>
               </Tooltip>
               <Menu
-                sx={{ mt: "45px" }} 
+                sx={{ mt: "45px" }}
                 id="menu-appbar"
-                PaperProps={{ style: { width: 200 } }}  
+                PaperProps={{ style: { width: 200 } }}
                 anchorEl={anchorElUser}
                 anchorOrigin={{
                   vertical: "top",
@@ -474,24 +442,12 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 open={Boolean(anchorElUser)}
                 onClose={handleCloseUserMenu}
               >
-                <MenuList
-                  key="avatar"
-                  sx={{ display: "flex", justifyContent: "center" }}
-                >
-                  <Avatar
-                    sx={{ width: 80, height: 80 }}
-                    src={base64StringFirst}
-                  />
+                <MenuList key="avatar" sx={{ display: "flex", justifyContent: "center" }}>
+                  <Avatar sx={{ width: 80, height: 80 }} src={base64StringFirst} />
                 </MenuList>
-                <MenuList align="center">
-                  ชื่อ {`${first_name} ${last_name}`}
-                </MenuList>
+                <MenuList align="center">ชื่อ {`${first_name} ${last_name}`}</MenuList>
                 <Divider />
-                <MenuItem
-                  key="name"
-                  component={Link}
-                  to={`/employee/update/${employee_table_uuid}`}
-                >
+                <MenuItem key="name" component={Link} to={`/employee/update/${employee_table_uuid}`}>
                   <ListItemIcon>
                     <PersonIcon fontSize="small" />
                   </ListItemIcon>

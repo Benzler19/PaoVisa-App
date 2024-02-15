@@ -16,19 +16,13 @@ import {
 } from "@mui/material";
 import CheckBoxOutlineBlankOutlinedIcon from "@mui/icons-material/CheckBoxOutlineBlankOutlined";
 import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
-import FileDownloadIcon from "@mui/icons-material/FileDownload";
-import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import {
   LeaveModel,
   DocumentStatusModel,
   EmployeeModel,
   AssignmentModel,
-  AddressModel,
   ContactModel,
-  SubDistrictModel,
-  DistrictModel,
-  ProvinceModel,
   CancelModel,
   AttachmentModel,
   PositionModel,
@@ -37,15 +31,12 @@ import {
 } from "../../models";
 import { AttachFile, ContactEmergency } from "@mui/icons-material";
 import dateFormat from "../../utils/date-format";
+import ExportReport from "../../component/customComponent/report-pdf";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
 const assignment_model = new AssignmentModel();
-const address_model = new AddressModel();
 const contact_model = new ContactModel();
-const district_model = new DistrictModel();
-const sub_district_model = new SubDistrictModel();
-const province_model = new ProvinceModel();
 const cancel_model = new CancelModel();
 const attachment_model = new AttachmentModel();
 const position_model = new PositionModel();
@@ -112,15 +103,27 @@ class Detail extends React.Component {
         director_approve,
         president_approve,
         created_date,
+        contact_table_uuid
       } = leave;
-      const year = new Date(leave.startdate).getFullYear();
+      const year = new Date(leave.startdate).getFullYear()+543;
+      let fiscalYear = "";
+      let startDate = new Date(`${year - 1}/10/01`);
+      let endDate = new Date(`${year}/09/30`);
+      if (leave.startdate >= startDate && leave.startdate < endDate) {
+        if (leave.startdate <= startDate && leave.startdate >= endDate) {
+          fiscalYear = year + 1;
+        } else {
+          fiscalYear = year;
+        }
+      } else {
+        fiscalYear = year;
+      }
       const { sumVationLeave, sumPersonalLeave, sumSickLeave } =
         await leave_model.initialDataDayOfLeave({
           primaryKey: employee_table_uuid,
-          year: year,
+          year: `${fiscalYear}`,
           startdate: startdate,
         });
-      console.log("sumSickLeave", sumSickLeave);
       let totalPersonalLeave = sumPersonalLeave;
       let totalSickLeave = sumSickLeave;
       let totalVationLeave = sumVationLeave;
@@ -133,6 +136,7 @@ class Detail extends React.Component {
       }
       let latestLeave = await leave_model.getLatestLeave({
         primaryKey: employee_table_uuid,
+        year: `${fiscalYear}`,
         startdate: startdate,
       });
       const {
@@ -152,23 +156,9 @@ class Detail extends React.Component {
         description: assignment_description,
       } = assignment;
       let contact = await contact_model.getContactTableByLeave({
-        primaryKey: leave_table_uuid,
+        primaryKey: contact_table_uuid,
       });
-      const {
-        contact_table_uuid,
-        address_table_uuid,
-        contact_telephone,
-        contact_email,
-      } = contact;
-      let address = await address_model.getAddressTableById({
-        primaryKey: address_table_uuid,
-      });
-      const {
-        address_detail,
-        province_table_id,
-        district_table_id,
-        sub_district_table_id,
-      } = address;
+      const contactData = contact.error ? "" : contact
       let cancel = await cancel_model.getCancelTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -181,17 +171,6 @@ class Detail extends React.Component {
         new_daydiff,
         cancel_description,
       } = cancel;
-      let province = await province_model.getProvinceDropDown();
-      let district = await district_model.getDistrictDropdownByProvince({
-        primaryKey: address.province_table_id,
-      });
-      let sub_district =
-        await sub_district_model.getSubDistrictDropdownByDistrict({
-          primaryKey: address.district_table_id,
-        });
-      let zip_code = await sub_district_model.getDropdownZipCode({
-        primaryKey: sub_district_table_id,
-      });
       let attachment = await attachment_model.getAttachmentTableByLeave({
         ref_uuid: code,
       });
@@ -260,18 +239,13 @@ class Detail extends React.Component {
         assignment_name,
         assignment_date,
         assignment_description,
-        contact_table_uuid,
-        address_table_uuid,
-        address_detail,
-        contact_telephone,
-        contact_email,
-        province_table_id,
-        district_table_id,
-        sub_district_table_id,
-        province,
-        district,
-        sub_district,
-        zip_code,
+        address_detail: contactData ? contactData.address.address_detail: "",
+        sub_district: contactData ? contactData.address.name_th: "",
+        district: contactData ? contactData.address.district_name_th: "",
+        province: contactData ? contactData.address.name: "",
+        zip_code: contactData ? contactData.contact.zip_code: "",
+        telephone: contactData ? contactData.contact.contact_telephone: "",
+        email: contactData ? contactData.contact.contact_email: "",
         lead_name,
         lead_reason,
         adminofficer_name,
@@ -321,69 +295,6 @@ class Detail extends React.Component {
       });
     });
 
-  handDistrict = (e) => {
-    const province_id = e;
-    this.setState(
-      { district_table_id: "", sub_district_table_id: "", zip_code: "" },
-      async () => {
-        let district = await district_model.getDistrictDropdownByProvince({
-          primaryKey: province_id,
-        });
-        console.log(district);
-        this.setState({
-          district,
-        });
-      }
-    );
-  };
-  handSubDistrict = (e) => {
-    const district_id = e;
-    this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
-      let sub_district =
-        await sub_district_model.getSubDistrictDropdownByDistrict({
-          primaryKey: district_id,
-        });
-      console.log(sub_district);
-      this.setState({
-        sub_district,
-      });
-    });
-  };
-
-  handZipCode = (e) => {
-    const id = e;
-    this.setState({ zip_code: "" }, async () => {
-      let zip_code = await sub_district_model.getDropdownZipCode({
-        primaryKey: id,
-      });
-      console.log(zip_code);
-      this.setState({
-        zip_code,
-      });
-    });
-  };
-
-  getProvinceLabel = () => {
-    const selectedOption = this.state.province.find(
-      (option) => option.value === this.state.province_table_id
-    );
-    return selectedOption ? selectedOption.label : "";
-  };
-
-  getDistrictLabel = () => {
-    const selectedOption = this.state.district.find(
-      (option) => option.value === this.state.district_table_id
-    );
-    return selectedOption ? selectedOption.label : "";
-  };
-
-  getSubDistrictLabel = () => {
-    const selectedOption = this.state.sub_district.find(
-      (option) => option.value === this.state.sub_district_table_id
-    );
-    return selectedOption ? selectedOption.label : "";
-  };
-
   getPositionLabel = (position) => {
     const selectedOption = this.state.positionDropDown.find(
       (option) => option.value === position
@@ -429,6 +340,10 @@ class Detail extends React.Component {
   handleClose = () => {
     this.setState({ open: false });
   };
+
+  _onDataReport = () => {
+    this._fetchData();
+  }
 
   render() {
     const { page, rowsPerPage } = this.state;
@@ -874,20 +789,20 @@ class Detail extends React.Component {
                           ? this.state.address_detail
                           : ""
                       }  ${
-                        this.state.sub_district_table_id
-                          ? `ตำบล ${this.getSubDistrictLabel()}`
+                        this.state.sub_district
+                          ? `ตำบล${this.state.sub_district}`
                           : ""
                       } ${
-                        this.state.district_table_id
-                          ? `อำเภอ ${this.getDistrictLabel()}`
+                        this.state.district
+                          ? `อำเภอ${this.state.district}`
                           : ""
                       } ${
-                        this.state.province_table_id
-                          ? `จังหวัด ${this.getProvinceLabel()}`
+                        this.state.province
+                          ? `จังหวัด${this.state.province}`
                           : ""
                       } ${
-                        this.state.zip_code.zip_code
-                          ? this.state.zip_code.zip_code
+                        this.state.zip_code
+                          ? this.state.zip_code
                           : ""
                       }`}
                     </label>
@@ -906,7 +821,11 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {this.state.contact_telephone}
+                     {
+                        this.state.telephone
+                          ? this.state.telephone
+                          : "-"
+                      }
                     </label>
                   </Grid>
                   <Grid item md={8} sm={6} xs={12}>
@@ -923,7 +842,11 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {this.state.contact_email}
+                     {
+                        this.state.email
+                          ? this.state.email
+                          : "-"
+                      }
                     </label>
                   </Grid>
                 </Grid>
@@ -1593,6 +1516,7 @@ class Detail extends React.Component {
               </Card>
             </Box>
           </Paper>
+          <ExportReport  onData={this._fetchData}/>
         </div>
       </div>
     );
