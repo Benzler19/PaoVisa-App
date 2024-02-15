@@ -70,7 +70,6 @@ class StickyHeadTable extends React.Component {
       let assignment = await assignment_model.getAssignmentTableByEmployee({
         primaryKey: employee_table_uuid,
       });
-      console.log("accept", assignment.accept);
       let employeeDropdown = await employee_model.getEmployeeDropDown();
       this.setState({
         leave,
@@ -96,7 +95,6 @@ class StickyHeadTable extends React.Component {
   _onSubmit = (e, row) => {
     e.preventDefault();
     const { history } = this.props;
-    console.log("row", row);
     const AssignmentObject = {
       assignment_table_uuid: row.assignment_table_uuid,
       employee_table_uuid: row.employee_table_uuid,
@@ -106,7 +104,6 @@ class StickyHeadTable extends React.Component {
       leave_table_uuid: row.leave_table_uuid,
       accept: true,
     };
-    console.log("AssignmentObject", AssignmentObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันการรับมอบหมายงาน",

@@ -73,7 +73,6 @@ class StickyHeadTable extends React.Component {
     })
 
   _onDelete = (code) => {
-    console.log(code);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลบรายการนี้",

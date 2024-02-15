@@ -57,8 +57,6 @@ class Insert extends React.Component {
   };
 
   handleAddressItemClick = (clickedData) => {
-    // Handle the clicked data
-    console.log("Address item clicked in parent:", clickedData);
 
     this.setState({
       address_detail: clickedData.address_detail,

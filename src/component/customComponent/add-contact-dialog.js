@@ -35,11 +35,19 @@ class AddContactDialog extends React.Component {
     this.setState({ loading: true }, async () => {
       let province = await province_model.getProvinceDropDown();
       const { addressData } = this.props;
-      console.log("addressData", addressData);
+      console.log('addressData', addressData)
+      let district = await district_model.getDistrictDropdownByProvince({
+        primaryKey: addressData?.province_table_id
+      });
+      let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
+        primaryKey: addressData?.district_table_id
+      })
       this.setState({
         province,
         addressData,
         loading: false,
+        district,
+        sub_district,
       });
     });
 
@@ -81,7 +89,6 @@ class AddContactDialog extends React.Component {
 
   handDistrict = (e) => {
     const province_id = e;
-    console.log("province_id", province_id);
     this.setState(
       (prevState) => ({
         addressData: {
@@ -95,7 +102,6 @@ class AddContactDialog extends React.Component {
         let district = await district_model.getDistrictDropdownByProvince({
           primaryKey: province_id,
         });
-        console.log("district", district);
         this.setState({
           district,
         });
