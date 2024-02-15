@@ -88,7 +88,7 @@ class StickyHeadTable extends React.Component {
         status_draft,
         status_complete,
       });
-    } catch (error) {}
+    } catch (error) { }
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
@@ -178,7 +178,7 @@ class StickyHeadTable extends React.Component {
 
     return items;
   }
-  
+
   handleDownloadPDF = (event, row) => {
     this.setState({
       exportData: row,
@@ -226,20 +226,20 @@ class StickyHeadTable extends React.Component {
                 <TableBody>
                   {Array.isArray(this.state.leave) && Array.isArray(this.state.assignment)
                     ? this.state.leave.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row, index) => {
-                        // const assignmentRow = this.state.assignment[index];
-                        return (
-                          <TableRow hover role="checkbox" tabIndex={0} key={index}>
-                            <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
-                            <TableCell align="center">{dateFormat.formattedDate(row.startdate).formattedDateShort}</TableCell>
-                            <TableCell align="center">{row.starttime}</TableCell>
-                            <TableCell align="center">{dateFormat.formattedDate(row.enddate).formattedDateShort}</TableCell>
-                            <TableCell align="center">{row.endtime}</TableCell>
-                            <TableCell align="center">{row.leave_type}</TableCell>
-                            <TableCell align="center">{row.status_name}</TableCell>
-                            <TableCell align="center">
-                              <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
-                                {(row.document_status_table_uuid === this.state.status_draft ||
-                                  row.document_status_table_uuid === this.state.status_complete) && (
+                      // const assignmentRow = this.state.assignment[index];
+                      return (
+                        <TableRow hover role="checkbox" tabIndex={0} key={index}>
+                          <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
+                          <TableCell align="center">{dateFormat.formattedDate(row.startdate).formattedDateShort}</TableCell>
+                          <TableCell align="center">{row.starttime}</TableCell>
+                          <TableCell align="center">{dateFormat.formattedDate(row.enddate).formattedDateShort}</TableCell>
+                          <TableCell align="center">{row.endtime}</TableCell>
+                          <TableCell align="center">{row.leave_type}</TableCell>
+                          <TableCell align="center">{row.status_name}</TableCell>
+                          <TableCell align="center">
+                            <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
+                              {(row.document_status_table_uuid === this.state.status_draft ||
+                                row.document_status_table_uuid === this.state.status_complete) && (
                                   <>
                                     <Avatar
                                       alt="manage1"
@@ -251,36 +251,38 @@ class StickyHeadTable extends React.Component {
                                     />
                                   </>
                                 )}
-                                {row.document_status_table_uuid != this.state.status_draft &&
-                                  row.document_status_table_uuid != this.state.status_complete && (
-                                    <>
-                                      <Avatar alt="manage1" src={icon_content} />
-                                    </>
-                                  )}
+                              {row.document_status_table_uuid != this.state.status_draft &&
+                                row.document_status_table_uuid != this.state.status_complete && (
+                                  <>
+                                    <Avatar alt="manage1" src={icon_content} />
+                                  </>
+                                )}
 
-                                <Avatar alt="detail" src={icon_detail} component={Link} to={`/leave/detail/${row.leave_table_uuid}`} />
-                                <Avatar alt="download" src={icon_download} onClick={(event) => this.handleDownloadPDF(event, row)}/>
-                              </Stack>
-                              <Menu
-                                id="menumanage"
-                                anchorEl={anchorEl}
-                                open={open}
-                                onClose={this.handleClose}
-                                anchorOrigin={{
-                                  vertical: "bottom",
-                                  horizontal: "left",
-                                }}
-                                transformOrigin={{
-                                  vertical: "top",
-                                  horizontal: "left",
-                                }}
-                              >
-                                {this.openMenuItems()}
-                              </Menu>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
+                              <Avatar alt="detail" src={icon_detail} component={Link} to={`/leave/detail/${row.leave_table_uuid}`} />
+                              <Button>
+                                <Avatar alt="download" src={icon_download} onClick={(event) => this.handleDownloadPDF(event, row)} />
+                              </Button>
+                            </Stack>
+                            <Menu
+                              id="menumanage"
+                              anchorEl={anchorEl}
+                              open={open}
+                              onClose={this.handleClose}
+                              anchorOrigin={{
+                                vertical: "bottom",
+                                horizontal: "left",
+                              }}
+                              transformOrigin={{
+                                vertical: "top",
+                                horizontal: "left",
+                              }}
+                            >
+                              {this.openMenuItems()}
+                            </Menu>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
                     : ""}
                 </TableBody>
               </Table>
@@ -296,11 +298,11 @@ class StickyHeadTable extends React.Component {
             />
           </Paper>
           {openPDF && (
-        <ExportReport
-          ref={(ref) => (this.exportReportRef = ref)}
-          onClosePDF={() => this.setState({ openPDF: false })}
-        />
-      )}
+            <ExportReport
+              ref={(ref) => (this.exportReportRef = ref)}
+              onClosePDF={() => this.setState({ openPDF: false })}
+            />
+          )}
         </div>
       </>
     );
