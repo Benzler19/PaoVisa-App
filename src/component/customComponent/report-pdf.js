@@ -464,7 +464,8 @@ class ExportReport extends React.Component {
         },
       };
       var pdfDoc = pdfMake.createPdf(docDefinition);
-      pdfDoc.open();
+      // pdfDoc.open();
+      pdfDoc.download("ใบลา");
     }
   };
 
