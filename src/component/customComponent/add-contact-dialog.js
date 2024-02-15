@@ -81,65 +81,66 @@ class AddContactDialog extends React.Component {
 
   handDistrict = (e) => {
     const province_id = e;
-    console.log('e', e)
-    this.setState((prevState) => ({
-      addressData: {
-        ...prevState.addressData,
-        district_table_id: "",
-        sub_district_table_id: "",
-        zip_code: "",
-      },
-    }), async () => {
-      let district = await district_model.getDistrictDropdownByProvince({
-        primaryKey: province_id,
-      });
-      console.log('district', district)
-      this.setState({
-              district,
-            });
-    });
+    console.log("province_id", province_id);
+    this.setState(
+      (prevState) => ({
+        addressData: {
+          ...prevState.addressData,
+          district_table_id: "",
+          sub_district_table_id: "",
+          zip_code: "",
+        },
+      }),
+      async () => {
+        let district = await district_model.getDistrictDropdownByProvince({
+          primaryKey: province_id,
+        });
+        console.log("district", district);
+        this.setState({
+          district,
+        });
+      }
+    );
   };
-  
+
   handSubDistrict = (e) => {
     const district_id = e;
-    this.setState((prevState) => ({
-      addressData: {
-        ...prevState.addressData,
-        sub_district_table_id: "",
-        zip_code: "",
-      },
-    }), async () => {
-      let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
-        primaryKey: district_id,
-      });
-      this.setState({
-        sub_district,
-      });
-    });
+    this.setState(
+      (prevState) => ({
+        addressData: {
+          ...prevState.addressData,
+          sub_district_table_id: "",
+          zip_code: "",
+        },
+      }),
+      async () => {
+        let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
+          primaryKey: district_id,
+        });
+
+        this.setState({
+          sub_district,
+        });
+      }
+    );
   };
-  
+
   handZipCode = (e) => {
     const id = e;
-    this.setState((prevState) => ({
-      addressData: {
-        ...prevState.addressData,
-        zip_code: "",
-      },
-    }), async () => {
+    this.setState({ zip_code: "" }, async () => {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       });
-      // this.setState((prevState) => ({
-      //   addressData: {
-      //     ...prevState.addressData,
-      //     zip_code,
-      //   },
-      // }));
+      this.setState((prevState) => ({
+        addressData: {
+          ...prevState.addressData,
+          zip_code: zip_code.zip_code,
+        },
+      }));
       this.setState({
         zip_code,
       });
     });
-    console.log('this.state.addrssData.zip_code', this.state.zip_code.zip_code)
   };
 
   handleCloseDialog = () => {
@@ -166,56 +167,57 @@ class AddContactDialog extends React.Component {
       province_table_id: this.state.addressData.province_table_id,
       district_table_id: this.state.addressData.district_table_id,
       sub_district_table_id: this.state.addressData.sub_district_table_id,
-      zip_code: this.state.addressData.zip_code.id,
+      zip_code: this.state.addressData.zip_code,
+      contact_table_uuid: this.state.addressData.contact_table_uuid,
+      address_table_uuid: this.state.addressData.address_table_uuid,
     };
-    console.log("ContactObject", ContactObject);
-    // this.setState({ loading: true }, async () => {
-    //   if (!this.state.contact_table_uuid) {
-    //     const res = await contact_model.createContactAndAddress(ContactObject);
-    //     const { code, error_message, message } = res;
-    //     if (res && res.address && res.contact) {
-    //       this.setState({ loading: false }, () => {
-    //         this.toast.show({
-    //           severity: "success",
-    //           summary: "บันทึกข้อมูลสำเร็จ",
-    //           detail: "บันทึกข้อมูลสำเร็จ",
-    //           life: 3000,
-    //         });
-    //         this.props.onDataUpdated();
-    //         // setTimeout(() => {
+    this.setState({ loading: true }, async () => {
+      if (!this.state.addressData.contact_table_uuid) {
+        const res = await contact_model.createContactAndAddress(ContactObject);
+        const { code, error_message, message } = res;
+        if (res && res.address && res.contact) {
+          this.setState({ loading: false }, () => {
+            this.toast.show({
+              severity: "success",
+              summary: "บันทึกข้อมูลสำเร็จ",
+              detail: "บันทึกข้อมูลสำเร็จ",
+              life: 3000,
+            });
 
-    //         this.handleCloseDialog();
-    //         // }, 200);
-    //       });
-    //     } else {
-    //       this.setState({ loading: false }, () => {
-    //         this.toast.show({ severity: "warn", summary: "เกิดข้อผิดพลาด", detail: "กรุณาตรวจสอบก่อนบันทึกข้อมูล", life: 3000 });
-    //       });
-    //     }
-    //   } else {
-    //     const res = await contact_model.editContactAndAddress(ContactObject);
-    //     const { code, error_message, message } = res;
-    //     if (res && res.address && res.contact) {
-    //       this.setState({ loading: false }, () => {
-    //         this.toast.show({
-    //           severity: "success",
-    //           summary: "แก้ไขข้อมูลสำเร็จ",
-    //           detail: "แก้ไขข้อมูลสำเร็จ",
-    //           life: 3000,
-    //         });
-    //         this.props.onDataUpdated();
-    //         // setTimeout(() => {
+            setTimeout(() => {
+              this.props.onDataUpdated();
+              this.handleCloseDialog();
+            }, 300);
+          });
+        } else {
+          this.setState({ loading: false }, () => {
+            this.toast.show({ severity: "warn", summary: "เกิดข้อผิดพลาด", detail: "กรุณาตรวจสอบก่อนบันทึกข้อมูล", life: 3000 });
+          });
+        }
+      } else {
+        const res = await contact_model.editContactAndAddress(ContactObject);
+        const { code, error_message, message } = res;
+        if (res) {
+          this.setState({ loading: false }, () => {
+            this.toast.show({
+              severity: "success",
+              summary: "แก้ไขข้อมูลสำเร็จ",
+              detail: "แก้ไขข้อมูลสำเร็จ",
+              life: 3000,
+            });
 
-    //         this.handleCloseDialog();
-    //         // }, 200);
-    //       });
-    //     } else {
-    //       this.setState({ loading: false }, () => {
-    //         this.toast.show({ severity: "warn", summary: "เกิดข้อผิดพลาด", detail: "กรุณาตรวจสอบก่อนบันทึกข้อมูล", life: 3000 });
-    //       });
-    //     }
-    //   }
-    // });
+            setTimeout(() => {
+              this.props.onDataUpdated();
+              this.handleCloseDialog();
+            }, 300);
+          });
+        } else {
+          this.setState({ loading: false }, () => {
+            this.toast.show({ severity: "warn", summary: "เกิดข้อผิดพลาด", detail: "กรุณาตรวจสอบก่อนบันทึกข้อมูล", life: 3000 });
+          });
+        }
+      }
+    });
   };
 
   _onDataUpdated = () => {
@@ -226,7 +228,6 @@ class AddContactDialog extends React.Component {
   };
 
   render() {
-    console.log('this.state.district', this.state.district)
     return (
       <>
         <Toast ref={(el) => (this.toast = el)} />
@@ -256,12 +257,14 @@ class AddContactDialog extends React.Component {
                   id=""
                   name=""
                   value={this.state.addressData?.address_detail || ""}
-                  onChange={(e) => this.setState({
-                    addressData: {
-                      ...this.state.addressData,
-                      address_detail: e.target.value,
-                    },
-                  })}
+                  onChange={(e) =>
+                    this.setState({
+                      addressData: {
+                        ...this.state.addressData,
+                        address_detail: e.target.value,
+                      },
+                    })
+                  }
                   multiline
                   rows={3}
                   inputProps={{
@@ -287,18 +290,20 @@ class AddContactDialog extends React.Component {
                   //   });
                   // }}
                   onChange={(e) => {
-                    this.setState((prevState) => ({
-                      addressData: {
-                        ...prevState.addressData,
-                        province_table_id: e.target.value,
-                      },
-                    }), () => {
-                      this.handDistrict(e.target.value);
-                    });
+                    this.setState(
+                      (prevState) => ({
+                        addressData: {
+                          ...prevState.addressData,
+                          province_table_id: e.target.value,
+                        },
+                      }),
+                      () => {
+                        this.handDistrict(e.target.value);
+                      }
+                    );
                   }}
                 >
                   {this.state.province.map((option) => (
-
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
@@ -320,18 +325,22 @@ class AddContactDialog extends React.Component {
                   //   });
                   // }}
                   onChange={(e) => {
-                    this.setState((prevState) => ({
-                      addressData: {
-                        ...prevState.addressData,
-                        district_table_id: e.target.value,
-                      },
-                    }), () => {
-                      this.handSubDistrict(e.target.value);
-                    });
+                    this.setState(
+                      (prevState) => ({
+                        addressData: {
+                          ...prevState.addressData,
+                          district_table_id: e.target.value,
+                        },
+                      }),
+                      () => {
+                        this.handSubDistrict(e.target.value);
+                      }
+                    );
                   }}
                   disabled={!this.state.addressData?.province_table_id}
                 >
                   {this.state.district.map((option) => (
+                    
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
@@ -353,14 +362,17 @@ class AddContactDialog extends React.Component {
                   //   });
                   // }}
                   onChange={(e) => {
-                    this.setState((prevState) => ({
-                      addressData: {
-                        ...prevState.addressData,
-                        sub_district_table_id: e.target.value,
-                      },
-                    }), () => {
-                      this.handZipCode(e.target.value);
-                    });
+                    this.setState(
+                      (prevState) => ({
+                        addressData: {
+                          ...prevState.addressData,
+                          sub_district_table_id: e.target.value,
+                        },
+                      }),
+                      () => {
+                        this.handZipCode(e.target.value);
+                      }
+                    );
                   }}
                   disabled={!this.state.addressData?.district_table_id}
                 >
@@ -381,12 +393,22 @@ class AddContactDialog extends React.Component {
                   id=""
                   name=""
                   value={this.state.addressData?.zip_code || ""}
-                  onChange={(e) => this.setState({
-                    addressData: {
-                      ...this.state.addressData,
-                      zip_code: e.target.value,
-                    },
-                  })}
+                  // onChange={(e) =>
+                  //   this.setState({
+                  //     addressData: {
+                  //       ...this.state.addressData,
+                  //       zip_code: e.target.value,
+                  //     },
+                  //   })
+                  // }
+                  onChange={(e) => {
+                    this.setState((prevState) => ({
+                      addressData: {
+                        ...prevState.addressData,
+                        zip_code: e.target.value,
+                      },
+                    }));
+                  }}
                   disabled
                   inputProps={{
                     style: { fontSize: 12 },
@@ -429,12 +451,14 @@ class AddContactDialog extends React.Component {
                   id=""
                   name=""
                   value={this.state.addressData?.contact_email || ""}
-                  onChange={(e) => this.setState({
-                    addressData: {
-                      ...this.state.addressData,
-                      contact_email: e.target.value,
-                    },
-                  })}
+                  onChange={(e) =>
+                    this.setState({
+                      addressData: {
+                        ...this.state.addressData,
+                        contact_email: e.target.value,
+                      },
+                    })
+                  }
                   inputProps={{
                     style: { fontSize: 12 },
                   }}
