@@ -248,18 +248,18 @@ class ExportReport extends React.Component {
             image: `${this.state.leaveData.lead_approve && this.state.leaveData.lead_approve === true ? checkbox : unchecked}`,
             width: 20,
             height: 20,
-            margin: [330, 0, 0, 0],
+            margin: [300, 0, 0, 0],
           },
-          { text: `อนุญาต`, margin: [355, -19.8, 0, 0] },
+          { text: `เห็นควรอนุญาต`, margin: [325, -19.8, 0, 0] },
           {
             image: `${this.state.leaveData.lead_approve === false ? checkbox : unchecked}`,
             width: 20,
             height: 20,
             margin: [400, -19.8, 0, 0],
           },
-          { text: `ไม่อนุญาต`, margin: [425, -19.8, 0, 0] },
+          { text: `ไม่เห็นควรอนุญาต`, margin: [425, -19.8, 0, 0] },
           { text: `................................................................`, margin: [315, 0, 0, 0] },
-          { text: `${this.state.leaveData.lead_reason ? this.state.leaveData.lead_reason : " "}`, margin: [390, -23, 0, 0] },
+          { text: `${this.state.leaveData.lead_reason ? this.state.leaveData.lead_reason : " "}`, margin: [345, -23, 0, 0] },
           { text: `................................................................`, margin: [315, 0, 0, 0] },
           { text: `(ลงชื่อ) ........................................................`, margin: [310, 15, 0, 0] },
           {
@@ -401,16 +401,16 @@ class ExportReport extends React.Component {
             image: `${this.state.leaveData.director_approve && this.state.leaveData.director_approve == true ? checkbox : unchecked}`,
             width: 20,
             height: 20,
-            margin: [35, 0, 0, 0],
+            margin: [5, 0, 0, 0],
           },
-          { text: `อนุญาต`, margin: [60, -19.8, 0, 0] },
+          { text: `เห็นควรอนุญาต`, margin: [30, -19.8, 0, 0] },
           {
             image: `${this.state.leaveData.director_approve == false ? checkbox : unchecked}`,
             width: 20,
             height: 20,
             margin: [105, -19.8, 0, 0],
           },
-          { text: `ไม่อนุญาต`, margin: [130, -19.8, 0, 0] },
+          { text: `ไม่เห็นควรอนุญาต`, margin: [130, -19.8, 0, 0] },
           { text: `................................................................`, margin: [20, 0, 0, 0] },
           { text: `${this.state.leaveData.director_reason ? this.state.leaveData.director_reason : " "}`, margin: [50, -23, 0, 0] },
           { text: `................................................................`, margin: [20, 0, 0, 0] },
@@ -464,8 +464,8 @@ class ExportReport extends React.Component {
         },
       };
       var pdfDoc = pdfMake.createPdf(docDefinition);
-      // pdfDoc.open();
-      pdfDoc.download("ใบลา");
+      pdfDoc.open();
+      // pdfDoc.download("ใบลา");
     }
   };
 

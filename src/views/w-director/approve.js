@@ -914,20 +914,20 @@ class Detail extends React.Component {
                     >
                       {this.state.lead_approve === true ? (
                         <>
-                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> อนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> อนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต{" "}
                         </>
                       )}
                       {this.state.lead_approve === false ? (
                         <>
-                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่อนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่อนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต{" "}
                         </>
                       )}
                     </label>
@@ -1109,7 +1109,7 @@ class Detail extends React.Component {
                     >
                       <FormControlLabel
                         value="approve"
-                        label={<span style={{ fontSize: "12px" }}>อนุญาต</span>}
+                        label={<span style={{ fontSize: "12px" }}>เห็นควรอนุญาต</span>}
                         control={
                           <Radio
                             sx={{
@@ -1122,7 +1122,7 @@ class Detail extends React.Component {
                       />
                       <FormControlLabel
                         value="disapproval"
-                        label={<span style={{ fontSize: "12px" }}>ไม่อนุญาต</span>}
+                        label={<span style={{ fontSize: "12px" }}>ไม่เห็นควรอนุญาต</span>}
                         control={
                           <Radio
                             sx={{
