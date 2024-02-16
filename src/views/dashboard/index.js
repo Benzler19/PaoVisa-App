@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, Grid, Typography, Avatar, CardMedia, Button, Paper } from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import { EmployeeModel, LeaveModel, AttachmentModel, ContactModel, AddressModel } from "../../models";
-import banner from "../../assets/image/abcd.png";
+import banner from "../../assets/image/banner.png";
 import dateFormat from "../../utils/date-format";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
@@ -66,7 +66,7 @@ const Dashboard = () => {
           style={{
             marginTop: "1rem",
             width: "100%",
-            height: "15rem",
+            height: "100%",
           }}
           src={banner}
           alt="PAO"
