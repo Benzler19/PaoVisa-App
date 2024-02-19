@@ -1028,11 +1028,11 @@ class Detail extends React.Component {
                       <CheckBoxOutlineBlankOutlinedIcon
                         style={{ verticalAlign: "top" }}
                       />{" "}
-                      อนุญาต
+                       เห็นควรอนุญาต
                       <CheckBoxOutlineBlankOutlinedIcon
                         style={{ verticalAlign: "top" }}
                       />{" "}
-                      ไม่อนุญาต
+                      ไม่เห็นควรอนุญาต
                     </label>
                     <label
                       style={{
@@ -1216,11 +1216,11 @@ class Detail extends React.Component {
                       <CheckBoxOutlineBlankOutlinedIcon
                         style={{ verticalAlign: "top" }}
                       />{" "}
-                      อนุญาต
+                      เห็นควรอนุญาต
                       <CheckBoxOutlineBlankOutlinedIcon
                         style={{ verticalAlign: "top" }}
                       />{" "}
-                      ไม่อนุญาต
+                      ไม่เห็นควรอนุญาต
                     </label>
                     <label
                       style={{

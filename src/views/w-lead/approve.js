@@ -875,7 +875,7 @@ class Detail extends React.Component {
                     >
                       <FormControlLabel
                         value="approve"
-                        label={<span style={{ fontSize: "12px" }}>อนุญาต</span>}
+                        label={<span style={{ fontSize: "12px" }}>เห็นควรอนุญาต</span>}
                         control={
                           <Radio
                             sx={{
@@ -888,7 +888,7 @@ class Detail extends React.Component {
                       />
                       <FormControlLabel
                         value="disapproval"
-                        label={<span style={{ fontSize: "12px" }}>ไม่อนุญาต</span>}
+                        label={<span style={{ fontSize: "12px" }}>ไม่เห็นควรอนุญาต</span>}
                         control={
                           <Radio
                             sx={{
@@ -1052,8 +1052,8 @@ class Detail extends React.Component {
                         marginBottom: "0.5rem",
                       }}
                     >
-                      <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> อนุญาต
-                      <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่อนุญาต
+                      <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต
+                      <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต
                     </label>
                     <label
                       style={{
