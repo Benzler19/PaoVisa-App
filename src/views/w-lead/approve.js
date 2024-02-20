@@ -273,13 +273,13 @@ class Detail extends React.Component {
   handleRadioLead = async (event) => {
     const leadSelected = event.target.value;
     try {
-      const statusleadapprove = await status_model.InitialDataStatusLeadApprove();
-      const statusleaddisapproval = await status_model.InitialDataStatusLeadDisapproval();
-      const leadApprove = leadSelected === "approve" ? statusleadapprove[0].document_status_table_uuid : "";
-      const leadDisapproval = leadSelected === "disapproval" ? statusleaddisapproval[0].document_status_table_uuid : "";
+      // const statusleadapprove = await status_model.InitialDataStatusLeadApprove();
+      // const statusleaddisapproval = await status_model.InitialDataStatusLeadDisapproval();
+      // const leadApprove = leadSelected === "approve" ? statusleadapprove[0].document_status_table_uuid : "";
+      // const leadDisapproval = leadSelected === "disapproval" ? statusleaddisapproval[0].document_status_table_uuid : "";
       this.setState({
         leadSelected,
-        document_status_table_uuid: leadApprove || leadDisapproval,
+        // document_status_table_uuid: leadApprove || leadDisapproval,
       });
     } catch (error) {}
   };
@@ -336,6 +336,9 @@ class Detail extends React.Component {
       contact_table_uuid: this.state.contact_table_uuid,
     };
     try {
+      const statusWaitFromDirector = await status_model.InitialDataStatusWaitFromDirector();
+      const document_status_table_uuid = statusWaitFromDirector[0].document_status_table_uuid;
+      LeaveObject.document_status_table_uuid = document_status_table_uuid;
       const res = await leave_model.editLeaveTable(LeaveObject);
       if (!res.error) {
         Swal.fire({

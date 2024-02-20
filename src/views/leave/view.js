@@ -39,7 +39,6 @@ function createData(name, code, population, size) {
   const density = population / size;
   return { name, code, population, size, density };
 }
-
 class StickyHeadTable extends React.Component {
   constructor(props) {
     super(props);
@@ -68,8 +67,7 @@ class StickyHeadTable extends React.Component {
     this.setState({
       anchorEl: event.currentTarget,
       idLeaveSet: row.leave_table_uuid,
-      idAssignmentSet: row.assignment_table_uuid,
-      idAttachmentSet: row.attachment_table_uuid,
+      // idAssignmentSet: assignmentRow.assignment_table_uuid,
       idDocStatusSet: row.document_status_table_uuid,
     });
   };
@@ -118,10 +116,14 @@ class StickyHeadTable extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = await leave_model.deleteLeaveAssignmetAttachment({
-            leave_table_uuid: this.state.idLeaveSet, assignment_table_uuid: this.state.idAssignmentSet, attachment_table_uuid: this.state.idAttachmentSet 
+          const promise = await leave_model.deleteLeaveTable({
+            primaryKey: code,
           });
-          if (!res.error) {
+          // const promise2 = await assignment_model.deleteAssignmentTable({
+          //   primaryKey: assignment,
+          // });
+          const [res] = await Promise.all([promise]);
+          if (res) {
             Swal.fire({ title: "ลบรายการแล้ว !", text: "", icon: "success", showConfirmButton: false, timer: 1500 });
             this._fetchData();
           } else {

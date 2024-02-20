@@ -6,6 +6,12 @@ export default class DocumentStatusModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+  InitialDataStatusWaitFromAdminofficer = (data) =>
+    this.authFetch({
+      url: "api/documentStatusTable/InitialDataStatusWaitFromAdminofficer",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
   InitialDataStatusWaitFromLead = (data) =>
     this.authFetch({
       url: "api/documentStatusTable/InitialDataStatusWaitFromLead",

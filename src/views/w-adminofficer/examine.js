@@ -174,7 +174,6 @@ class Detail extends React.Component {
       let signatureAdminofficer = await attachment_model.getAttachmentTableBySignature({
         ref_uuid: adminofficer_table_uuid,
       });
-      console.log('employeeLead', employeeLead)
       this.setState({
         EmployeeDropDown: employeeDropDown,
         LeaveTypeDropDown: leavetypeDropDown,
@@ -299,7 +298,7 @@ class Detail extends React.Component {
 
   _onSubmitSuccess = async (e) => {
     const { history } = this.props;
-    let today = new Date().toISOString().split('T')[0];
+    let today = new Date().toISOString().split("T")[0];
     const LeaveObject = {
       leave_table_uuid: this.state.leave_table_uuid,
       leave_type_table_uuid: this.state.leave_type_table_uuid,
@@ -323,8 +322,8 @@ class Detail extends React.Component {
       contact_table_uuid: this.state.contact_table_uuid,
     };
     try {
-      const statuswaitfromdirector = await status_model.InitialDataStatusWaitFromDirector();
-      const document_status_table_uuid = statuswaitfromdirector[0].document_status_table_uuid;
+      const statusWaitFromLead = await status_model.InitialDataStatusWaitFromLead();
+      const document_status_table_uuid = statusWaitFromLead[0].document_status_table_uuid;
       LeaveObject.document_status_table_uuid = document_status_table_uuid;
       const res = await leave_model.editLeaveTable(LeaveObject);
       if (!res.error) {
@@ -857,34 +856,22 @@ class Detail extends React.Component {
                         marginBottom: "0.5rem",
                       }}
                     >
-                       {this.state.lead_approve === true ? (
+                      {this.state.lead_approve === true ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต{" "}
                         </>
                       )}
                       {this.state.lead_approve === false ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ไม่เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ไม่เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต{" "}
                         </>
                       )}
                     </label>
@@ -928,11 +915,12 @@ class Detail extends React.Component {
                         marginBottom: "0.5rem",
                       }}
                     >
-                     ({" "}
-                      {`${this.state.leadPrefix ? this.state.leadPrefix : ""}${this.state.leadFirstName} ${
-                        this.state.leadLastName
+                      {/* ({" "}
+                      {`${this.state.leadPrefix ? this.state.leadPrefix : ""}${this.state.leadFirstName ? this.state.leadFirstName : ""} ${
+                        this.state.leadLastName ? this.state.leadLastName : ""
                       }`}{" "}
-                      )
+                      ) */}
+                      (..........................................................)
                     </label>
                     <label
                       style={{
@@ -994,9 +982,9 @@ class Detail extends React.Component {
                       }}
                     >
                       ({" "}
-                      {`${this.state.adminPrefix ? this.state.adminPrefix : ""}${
-                        this.state.adminFirstName ? this.state.adminFirstName : ""
-                      } ${this.state.adminLastName ? this.state.adminLastName : ""}`}{" "}
+                      {`${this.state.adminPrefix ? this.state.adminPrefix : ""}${this.state.adminFirstName ? this.state.adminFirstName : ""} ${
+                        this.state.adminLastName ? this.state.adminLastName : ""
+                      }`}{" "}
                       )
                     </label>
                     <label

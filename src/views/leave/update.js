@@ -189,9 +189,16 @@ class Update extends React.Component {
       ref_uuid: this.state.ref_uuid,
       ref_type: this.state.ref_type,
     };
+    // เอกสารไปหัวหน้า
+    // if (submit) {
+    //   const statuswaitfromlead = await status_draft_model.InitialDataStatusWaitFromLead();
+    //   LeaveObject.document_status_table_uuid = statuswaitfromlead[0].document_status_table_uuid;
+    // } else {
+    //   LeaveObject.document_status_table_uuid = this.state.document_status_table_uuid;
+    // }
     if (submit) {
-      const statuswaitfromlead = await status_draft_model.InitialDataStatusWaitFromLead();
-      LeaveObject.document_status_table_uuid = statuswaitfromlead[0].document_status_table_uuid;
+      const statusWaitFromAdminofficer = await status_draft_model.InitialDataStatusWaitFromAdminofficer();
+      LeaveObject.document_status_table_uuid = statusWaitFromAdminofficer[0].document_status_table_uuid;
     } else {
       LeaveObject.document_status_table_uuid = this.state.document_status_table_uuid;
     }
@@ -287,18 +294,20 @@ class Update extends React.Component {
 
   handleRadioChange = (event) => {
     const selectedValue = event.target.value;
-    const defaultStartTime = selectedValue === "halfmorning" ? "08:30" : "13:00";
-    const defaultEndTime = selectedValue === "halfafternoon" ? "16:30" : "12:00";
+    const options = {
+      halfmorning: { startTime: "08:30", endTime: "13:00", leaveDay: 0.5 },
+      halfafternoon: { startTime: "13:00", endTime: "16:30", leaveDay: 0.5 },
+      fullday: { startTime: "08:30", endTime: "16:30", leaveDay: 1 },
+    };
+    const { startTime, endTime, leaveDay } = options[selectedValue] || { startTime: "", endTime: "", leaveDay: 0 };
     const defaultStartDate = selectedValue === "halfmorning" || "halfafternoon" ? new Date() : "";
     const defaultEndDate = selectedValue === "halfmorning" || "halfafternoon" ? new Date() : "";
-    const leaveDay = selectedValue === "halfmorning" || "halfafternoon" ? "0.5" : "";
-    const day_diff = selectedValue === "halfmorning" || "halfafternoon" ? "ลาครั้งนี้" : "";
-    const sumDayLeave = this.state.sumDayLeave;
-    var totalDayLeave = sumDayLeave + 0.5;
+    const day_diff = selectedValue === "halfmorning" || "halfafternoon" ? "ลาครึ่งวัน" : "";
+    var totalDayLeave = this.state.sumDayLeave + leaveDay;
     this.setState({
       selectedValue,
-      starttime: defaultStartTime,
-      endtime: defaultEndTime,
+      starttime: startTime,
+      endtime: endTime,
       startdate: defaultStartDate,
       enddate: defaultEndDate,
       day_diff,
@@ -570,16 +579,12 @@ class Update extends React.Component {
                   </Select>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>วันเวลาการลา (กรณีลาครึ่งวัน)</label>
+                  <label style={{ textAlign: "left" }}>เวลาการลา </label>
                   <Button variant="text" size="small" onClick={this.handleClearButtonClick}>ล้าง</Button>
-                  <RadioGroup
-                    name="use-radio-group"
-                    // defaultValue=""
-                    value={selectedValue || ""}
-                    onChange={this.handleRadioChange}
-                  >
+                  <RadioGroup name="use-radio-group" defaultValue="" value={selectedValue} onChange={this.handleRadioChange}>
                     <FormControlLabel value="halfmorning" label="ลาครึ่งวันเช้า" control={<Radio />} />
                     <FormControlLabel value="halfafternoon" label="ลาครึ่งวันบ่าย" control={<Radio />} />
+                    <FormControlLabel value="fullday" label="ลาทั้งวัน" control={<Radio />} />
                   </RadioGroup>
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
