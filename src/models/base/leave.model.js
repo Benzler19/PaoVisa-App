@@ -121,4 +121,11 @@ export default class LeaveModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+
+  deleteLeaveAssignmetAttachment = (data) =>
+    this.authFetch({
+      url: "api/leaveTable/deleteLeaveAssignmetAttachment",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }

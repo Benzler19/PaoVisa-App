@@ -40,6 +40,7 @@ import {
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 import dateFormat from "../../utils/date-format";
+import { ConfirmPasswordDialog } from "../../component/customComponent";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
@@ -68,6 +69,7 @@ class Detail extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      isConfirmDialogOpen: false,
     };
   }
 
@@ -150,12 +152,7 @@ class Detail extends React.Component {
         year: `${fiscalYear}`,
         startdate: startdate,
       });
-      const {
-        startdate: latest_startdate,
-        enddate: latest_enddate,
-        leave_type: latest_leavetype,
-        day_diff: latest_daydiff,
-      } = latestLeave;
+      const { startdate: latest_startdate, enddate: latest_enddate, leave_type: latest_leavetype, day_diff: latest_daydiff } = latestLeave;
       let assignment = await assignment_model.getAssignmentTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -304,8 +301,7 @@ class Detail extends React.Component {
     }
   };
 
-  _onSubmit = (e) => {
-    e.preventDefault();
+  _onSubmitSuccess = async (e) => {
     const { history } = this.props;
     let lead_approve = "";
     if (this.state.leadSelected === "approve") {
@@ -313,14 +309,14 @@ class Detail extends React.Component {
     } else if (this.state.leadSelected === "disapproval") {
       lead_approve = false;
     }
-    if (!this.state.lead_reason || !this.state.leadSelected) {
-      Swal.fire({
-        title: "เกิดข้อผิดพลาด!",
-        text: "กรุณาลงความเห็น",
-        icon: "warning",
-      });
-      return;
-    }
+    // if (!this.state.lead_reason || !this.state.leadSelected) {
+    //   Swal.fire({
+    //     title: "เกิดข้อผิดพลาด!",
+    //     text: "กรุณาลงความเห็น",
+    //     icon: "warning",
+    //   });
+    //   return;
+    // }
     const LeaveObject = {
       leave_table_uuid: this.state.leave_table_uuid,
       leave_type_table_uuid: this.state.leave_type_table_uuid,
@@ -339,54 +335,67 @@ class Detail extends React.Component {
       lead_name: lead_table_uuid,
       contact_table_uuid: this.state.contact_table_uuid,
     };
+    try {
+      const res = await leave_model.editLeaveTable(LeaveObject);
+      if (!res.error) {
+        Swal.fire({
+          title: "ลงความเห็นเสร็จสิ้น !",
+          text: "",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        }).then(() => {
+          history.push("/w-lead");
+        });
+      } else {
+        this.setState({ loading: false }, () => {
+          Swal.fire({
+            title: "เกิดข้อผิดพลาด !",
+            text: "ไม่สามารถดำเนินการได้ !",
+            icon: "error",
+          });
+        });
+      }
+    } catch (error) {
+      this.setState({ loading: false }, () => {
+        Swal.fire({
+          title: "เกิดข้อผิดพลาด !",
+          text: "ไม่สามารถดำเนินการได้ !",
+          icon: "error",
+        });
+      });
+    }
+  };
+
+  _onSubmit = async (e) => {
+    if (!this.state.lead_reason || !this.state.leadSelected) {
+      Swal.fire({
+        title: "เกิดข้อผิดพลาด!",
+        text: "กรุณาลงความเห็น",
+        icon: "warning",
+      });
+      return;
+    }
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลงความเห็น",
       icon: "warning",
       showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          try {
-            const promise1 = leave_model.editLeaveTable(LeaveObject);
-            const [res1] = await Promise.all([promise1]);
-            //   const { code, error_message, message } = res
-            if (res1) {
-              Swal.fire({
-                title: "ลงความเห็นเสร็จสิ้น !",
-                text: "",
-                icon: "success",
-                showConfirmButton: false,
-                timer: 1500,
-              }).then(() => {
-                history.push("/w-lead");
-              });
-            } else {
-              this.setState({ loading: false }, () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                });
-              });
-            }
-          } catch (error) {
-            this.setState({ loading: false }, () => {
-              Swal.fire({
-                title: "เกิดข้อผิดพลาด !",
-                text: "ไม่สามารถดำเนินการได้ !",
-                icon: "error",
-              });
-            });
-          }
-        })
-    );
+    }).then(({ value }) => {
+      if (value) {
+        this.setState({ isConfirmDialogOpen: true, loading: true });
+      }
+    });
+  };
+
+  handleCloseConfirmDialog = () => {
+    this.setState({
+      isConfirmDialogOpen: false,
+    });
   };
 
   render() {
-    const { page, rowsPerPage } = this.state;
-    const { leaveDay, leadSelected } = this.state;
+    const { leaveDay, leadSelected, isConfirmDialogOpen } = this.state;
     return (
       <div
         className="site-layout"
@@ -587,7 +596,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {this.formattedDate(this.state.latest_enddate).formattedDateLeave}
+                      {this.formattedDate(this.state.enddate).formattedDateLeave}
                     </label>
                   </Grid>
                   <Grid item md={4} sm={4} xs={8}>
@@ -944,9 +953,9 @@ class Detail extends React.Component {
                       }}
                     >
                       ({" "}
-                      {`${this.state.leadPrefix ? this.getPrefixLabel(this.state.leadPrefix) : ""}${
-                        this.state.leadFirstName ? this.state.leadFirstName : ""
-                      } ${this.state.leadLastName ? this.state.leadLastName : ""}`}{" "}
+                      {`${this.state.leadPrefix ? this.getPrefixLabel(this.state.leadPrefix) : ""}${this.state.leadFirstName} ${
+                        this.state.leadLastName
+                      }`}{" "}
                       )
                     </label>
                     <label
@@ -1190,6 +1199,9 @@ class Detail extends React.Component {
               </Card>
             </Box>
           </Paper>
+          {isConfirmDialogOpen && (
+            <ConfirmPasswordDialog open={true} onClose={this.handleCloseConfirmDialog} onSubmitSuccess={this._onSubmitSuccess} />
+          )}
         </div>
       </div>
     );

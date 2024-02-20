@@ -40,15 +40,12 @@ import {
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 import dateFormat from "../../utils/date-format";
+import { ConfirmPasswordDialog } from "../../component/customComponent";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
 const assignment_model = new AssignmentModel();
-const address_model = new AddressModel();
 const contact_model = new ContactModel();
-const district_model = new DistrictModel();
-const sub_district_model = new SubDistrictModel();
-const province_model = new ProvinceModel();
 const cancel_model = new CancelModel();
 const attachment_model = new AttachmentModel();
 const position_model = new PositionModel();
@@ -68,6 +65,7 @@ class Detail extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      isConfirmDialogOpen: false,
     };
   }
 
@@ -345,8 +343,7 @@ class Detail extends React.Component {
     } catch (error) {}
   };
 
-  _onSubmit = (e) => {
-    e.preventDefault();
+  _onSubmitSuccess = (e) => {
     const { history } = this.props;
     let director_approve;
 
@@ -354,15 +351,6 @@ class Detail extends React.Component {
       director_approve = true;
     } else if (this.state.directorSelected === "disapproval") {
       director_approve = false;
-    }
-
-    if (this.state.director_reason == null || !this.state.directorSelected) {
-      Swal.fire({
-        title: "เกิดข้อผิดพลาด!",
-        text: "กรุณาลงความเห็น",
-        icon: "warning",
-      });
-      return;
     }
     const LeaveObject = {
       leave_table_uuid: this.state.leave_table_uuid,
@@ -386,55 +374,68 @@ class Detail extends React.Component {
       director_approve: director_approve,
       contact_table_uuid: this.state.contact_table_uuid,
     };
-    console.log("LeaveObject", LeaveObject);
+
+    try {
+      const res = leave_model.editLeaveTable(LeaveObject);
+      if (!res.error) {
+        Swal.fire({
+          title: "ลงความเห็นเสร็จสิ้น !",
+          text: "",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        }).then(() => {
+          history.push("/w-director");
+        });
+      } else {
+        this.setState({ loading: false }, () => {
+          Swal.fire({
+            title: "เกิดข้อผิดพลาด !",
+            text: "ไม่สามารถดำเนินการได้ !",
+            icon: "error",
+          });
+        });
+      }
+    } catch (error) {
+      this.setState({ loading: false }, () => {
+        Swal.fire({
+          title: "เกิดข้อผิดพลาด !",
+          text: "ไม่สามารถดำเนินการได้ !",
+          icon: "error",
+        });
+      });
+    }
+  };
+
+  _onSubmit = async (e) => {
+    if (!this.state.director_reason || !this.state.directorSelected) {
+      Swal.fire({
+        title: "เกิดข้อผิดพลาด!",
+        text: "กรุณาลงความเห็น",
+        icon: "warning",
+      });
+      return;
+    }
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลงความเห็น",
       icon: "warning",
       showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          try {
-            const promise1 = leave_model.editLeaveTable(LeaveObject);
-            const [res1] = await Promise.all([promise1]);
-            //   const { code, error_message, message } = res
-            if (res1) {
-              Swal.fire({
-                title: "ลงความเห็นเสร็จสิ้น !",
-                text: "",
-                icon: "success",
-                showConfirmButton: false,
-                timer: 1500,
-              }).then(() => {
-                history.push("/w-director");
-              });
-            } else {
-              this.setState({ loading: false }, () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                });
-              });
-            }
-          } catch (error) {
-            this.setState({ loading: false }, () => {
-              Swal.fire({
-                title: "เกิดข้อผิดพลาด !",
-                text: "ไม่สามารถดำเนินการได้ !",
-                icon: "error",
-              });
-            });
-          }
-        })
-    );
+    }).then(({ value }) => {
+      if (value) {
+        this.setState({ isConfirmDialogOpen: true, loading: true });
+      }
+    });
+  };
+
+  handleCloseConfirmDialog = () => {
+    this.setState({
+      isConfirmDialogOpen: false,
+    });
   };
 
   render() {
-    const { page, rowsPerPage } = this.state;
-    const { directorSelected } = this.state;
+    const { directorSelected, isConfirmDialogOpen } = this.state;
     return (
       <div
         className="site-layout"
@@ -1309,6 +1310,9 @@ class Detail extends React.Component {
               </Card>
             </Box>
           </Paper>
+          {isConfirmDialogOpen && (
+            <ConfirmPasswordDialog open={true} onClose={this.handleCloseConfirmDialog} onSubmitSuccess={this._onSubmitSuccess} />
+          )}
         </div>
       </div>
     );

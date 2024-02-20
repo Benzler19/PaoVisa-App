@@ -34,4 +34,11 @@ export default class AuthenModel extends BaseFetch {
       method: "POST",
       body: JSON.stringify(data),
     });
+
+  checkPassword = (data) =>
+    this.authFetch({
+      url: "api/auth/checkPassword",
+      method: "POST",
+      body: JSON.stringify(data),
+    });
 }

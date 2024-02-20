@@ -242,7 +242,7 @@ class StickyHeadTable extends React.Component {
                             : ""}
                         </TableCell>
                         <TableCell align="center">
-                          <IconButton
+                          {/* <IconButton
                             aria-label="signature"
                             color="disable"
                             title="ลายเซ็น"
@@ -250,7 +250,7 @@ class StickyHeadTable extends React.Component {
                             to={`/employee/signature/${row.employee_table_uuid}`}
                           >
                             <DrawIcon />
-                          </IconButton>
+                          </IconButton> */}
                           <IconButton
                             aria-label="edit"
                             color="warning"

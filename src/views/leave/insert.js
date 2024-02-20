@@ -18,24 +18,19 @@ import {
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import PhotoIcon from "@mui/icons-material/Photo";
 import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import dateFormat from "../../utils/date-format";
-import {
-  LeaveModel,
-  DocumentStatusModel,
-  EmployeeModel,
-  ContactModel,
-  AttachmentModel,
-} from "../../models";
-import ContactDialog from "../../component/customComponent/contact-dialog";
+import { LeaveModel, DocumentStatusModel, EmployeeModel, ContactModel, AttachmentModel } from "../../models";
+import { ContactDialog, ConfirmPasswordDialog } from "../../component/customComponent";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
 const contact_model = new ContactModel();
 const attachment_model = new AttachmentModel();
 let user_local = localStorage.getItem("session-user");
-const { employee_table_uuid } = JSON.parse(user_local);
+const { employee_table_uuid, user_name } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -61,6 +56,7 @@ class Insert extends React.Component {
       selectedValue: "",
       isDialogOpen: false,
       isSecondDialogOpen: false,
+      isConfirmDialogOpen: false,
     };
   }
 
@@ -119,20 +115,19 @@ class Insert extends React.Component {
         assignment_name: "",
         assignment_description: "",
         sumDayLeave: leave_of_fiscal_year.totalLeaveOfFiscalYear[0].total_leave,
-        contact_table_uuid: contactDefault.contact ? contactDefault.contact.contact_table_uuid: "",
-        address_table_uuid: contactDefault.address ? contactDefault.address.address_table_uuid: "",
-        address_detail: contactDefault.address ? contactDefault.address.address_detail: "",
-        sub_district: contactDefault.address ? contactDefault.address.name_th: "",
-        district: contactDefault.address ? contactDefault.address.district_name_th:  "",
-        province: contactDefault.address ? contactDefault.address.name: "",
-        zip_code: contactDefault.address ? contactDefault.address.zip_code: "",
-        telephone: contactDefault.contact ? contactDefault.contact.contact_telephone: "",
-        email: contactDefault.contact ? contactDefault.contact.contact_telephone: "",
+        contact_table_uuid: contactDefault.contact ? contactDefault.contact.contact_table_uuid : "",
+        address_table_uuid: contactDefault.address ? contactDefault.address.address_table_uuid : "",
+        address_detail: contactDefault.address ? contactDefault.address.address_detail : "",
+        sub_district: contactDefault.address ? contactDefault.address.name_th : "",
+        district: contactDefault.address ? contactDefault.address.district_name_th : "",
+        province: contactDefault.address ? contactDefault.address.name : "",
+        zip_code: contactDefault.address ? contactDefault.address.zip_code : "",
+        telephone: contactDefault.contact ? contactDefault.contact.contact_telephone : "",
+        email: contactDefault.contact ? contactDefault.contact.contact_telephone : "",
       });
     });
 
-  _onSubmit = async (e, submit) => {
-    e.preventDefault();
+  _handleSubmit = async (submit) => {
     const { history } = this.props;
     const actionText = submit ? "ยืนยันส่งเอกสาร" : "ยืนยันเพิ่มรายการนี้";
     const confirmText = submit ? "ยืนยันส่งเอกสารหรือไม่ ?" : "คุณแน่ใจหรือไม่ ?";
@@ -154,49 +149,69 @@ class Insert extends React.Component {
       file_content: this.state.base64StringFirst,
       ref_type: 3,
     };
+
     if (submit) {
       const statuswaitfromlead = await status_draft_model.InitialDataStatusWaitFromLead();
       LeaveObject.document_status_table_uuid = statuswaitfromlead[0].document_status_table_uuid;
     } else {
       LeaveObject.document_status_table_uuid = this.state.document_status_table_uuid;
     }
+
+    const res = leave_model.createLeaveWithAssignmentAndContact(LeaveObject);
+    const { code, error_message, message } = res;
+
+    if (!res.error) {
+      Swal.fire({
+        title: `${actionText}แล้ว !`,
+        text: "",
+        icon: "success",
+        showConfirmButton: false,
+        timer: 1500,
+      }).then(() => {
+        history.push("/leave");
+      });
+    } else {
+      this.setState(
+        {
+          loading: false,
+        },
+        () => {
+          Swal.fire({
+            title: "เกิดข้อผิดพลาด !",
+            text: "ไม่สามารถดำเนินการได้ !",
+            icon: "error",
+          });
+        }
+      );
+    }
+  };
+
+  _onSubmit = async (e, submit) => {
+    e.preventDefault();
+    this.setState({ loading: true });
+    const { history } = this.props;
+    const actionText = submit ? "ยืนยันส่งเอกสาร" : "ยืนยันเพิ่มรายการนี้";
+    const confirmText = submit ? "ยืนยันส่งเอกสารหรือไม่ ?" : "คุณแน่ใจหรือไม่ ?";
     Swal.fire({
       title: confirmText,
       text: actionText,
       icon: "warning",
       showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          const res = leave_model.createLeaveWithAssignmentAndContact(LeaveObject);
-          const { code, error_message, message } = res;
-          if (code !== 400) {
-            Swal.fire({
-              title: `${actionText}แล้ว !`,
-              text: "",
-              icon: "success",
-              showConfirmButton: false,
-              timer: 1500,
-            }).then(() => {
-              history.push("/leave");
-            });
-          } else {
-            this.setState(
-              {
-                loading: false,
-              },
-              () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                });
-              }
-            );
-          }
-        })
-    );
+    }).then(async ({ value }) => {
+      if (value) {
+        if (submit) {
+          this.setState({ isConfirmDialogOpen: true });
+        } else {
+          await this._handleSubmit(submit);
+        }
+      } else {
+        this.setState({ loading: false });
+      }
+    });
+  };
+
+  _onSubmitSuccess = async (e, submit) => {
+    await this._handleSubmit(submit);
   };
 
   calculateLeaveDays = () => {
@@ -239,6 +254,19 @@ class Insert extends React.Component {
       day_diff,
       leaveDay,
       totalDayLeave,
+    });
+  };
+
+  handleClearButtonClick = () => {
+    this.setState({
+      selectedValue: "", 
+      starttime: "",
+      endtime: "",
+      startdate: "",
+      enddate: "",
+      day_diff: "",
+      leaveDay: "",
+      totalDayLeave: 0,
     });
   };
 
@@ -296,8 +324,18 @@ class Insert extends React.Component {
     });
   };
 
+  handleOpenConfirmDialog = () => {
+    this.setState({ isConfirmDialogOpen: true });
+  };
+
+  handleCloseConfirmDialog = () => {
+    this.setState({
+      isConfirmDialogOpen: false,
+    });
+  };
+
   render() {
-    const { selectedValue, leaveDay, isDialogOpen } = this.state;
+    const { selectedValue, leaveDay, isDialogOpen, isConfirmDialogOpen } = this.state;
     return (
       <div
         className="site-layout"
@@ -347,7 +385,7 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.sumDayLeave || ""}
+                    value={this.state.sumDayLeave || 0}
                     disabled
                   />
                   <label
@@ -381,7 +419,7 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={leaveDay || ""}
+                    value={leaveDay || 0}
                     onChange={(e) => {
                       this.setState({ day_diff: e.target.value });
                     }}
@@ -423,7 +461,7 @@ class Insert extends React.Component {
                     required
                     id=""
                     name=""
-                    value={this.state.totalDayLeave || ""}
+                    value={this.state.totalDayLeave || 0}
                     // onChange={(e) => {
                     //   this.setState({ day_diff: e.target.value });
                     // }}
@@ -485,6 +523,7 @@ class Insert extends React.Component {
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>เวลาการลา (กรณีลาครึ่งวัน)</label>
+                  <Button variant="text" size="small" onClick={this.handleClearButtonClick}>ล้าง</Button>
                   <RadioGroup name="use-radio-group" defaultValue="" value={selectedValue} onChange={this.handleRadioChange}>
                     <FormControlLabel value="halfmorning" label="ลาครึ่งวันเช้า" control={<Radio />} />
                     <FormControlLabel value="halfafternoon" label="ลาครึ่งวันบ่าย" control={<Radio />} />
@@ -646,7 +685,11 @@ class Insert extends React.Component {
                       </Button>
                     </Grid>
                     <Grid item md={3} sm={6} xs={12}>
-                      <img style={{ marginTop: "2rem" }} src={this.state.base64StringFirst} width="150rem" height="150rem" />
+                      {!this.state.base64StringFirst ? (
+                        <PhotoIcon style={{ marginTop: "3rem", width: "100", height: "100" }} color="disabled" />
+                      ) : (
+                        <img style={{ marginTop: "2rem" }} src={this.state.base64StringFirst} width="150" height="150" />
+                      )}
                     </Grid>
                   </>
                 )}
@@ -809,7 +852,7 @@ class Insert extends React.Component {
                     sx={{ margin: 2 }}
                     // endIcon={<SendIcon />}
                     onClick={(e) => this._onSubmit(e, true)}
-                    //onClick={this._onSend}
+                    // onClick={this.handleOpenConfirmDialog}
                   >
                     ส่งเอกสาร
                   </Button>
@@ -827,6 +870,7 @@ class Insert extends React.Component {
             employeeTableUuid={this.state.employee_table_uuid}
           />
         )}
+        {isConfirmDialogOpen && <ConfirmPasswordDialog open={true} onClose={this.handleCloseConfirmDialog} onSubmitSuccess={(e) => this._onSubmitSuccess(e, true)} />}
       </div>
     );
   }
