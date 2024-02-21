@@ -111,7 +111,6 @@ class Detail extends React.Component {
         created_date,
         contact_table_uuid,
       } = leave;
-      console.log("leave", leave);
       const year = new Date(leave.startdate).getFullYear() + 543;
       let fiscalYear = "";
       let startDate = new Date(`${year - 1}/10/01`);
@@ -299,13 +298,11 @@ class Detail extends React.Component {
       lead_name: lead_table_uuid,
       contact_table_uuid: this.state.contact_table_uuid,
     };
-    console.log('LeaveObject', LeaveObject)
     try {
       const statusWaitFromDirector = await status_model.InitialDataStatusWaitFromDirector();
       const document_status_table_uuid = statusWaitFromDirector[0].document_status_table_uuid;
       LeaveObject.document_status_table_uuid = document_status_table_uuid;
       const res = await leave_model.editLeaveTable(LeaveObject);
-      console.log('res', res)
       if (!res.error) {
         Swal.fire({
           title: "ลงความเห็นเสร็จสิ้น !",

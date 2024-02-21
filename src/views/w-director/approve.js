@@ -337,10 +337,8 @@ class Detail extends React.Component {
       director_approve: director_approve,
       contact_table_uuid: this.state.contact_table_uuid,
     };
-console.log('LeaveObject', LeaveObject)
     try {
       const res = await leave_model.editLeaveTable(LeaveObject);
-      console.log('res', res)
       if (!res.error) {
         Swal.fire({
           title: "ลงความเห็นเสร็จสิ้น !",

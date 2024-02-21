@@ -134,6 +134,7 @@ class ExportReport extends React.Component {
     let attachment = await attachment_model.getAttachmentBySignature(uuid);
     const contactData = contact.error ? "" : contact;
     const latestLeaveData = latestLeave.error ? "" : latestLeave;
+   
     this.setState(
       {
         loading: false,
