@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Button, Select, Typography, Grid, MenuItem, CardContent, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
+import { Card, Button, Select, Typography, Grid, MenuItem, CardContent, Autocomplete, TextField, OutlinedInput, InputLabel } from "@mui/material";
 import { Divider } from "primereact";
 import { Chart } from "primereact/chart";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -384,15 +384,25 @@ class ViewComponent extends React.Component {
                     const selectedFiscalYear = e.target.value;
                     const selectedValue = this.state.employee_table_uuid;
                     if (selectedValue === this.state.department_table_uuid) {
-                      this.setState({ employee_table_uuid: selectedValue }, () => {
+                      this.setState({ employee_table_uuid: selectedValue, fiscalYear: selectedFiscalYear }, () => {
                         this.updateChartData(selectedFiscalYear, null, selectedValue);
                       });
                     } else {
-                      this.setState({ employee_table_uuid: selectedValue }, () => {
+                      this.setState({ employee_table_uuid: selectedValue, fiscalYear: selectedFiscalYear }, () => {
                         this.updateChartData(selectedFiscalYear, selectedValue, null);
                       });
                     }
                   }}
+                  // renderInput={(params) => (
+                  //   <TextField
+                  //     {...params}
+                  //     label="ปีงบประมาณ"
+                  //     inputProps={{
+                  //       name: 'fiscalYear',
+                  //       id: 'fiscal-year-label',
+                  //     }}
+                  //   />
+                  // )}
                 >
                   {this.state.fiscalYearDropdown.map((option) => (
                     <MenuItem key={option.label} value={option.label}>
@@ -426,30 +436,65 @@ class ViewComponent extends React.Component {
               </Grid>
               <Grid item md={0.2} sm={6}></Grid>
               <Grid item xs={12} md={2.5} sm={6}>
-                <Select
+                <Autocomplete
                   style={{ marginTop: ".5rem" }}
                   fullWidth
                   required
                   id=""
                   name=""
-                  value={this.state.department_table_uuid || ""}
-                  onChange={(e) => {
-                    this.setState({ department_table_uuid: e.target.value }, () => {
-                      this.handleEmployee(e.target.value);
+                  value={
+                    this.state.department_table_uuid
+                      ? this.state.departmentDropdown.find((option) => option.value === this.state.department_table_uuid)
+                      : null
+                  }
+                  onChange={(e, newValue) => {
+                    this.setState({ department_table_uuid: newValue?.value || null }, () => {
+                      this.handleEmployee(newValue?.value);
                     });
                   }}
-                  disabled={!this.state.bureaus_table_uuid || role_code != "R01"}
-                >
-                  {this.state.departmentDropdown.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
+                  options={this.state.departmentDropdown}
+                  getOptionLabel={(option) => option.label || ""}
+                  renderInput={(params) => <TextField {...params} label="ฝ่าย" />}
+                  disabled={!this.state.bureaus_table_uuid || role_code !== "R01"}
+                />
               </Grid>
               <Grid item md={0.2} sm={6}></Grid>
               <Grid item xs={12} md={2.5} sm={6}>
-                <Select
+                <Autocomplete
+                  style={{ marginTop: ".5rem" }}
+                  fullWidth
+                  required
+                  id=""
+                  name=""
+                  value={
+                    this.state.employee_table_uuid
+                      ? this.state.employeeDropdown.find((option) => option.value === this.state.employee_table_uuid) || null
+                      : null
+                  }
+                  onChange={(e, newValue) => {
+                    const selectedValue = newValue ? newValue.value : null;
+                    const selectedFiscalYear = this.state.selectedFiscalYear;
+
+                    if (selectedValue === this.state.department_table_uuid) {
+                      this.setState({ employee_table_uuid: selectedValue }, () => {
+                        this.updateChartData(selectedFiscalYear, null, selectedValue);
+                      });
+                    } else {
+                      this.setState({ employee_table_uuid: selectedValue }, () => {
+                        this.updateChartData(selectedFiscalYear, selectedValue, null);
+                      });
+                    }
+                  }}
+                  options={
+                    this.state.department_table_uuid
+                      ? [{ label: "ทั้งหมด", value: this.state.department_table_uuid }, ...this.state.employeeDropdown]
+                      : this.state.employeeDropdown
+                  }
+                  getOptionLabel={(option) => option.label || ""}
+                  renderInput={(params) => <TextField {...params} label="พนักงาน" />}
+                  disabled={!this.state.department_table_uuid && (role_code != "R01" || role_code != "R06")}
+                />
+                {/* <Select
                   style={{ marginTop: ".5rem" }}
                   fullWidth
                   required
@@ -459,6 +504,7 @@ class ViewComponent extends React.Component {
                   onChange={(e) => {
                     const selectedValue = e.target.value;
                     const selectedFiscalYear = this.state.selectedFiscalYear;
+
                     if (selectedValue === this.state.department_table_uuid) {
                       this.setState({ employee_table_uuid: selectedValue }, () => {
                         this.updateChartData(selectedFiscalYear, null, selectedValue);
@@ -471,13 +517,13 @@ class ViewComponent extends React.Component {
                   }}
                   disabled={!this.state.department_table_uuid && (role_code != "R01" || role_code != "R06")}
                 >
-                  {this.state.department_table_uuid && <MenuItem value={this.state.department_table_uuid}>ทั้งหมด</MenuItem>}
+                  {this.state.department_table_uuid !== null && <MenuItem value={this.state.department_table_uuid}>ทั้งหมด</MenuItem>}
                   {this.state.employeeDropdown.map((option) => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
                   ))}
-                </Select>
+                </Select> */}
               </Grid>
             </Grid>
             <br />
