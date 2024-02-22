@@ -339,7 +339,6 @@ class ViewComponent extends React.Component {
 
   handleEmployee = (e) => {
     const department_table_uuid = e;
-    console.log('department_table_uuid', department_table_uuid)
     this.setState({ employee_table_uuid: "" }, async () => {
       let employeeDropdown = await employee_model.getEmployeeDropdownByDepartment({
         primaryKey: department_table_uuid,
@@ -435,8 +434,6 @@ class ViewComponent extends React.Component {
                   name=""
                   value={this.state.department_table_uuid || ""}
                   onChange={(e) => {
-                    console.log("Selected value:", e.target.value);
-                    console.log("Dropdown options:", this.state.departmentDropdown);
                     this.setState({ department_table_uuid: e.target.value }, () => {
                       this.handleEmployee(e.target.value);
                     });
@@ -462,7 +459,6 @@ class ViewComponent extends React.Component {
                   onChange={(e) => {
                     const selectedValue = e.target.value;
                     const selectedFiscalYear = this.state.selectedFiscalYear;
-                    console.log('selectedValue', selectedValue)
                     if (selectedValue === this.state.department_table_uuid) {
                       this.setState({ employee_table_uuid: selectedValue }, () => {
                         this.updateChartData(selectedFiscalYear, null, selectedValue);
