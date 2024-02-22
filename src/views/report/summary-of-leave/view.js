@@ -3,13 +3,15 @@ import { Card, Button, Select, Typography, Grid, MenuItem, CardContent, Accordio
 import { Divider } from "primereact";
 import { Chart } from "primereact/chart";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { EmployeeModel, LeaveModel, FiscalYearModel } from "../../../models";
+import { EmployeeModel, LeaveModel, FiscalYearModel, BureausModel, DepartmentModel } from "../../../models";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const fiscal_year_model = new FiscalYearModel();
+const bureaus_model = new BureausModel();
+const department_model = new DepartmentModel();
 
 let user_local = localStorage.getItem("session-user");
-const { employee_table_uuid } = JSON.parse(user_local);
+const { employee_table_uuid, role_code } = JSON.parse(user_local);
 class ViewComponent extends React.Component {
   constructor(props) {
     super(props);
@@ -17,7 +19,13 @@ class ViewComponent extends React.Component {
       chart_fiscal_year: [],
       chart_leave_month: [],
       fiscalYearDropdown: [],
+      bureausDropdown: [],
+      departmentDropdown: [],
+      employeeDropdown: [],
       fiscalYear: "",
+      employee_table_uuid: "",
+      bureaus_table_uuid: "",
+      department_table_uuid: "",
       options: {
         responsive: true,
         cutout: "60%",
@@ -107,6 +115,7 @@ class ViewComponent extends React.Component {
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
       let fiscalYearDropdown = await fiscal_year_model.getFiscalYearDropdown();
+      let bureausDropdown = await bureaus_model.getBureausDropdown();
       let today = new Date();
       let year = today.getFullYear() + 543;
       let fiscalYear = "";
@@ -124,6 +133,8 @@ class ViewComponent extends React.Component {
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: employee_table_uuid,
       });
+      let departmentDropdown = await department_model.getDepartmentDropdownByBureaus({ primaryKey: employee.bureaus_table_uuid });
+      let employeeDropdown = await employee_model.getEmployeeDropdownByDepartment({ primaryKey: employee.department_table_uuid });
       let leave_of_fiscal_year = await leave_model.getTotalLeaveOfFiscalYear({
         primaryKey: employee_table_uuid,
         date: `${fiscalYear}`,
@@ -148,16 +159,22 @@ class ViewComponent extends React.Component {
         ];
       });
       this.setState({
+        employee_table_uuid: employee.employee_table_uuid,
+        bureaus_table_uuid: employee.bureaus_table_uuid,
+        department_table_uuid: employee.department_table_uuid,
         fiscalYearDropdown,
+        bureausDropdown,
+        departmentDropdown,
+        employeeDropdown,
         fiscalYear,
         monthlyData,
         totalLeave: leave_of_fiscal_year.totalLeaveOfFiscalYear[0].total_leave,
         totalVationLeave: leave_of_fiscal_year.totalVationLeave[0].total_vation_leave,
         totalPersonalLeave: leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave,
         totalSickLeave: leave_of_fiscal_year.totalSickLeave[0].total_sick_leave,
-        remainingVation: remainingLeave.remaining_vation,
-        remainingPersonal: remainingLeave.remaining_personal,
-        remainingSick: remainingLeave.remaining_sick,
+        remainingVation: remainingLeave.remaining_vation ? remainingLeave.remaining_vation : "0",
+        remainingPersonal: remainingLeave.remaining_personal ? remainingLeave.remaining_personal : "0",
+        remainingSick: remainingLeave.remaining_sick ? remainingLeave.remaining_sick : "0",
         chart_fiscal_year: [
           {
             labels: ["ลาพักผ่อน", "ลากิจส่วนตัว", "ลาป่วย"],
@@ -213,19 +230,25 @@ class ViewComponent extends React.Component {
       });
     });
 
-  updateChartData = async (selectedFiscalYear) => {
+  updateChartData = async (selectedFiscalYear, selectedValue, selectedAll) => {
+    let remainingLeave = "";
+    let fiscalYear = selectedFiscalYear ?? this.state.fiscalYear;
     let leave_of_fiscal_year = await leave_model.getTotalLeaveOfFiscalYear({
-      primaryKey: employee_table_uuid,
-      date: `${selectedFiscalYear}`,
+      primaryKey: selectedAll ? null : selectedValue || this.state.employee_table_uuid,
+      department_uuid: selectedAll,
+      date: `${fiscalYear}`,
     });
     let leave_of_month = await leave_model.getLeaveOfMonthByFiscalYear({
-      primaryKey: employee_table_uuid,
-      date: `${selectedFiscalYear}`,
+      primaryKey: selectedAll ? null : selectedValue || this.state.employee_table_uuid,
+      department_uuid: selectedAll,
+      date: `${fiscalYear}`,
     });
-    let remainingLeave = await leave_model.getRemainingLeave({
-      primaryKey: employee_table_uuid,
-      date: `${selectedFiscalYear}`,
-    });
+    if (selectedValue) {
+      remainingLeave = await leave_model.getRemainingLeave({
+        primaryKey: selectedValue || this.state.employee_table_uuid,
+        date: `${fiscalYear}`,
+      });
+    }
     const monthlyData = Array.from({ length: 12 }, (_, index) => {
       const monthIndex = (index + 9) % 12;
       const monthVationData = leave_of_month.totalVationLeave.find((item) => parseInt(item.month) === monthIndex + 1);
@@ -238,10 +261,11 @@ class ViewComponent extends React.Component {
       ];
     });
     this.setState({
+      selectedAll,
       monthlyData,
-      remainingVation: remainingLeave.remaining_vation,
-      remainingPersonal: remainingLeave.remaining_personal,
-      remainingSick: remainingLeave.remaining_sick,
+      remainingVation: remainingLeave.remaining_vation ? remainingLeave.remaining_vation : "0",
+      remainingPersonal: remainingLeave.remaining_personal ? remainingLeave.remaining_personal : "0",
+      remainingSick: remainingLeave.remaining_sick ? remainingLeave.remaining_sick : "0",
       totalLeave: leave_of_fiscal_year.totalLeaveOfFiscalYear[0].total_leave,
       totalVationLeave: leave_of_fiscal_year.totalVationLeave[0].total_vation_leave,
       totalPersonalLeave: leave_of_fiscal_year.totalPersonalLeave[0].total_personal_leave,
@@ -301,6 +325,31 @@ class ViewComponent extends React.Component {
     });
   };
 
+  handleDepartment = (e) => {
+    const bureaus_table_uuid = e;
+    this.setState({ department_table_uuid: "", employee_table_uuid: "" }, async () => {
+      let departmentDropdown = await department_model.getDepartmentDropdownByBureaus({
+        primaryKey: bureaus_table_uuid,
+      });
+      this.setState({
+        departmentDropdown,
+      });
+    });
+  };
+
+  handleEmployee = (e) => {
+    const department_table_uuid = e;
+    console.log('department_table_uuid', department_table_uuid)
+    this.setState({ employee_table_uuid: "" }, async () => {
+      let employeeDropdown = await employee_model.getEmployeeDropdownByDepartment({
+        primaryKey: department_table_uuid,
+      });
+      this.setState({
+        employeeDropdown,
+      });
+    });
+  };
+
   render() {
     return (
       <>
@@ -334,8 +383,16 @@ class ViewComponent extends React.Component {
                   value={this.state.fiscalYear || ""}
                   onChange={(e) => {
                     const selectedFiscalYear = e.target.value;
-                    this.setState({ fiscalYear: selectedFiscalYear });
-                    this.updateChartData(selectedFiscalYear);
+                    const selectedValue = this.state.employee_table_uuid;
+                    if (selectedValue === this.state.department_table_uuid) {
+                      this.setState({ employee_table_uuid: selectedValue }, () => {
+                        this.updateChartData(selectedFiscalYear, null, selectedValue);
+                      });
+                    } else {
+                      this.setState({ employee_table_uuid: selectedValue }, () => {
+                        this.updateChartData(selectedFiscalYear, selectedValue, null);
+                      });
+                    }
                   }}
                 >
                   {this.state.fiscalYearDropdown.map((option) => (
@@ -345,31 +402,116 @@ class ViewComponent extends React.Component {
                   ))}
                 </Select>
               </Grid>
+              <Grid item md={4.1} sm={6}></Grid>
+              <Grid item xs={12} md={2.5} sm={6}>
+                <Select
+                  style={{ marginTop: ".5rem" }}
+                  fullWidth
+                  required
+                  id=""
+                  name=""
+                  value={this.state.bureaus_table_uuid || ""}
+                  onChange={(e) => {
+                    this.setState({ bureaus_table_uuid: e.target.value }, () => {
+                      this.handleDepartment(e.target.value);
+                    });
+                  }}
+                  disabled={role_code != "R01"}
+                >
+                  {this.state.bureausDropdown.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Grid>
+              <Grid item md={0.2} sm={6}></Grid>
+              <Grid item xs={12} md={2.5} sm={6}>
+                <Select
+                  style={{ marginTop: ".5rem" }}
+                  fullWidth
+                  required
+                  id=""
+                  name=""
+                  value={this.state.department_table_uuid || ""}
+                  onChange={(e) => {
+                    console.log("Selected value:", e.target.value);
+                    console.log("Dropdown options:", this.state.departmentDropdown);
+                    this.setState({ department_table_uuid: e.target.value }, () => {
+                      this.handleEmployee(e.target.value);
+                    });
+                  }}
+                  disabled={!this.state.bureaus_table_uuid || role_code != "R01"}
+                >
+                  {this.state.departmentDropdown.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Grid>
+              <Grid item md={0.2} sm={6}></Grid>
+              <Grid item xs={12} md={2.5} sm={6}>
+                <Select
+                  style={{ marginTop: ".5rem" }}
+                  fullWidth
+                  required
+                  id=""
+                  name=""
+                  value={this.state.employee_table_uuid || ""}
+                  onChange={(e) => {
+                    const selectedValue = e.target.value;
+                    const selectedFiscalYear = this.state.selectedFiscalYear;
+                    console.log('selectedValue', selectedValue)
+                    if (selectedValue === this.state.department_table_uuid) {
+                      this.setState({ employee_table_uuid: selectedValue }, () => {
+                        this.updateChartData(selectedFiscalYear, null, selectedValue);
+                      });
+                    } else {
+                      this.setState({ employee_table_uuid: selectedValue }, () => {
+                        this.updateChartData(selectedFiscalYear, selectedValue, null);
+                      });
+                    }
+                  }}
+                  disabled={!this.state.department_table_uuid && (role_code != "R01" || role_code != "R06")}
+                >
+                  {this.state.department_table_uuid && <MenuItem value={this.state.department_table_uuid}>ทั้งหมด</MenuItem>}
+                  {this.state.employeeDropdown.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Grid>
             </Grid>
-
+            <br />
             <Grid container spacing={1} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Grid item xs={7} md={2} sm={5} style={{ textAlign: "center", height: "100%" }}>
-                <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>สรุปการลารายปี</Typography>
-                {/* {this.state.chart_fiscal_year[0].datasets[0].data.some((value) => value === null) ? (
-                  <div>ไม่มีข้อมูลการลา</div>
-                ) : ( */}
-                <Chart type="doughnut" data={this.state.chart_fiscal_year[0]} options={this.state.options} />
-                {/* )} */}
-              </Grid>
-              <Grid item xs={12} md={1} sm={12}>
-                {/* <Divider layout="vertical" className="hidden md:flex sm:hidden" /> */}
-                <Divider layout="horizontal" className="block sm:flex lg:hidden md:hidden" align="center" />
-              </Grid>
-              <Grid item xs={12} md={9} sm={10} style={{ height: "100%", textAlign: "center" }}>
-                <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>
-                  สรุปการลารายเดือน
-                </Typography>
-                {window.innerWidth <= 600 || window.innerWidth <= 960 ? (
-                  <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="150%" />
-                ) : (
-                  <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="80%" />
-                )}
-              </Grid>
+              {this.state.chart_fiscal_year[0]?.datasets[0]?.data.every((value) => value === null) ? (
+                <div style={{ margin: "6rem" }}>ไม่มีข้อมูลการลา</div>
+              ) : (
+                <>
+                  <Grid item xs={7} md={2} sm={5} style={{ textAlign: "center", height: "100%" }}>
+                    <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>
+                      สรุปการลารายปี
+                    </Typography>
+                    <Chart type="doughnut" data={this.state.chart_fiscal_year[0]} options={this.state.options} />
+                  </Grid>
+                  <Grid item xs={12} md={1} sm={12}>
+                    {/* <Divider layout="vertical" className="hidden md:flex sm:hidden" /> */}
+                    <Divider layout="horizontal" className="block sm:flex lg:hidden md:hidden" align="center" />
+                  </Grid>
+                  <Grid item xs={12} md={9} sm={10} style={{ height: "100%", textAlign: "center" }}>
+                    <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", textAlign: "center" }}>
+                      สรุปการลารายเดือน
+                    </Typography>
+                    {window.innerWidth <= 600 || window.innerWidth <= 960 ? (
+                      <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="150%" />
+                    ) : (
+                      <Chart type="bar" data={this.state.chart_leave_month[0]} options={this.state.options_bar} height="80%" />
+                    )}
+                  </Grid>
+                </>
+              )}
             </Grid>
           </Card>
         </div>
@@ -419,29 +561,45 @@ class ViewComponent extends React.Component {
                           height: "100%",
                         }}
                       >
-                        <Typography style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", fontWeight: "bold", textAlign: "center" }}>
-                          จำนวนวันลาที่เหลือ
-                        </Typography>
+                        {this.state.selectedAll ? (
+                          <Typography style={{ margin: "4rem 0", fontSize: "16px", textAlign: "center" }}>
+                            เลือกพนักงานเพื่อดูจำนวนวันลาที่เหลือ
+                          </Typography>
+                        ) : (
+                          <>
+                            <Typography
+                              style={{ marginTop: "0.5rem", marginBottom: "1rem", fontSize: "16px", fontWeight: "bold", textAlign: "center" }}
+                            >
+                              จำนวนวันลาที่เหลือ
+                            </Typography>
 
-                        <Typography>
-                          ลาพักผ่อน{" "}
-                          {this.state.remainingVation >= 0
-                            ? this.state.remainingVation + " วัน"
-                            : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingVation) + " วัน"}
-                        </Typography>
-                        <Typography>
-                          ลากิจส่วนตัว{" "}
-                          {this.state.remainingPersonal >= 0
-                            ? this.state.remainingPersonal + " วัน"
-                            : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingPersonal) + " วัน"}
-                        </Typography>
-                        <Typography>
-                          ลาป่วย{" "}
-                          {this.state.remainingSick >= 0
-                            ? this.state.remainingSick + " วัน"
-                            : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingSick) + " วัน"}
-                        </Typography>
-                        <br />
+                            <Typography>
+                              ลาพักผ่อน{" "}
+                              {this.state.remainingVation >= 0
+                                ? this.state.remainingVation + " วัน"
+                                : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingVation)
+                                ? Math.abs(this.state.remainingVation)
+                                : "0" + " วัน"}
+                            </Typography>
+                            <Typography>
+                              ลากิจส่วนตัว{" "}
+                              {this.state.remainingPersonal >= 0
+                                ? this.state.remainingPersonal + " วัน"
+                                : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingPersonal)
+                                ? Math.abs(this.state.remainingPersonal)
+                                : "0" + " วัน"}
+                            </Typography>
+                            <Typography>
+                              ลาป่วย{" "}
+                              {this.state.remainingSick >= 0
+                                ? this.state.remainingSick + " วัน"
+                                : "0 วัน ลาเกินมา " + Math.abs(this.state.remainingSick)
+                                ? Math.abs(this.state.remainingSick)
+                                : "0" + " วัน"}
+                            </Typography>
+                            <br />
+                          </>
+                        )}
                       </CardContent>
                     </Card>
                   </Grid>

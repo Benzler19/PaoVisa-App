@@ -30,7 +30,6 @@ import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
 import DrawIcon from "@mui/icons-material/Draw";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import MuiAppBar from "@mui/material/AppBar";
-import CssBaseline from "@mui/material/CssBaseline";
 import MenuIcon from "@mui/icons-material/Menu";
 import SidebarMenu from "./Sidebar";
 import MiniDrawer from "./Drawer";
@@ -116,7 +115,11 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
   return (
     <>
       <Box sx={{ display: "flex" }}>
-        <AppBar position="static" style={{ backgroundColor: "#FB7CA9" }}>
+        <AppBar
+          position="static"
+          sx={{ height: "3rem", flexDirection: "row", justifyContent: "center", alignItems: "center" }}
+          style={{ backgroundColor: "#FB7CA9" }}
+        >
           <Container maxWidth="xl">
             <Toolbar disableGutters>
               <Toolbar>
@@ -133,16 +136,21 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                   <MenuIcon />
                 </IconButton>
               </Toolbar>
+              {/* <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }}>
+                MUI
+              </Typography> */}
               {/* <AdbIcon sx={{ display: { xs: "none", md: "flex" }, mr: 1 }} /> */}
               <Card
                 sx={{
                   display: { xs: "none", md: "flex" },
-                  fontFamily: "monospace",
+                  // fontFamily: "monospace",
                   fontWeight: 700,
                   // letterSpacing: ".3rem",
-                  color: "#212121",
+                  padding: "0 30px 0 30px",
+                  color: "#FFFFFF",
                   textDecoration: "none",
-                  height: "5rem",
+                  width: "auto",
+                  height: "2.6rem",
                   borderRadius: "40px",
                   flexDirection: "row",
                   alignItems: "center", // Center items horizontally
@@ -151,47 +159,37 @@ const ResponsiveAppBar = ({ PERMISSIONS, USER }) => {
                 component={Link}
                 to={"/"}
               >
-                <CardContent >
-                  <Avatar alt="logo" src={icon_ta} sx={{ width: 56, height: 56 }} />
-                </CardContent>
-                <CardContent>
-                  <Typography
+                <Avatar alt="logo" src={icon_ta} sx={{ width: 40, height: 40 }} />
+
+                <div
+                  style={{
+                    marginLeft: "1rem",
+                    color: "#FB7CA9",
+                    textAlign: "center",
+                    fontSize: "1.9vh",
+                  }}
+                >
+                  องค์การบริหารส่วนจังหวัดนครราชสีมา
+                </div>
+                {/* <Typography
                     style={{
+                      marginLeft: "1rem",
                       color: "#FB7CA9",
-                      textAlign: "center",
-                      fontSize: "2.5vh",
+                      // textAlign: "center",
+                      fontSize: "1.9vh",
                     }}
                   >
                     องค์การบริหารส่วนจังหวัดนครราชสีมา
-                  </Typography>
-                </CardContent>
+                  </Typography> */}
+              
               </Card>
 
               {/* <SidebarMenu anchorElNav={anchorElNav} handleCloseNavMenu={handleCloseNavMenu} handleOpenNavMenu={handleOpenNavMenu} /> */}
-              {/* <AdbIcon sx={{ display: { xs: "flex", md: "none" }, mr: 1 }} />
-          <Typography
-            variant="h5"
-            noWrap
-            component="a"
-            href=""
-            sx={{
-              mr: 2,
-              display: { xs: "flex", md: "none" },
-              flexGrow: 1,
-              fontFamily: "monospace",
-              fontWeight: 700,
-              letterSpacing: ".3rem",
-              color: "inherit",
-              textDecoration: "none",
-            }}
-          >
-            LOGO
-          </Typography> */}
 
               <Box sx={{ display: "flex", flexGrow: 0, ml: "auto" }}>
                 {/* <Tooltip title="Open settings"> */}
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Avatar sx={{ width: 50, height: 50 }} src={base64StringFirst} />
+                  <Avatar sx={{ width: 40, height: 40 }} src={base64StringFirst} />
                   <ArrowDropDownIcon />
                 </IconButton>
                 {/* </Tooltip> */}
