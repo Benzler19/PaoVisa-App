@@ -134,7 +134,7 @@ class ExportReport extends React.Component {
     let attachment = await attachment_model.getAttachmentBySignature(uuid);
     const contactData = contact.error ? "" : contact;
     const latestLeaveData = latestLeave.error ? "" : latestLeave;
-    console.log("leave", leave);
+   
     this.setState(
       {
         loading: false,
@@ -166,7 +166,6 @@ class ExportReport extends React.Component {
   };
 
   exportPDF = async () => {
-    console.log("president_approve", this.state.leaveData.president_approve === false ? "checkbox" : "unchecked");
     if (this.state.employeeData && this.state.leaveData) {
       var docDefinition = {
         pageSize: "A4",

@@ -40,6 +40,7 @@ import {
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 import dateFormat from "../../utils/date-format";
+import { ConfirmPasswordDialog } from "../../component/customComponent";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
@@ -68,6 +69,7 @@ class Detail extends React.Component {
       district: [],
       province: [],
       zip_code: [],
+      isConfirmDialogOpen: false,
     };
   }
 
@@ -158,12 +160,7 @@ class Detail extends React.Component {
         year: `${fiscalYear}`,
         startdate: startdate,
       });
-      const {
-        startdate: latest_startdate,
-        enddate: latest_enddate,
-        leave_type: latest_leavetype,
-        day_diff: latest_daydiff,
-      } = latestLeave;
+      const { startdate: latest_startdate, enddate: latest_enddate, leave_type: latest_leavetype, day_diff: latest_daydiff } = latestLeave;
       let assignment = await assignment_model.getAssignmentTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -349,24 +346,13 @@ class Detail extends React.Component {
     } catch (error) {}
   };
 
-  _onSubmit = (e) => {
-    e.preventDefault();
+  _onSubmitSuccess = async (e) => {
     const { history } = this.props;
     let president_approve;
-
     if (this.state.presidentSelected === "approve") {
       president_approve = true;
     } else if (this.state.presidentSelected === "disapproval") {
       president_approve = false;
-    }
-
-    if (this.state.president_reason == null || !this.state.presidentSelected) {
-      Swal.fire({
-        title: "เกิดข้อผิดพลาด!",
-        text: "กรุณาลงความเห็น",
-        icon: "warning",
-      });
-      return;
     }
     const LeaveObject = {
       leave_table_uuid: this.state.leave_table_uuid,
@@ -392,53 +378,67 @@ class Detail extends React.Component {
       president_approve: president_approve,
       contact_table_uuid: this.state.contact_table_uuid,
     };
+    try {
+      const res = await leave_model.editLeaveTable(LeaveObject);
+      if (!res.error) {
+        Swal.fire({
+          title: "ลงความเห็นเสร็จสิ้น !",
+          text: "",
+          icon: "success",
+          showConfirmButton: false,
+          timer: 1500,
+        }).then(() => {
+          history.push("/w-president");
+        });
+      } else {
+        this.setState({ loading: false }, () => {
+          Swal.fire({
+            title: "เกิดข้อผิดพลาด !",
+            text: "ไม่สามารถดำเนินการได้ !",
+            icon: "error",
+          });
+        });
+      }
+    } catch (error) {
+      this.setState({ loading: false }, () => {
+        Swal.fire({
+          title: "เกิดข้อผิดพลาด !",
+          text: "ไม่สามารถดำเนินการได้ !",
+          icon: "error",
+        });
+      });
+    }
+  };
+
+  _onSubmit = async (e) => {
+    if (!this.state.president_reason || !this.state.presidentSelected) {
+      Swal.fire({
+        title: "เกิดข้อผิดพลาด!",
+        text: "กรุณาลงความเห็น",
+        icon: "warning",
+      });
+      return;
+    }
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันลงความเห็น",
       icon: "warning",
       showCancelButton: true,
-    }).then(
-      ({ value }) =>
-        value &&
-        this.setState({ loading: true }, async () => {
-          try {
-            const promise1 = leave_model.editLeaveTable(LeaveObject);
-            const [res1] = await Promise.all([promise1]);
-            //   const { code, error_message, message } = res
-            if (res1) {
-              Swal.fire({
-                title: "ลงความเห็นเสร็จสิ้น !",
-                text: "",
-                icon: "success",
-                showConfirmButton: false,
-                timer: 1500,
-              }).then(() => {
-                history.push("/w-president");
-              });
-            } else {
-              this.setState({ loading: false }, () => {
-                Swal.fire({
-                  title: "เกิดข้อผิดพลาด !",
-                  text: "ไม่สามารถดำเนินการได้ !",
-                  icon: "error",
-                });
-              });
-            }
-          } catch (error) {
-            this.setState({ loading: false }, () => {
-              Swal.fire({
-                title: "เกิดข้อผิดพลาด !",
-                text: "ไม่สามารถดำเนินการได้ !",
-                icon: "error",
-              });
-            });
-          }
-        })
-    );
+    }).then(({ value }) => {
+      if (value) {
+        this.setState({ isConfirmDialogOpen: true, loading: true });
+      }
+    });
+  };
+
+  handleCloseConfirmDialog = () => {
+    this.setState({
+      isConfirmDialogOpen: false,
+    });
   };
 
   render() {
-    const { page, rowsPerPage } = this.state;
+    const { isConfirmDialogOpen } = this.state;
     return (
       <div
         className="site-layout"
@@ -658,50 +658,32 @@ class Detail extends React.Component {
                   </Grid>
                   <Grid item md={12} sm={6} xs={12}>
                     <label style={{ textAlign: "left" }}>
-                    ครั้งสุดท้ายข้าพเจ้าได้{" "}
+                      ครั้งสุดท้ายข้าพเจ้าได้{" "}
                       {this.state.latest_leavetype === "ลาพักผ่อน" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาพักผ่อน{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลาพักผ่อน{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาพักผ่อน{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลาพักผ่อน{" "}
                         </>
                       )}
                       {this.state.latest_leavetype === "ลากิจส่วนตัว" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลากิจส่วนตัว{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลากิจส่วนตัว{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลากิจส่วนตัว{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลากิจส่วนตัว{" "}
                         </>
                       )}
                       {this.state.latest_leavetype === "ลาป่วย" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาป่วย{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลาป่วย{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาป่วย{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลาป่วย{" "}
                         </>
                       )}
                     </label>
@@ -1315,6 +1297,9 @@ class Detail extends React.Component {
               </Card>
             </Box>
           </Paper>
+          {isConfirmDialogOpen && (
+            <ConfirmPasswordDialog open={true} onClose={this.handleCloseConfirmDialog} onSubmitSuccess={this._onSubmitSuccess} />
+          )}
         </div>
       </div>
     );

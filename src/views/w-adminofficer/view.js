@@ -90,7 +90,6 @@ class StickyHeadTable extends React.Component {
       let statusforadminofficer = await leave_model.getLeaveTableListWaitFromAdminofficer({
         primaryKey: employee.department_table_uuid,
       });
-      // console.log('department_table_uuid', department_table_uuid)
       this.setState({
         statusforadminofficer,
       });
@@ -219,7 +218,7 @@ class StickyHeadTable extends React.Component {
                       <TableCell align="center">{row.leave_type}</TableCell>
                       <TableCell align="center">{row.status_name}</TableCell>
                       <TableCell align="center">
-                        {row.status_name === "หัวหน้าฝ่ายอนุมัติ" ? (
+                        {row.status_name === "รอเจ้าหน้าธุรการที่ตรวจสอบ" ? (
                           <>
                             <IconButton
                               aria-label="edit"

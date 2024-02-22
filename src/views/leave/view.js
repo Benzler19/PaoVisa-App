@@ -39,7 +39,6 @@ function createData(name, code, population, size) {
   const density = population / size;
   return { name, code, population, size, density };
 }
-
 class StickyHeadTable extends React.Component {
   constructor(props) {
     super(props);
