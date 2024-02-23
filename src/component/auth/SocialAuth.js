@@ -79,7 +79,7 @@ const SocialAuth = () => {
   return (
     <>
       <Stack direction="row" spacing={2}>
-        <IconButton
+        {/* <IconButton
           sx={{
             border: "2px solid #ccc",
             borderRadius: "5px",
@@ -105,7 +105,7 @@ const SocialAuth = () => {
             width={22}
             height={22}
           />
-        </IconButton>
+        </IconButton> */}
 
         {/* <AuthConsumer>
           {({ _handleLoginLine }) => (
