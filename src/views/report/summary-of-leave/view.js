@@ -1,5 +1,19 @@
 import React from "react";
-import { Card, Button, Select, Typography, Grid, MenuItem, CardContent, Autocomplete, TextField, OutlinedInput, InputLabel } from "@mui/material";
+import {
+  Card,
+  Button,
+  Select,
+  Typography,
+  Grid,
+  MenuItem,
+  CardContent,
+  Autocomplete,
+  TextField,
+  OutlinedInput,
+  InputLabel,
+  FormControl,
+  Box,
+} from "@mui/material";
 import { Divider } from "primereact";
 import { Chart } from "primereact/chart";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -23,9 +37,11 @@ class ViewComponent extends React.Component {
       departmentDropdown: [],
       employeeDropdown: [],
       fiscalYear: "",
-      employee_table_uuid: "",
+      employee_table_uuid: null,
       bureaus_table_uuid: "",
       department_table_uuid: "",
+      selectedValue: "",
+      // employee_table_uuid: null,
       options: {
         responsive: true,
         cutout: "60%",
@@ -373,66 +389,66 @@ class ViewComponent extends React.Component {
               </Grid>
               <Grid item xs={8} md={10} sm={9}></Grid>
               <Grid item xs={4} md={2} sm={3}>
-                <Select
-                  style={{ marginTop: ".5rem" }}
-                  fullWidth
-                  required
-                  id=""
-                  name=""
-                  value={this.state.fiscalYear || ""}
-                  onChange={(e) => {
-                    const selectedFiscalYear = e.target.value;
-                    const selectedValue = this.state.employee_table_uuid;
-                    if (selectedValue === this.state.department_table_uuid) {
-                      this.setState({ employee_table_uuid: selectedValue, fiscalYear: selectedFiscalYear }, () => {
-                        this.updateChartData(selectedFiscalYear, null, selectedValue);
-                      });
-                    } else {
-                      this.setState({ employee_table_uuid: selectedValue, fiscalYear: selectedFiscalYear }, () => {
-                        this.updateChartData(selectedFiscalYear, selectedValue, null);
-                      });
-                    }
-                  }}
-                  // renderInput={(params) => (
-                  //   <TextField
-                  //     {...params}
-                  //     label="ปีงบประมาณ"
-                  //     inputProps={{
-                  //       name: 'fiscalYear',
-                  //       id: 'fiscal-year-label',
-                  //     }}
-                  //   />
-                  // )}
-                >
-                  {this.state.fiscalYearDropdown.map((option) => (
-                    <MenuItem key={option.label} value={option.label}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
+                <FormControl fullWidth>
+                  <InputLabel id="select-label" sx={{ marginTop: '.5rem' }}>ปีงบประมาณ</InputLabel>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    labelId="select-label"
+                    id="select"
+                    label="ปีงบประมาณ"
+                    value={this.state.fiscalYear || ""}
+                    onChange={(e) => {
+                      const selectedFiscalYear = e.target.value;
+                      const selectedValue = this.state.employee_table_uuid;
+                      if (selectedValue === this.state.department_table_uuid) {
+                        this.setState({ employee_table_uuid: selectedValue, fiscalYear: selectedFiscalYear }, () => {
+                          this.updateChartData(selectedFiscalYear, null, selectedValue);
+                        });
+                      } else {
+                        this.setState({ employee_table_uuid: selectedValue, fiscalYear: selectedFiscalYear }, () => {
+                          this.updateChartData(selectedFiscalYear, selectedValue, null);
+                        });
+                      }
+                    }}
+                  >
+                    {this.state.fiscalYearDropdown.map((option) => (
+                      <MenuItem key={option.label} value={option.label}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
               <Grid item md={4.1} sm={6}></Grid>
               <Grid item xs={12} md={2.5} sm={6}>
-                <Select
-                  style={{ marginTop: ".5rem" }}
-                  fullWidth
-                  required
-                  id=""
-                  name=""
-                  value={this.state.bureaus_table_uuid || ""}
-                  onChange={(e) => {
-                    this.setState({ bureaus_table_uuid: e.target.value }, () => {
-                      this.handleDepartment(e.target.value);
-                    });
-                  }}
-                  disabled={role_code != "R01"}
-                >
-                  {this.state.bureausDropdown.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
+                <FormControl fullWidth>
+                  <InputLabel id="select-label" sx={{ marginTop: '.5rem' }}>สังกัด/กอง</InputLabel>
+                  <Select
+                    style={{ marginTop: ".5rem" }}
+                    fullWidth
+                    required
+                    labelId="select-label"
+                    id="select"
+                    label="สังกัด/กอง"
+                    value={this.state.bureaus_table_uuid || ""}
+                    onChange={(e) => {
+                      const selectedFiscalYear = this.state.selectedFiscalYear;
+                      this.setState({ bureaus_table_uuid: e.target.value }, () => {
+                        this.handleDepartment(e.target.value);
+                        this.updateChartData(selectedFiscalYear, null, null);
+                      });
+                    }}
+                    disabled={role_code != "R01"}
+                  >
+                    {this.state.bureausDropdown.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
               <Grid item md={0.2} sm={6}></Grid>
               <Grid item xs={12} md={2.5} sm={6}>
@@ -448,12 +464,15 @@ class ViewComponent extends React.Component {
                       : null
                   }
                   onChange={(e, newValue) => {
+                    const selectedFiscalYear = this.state.selectedFiscalYear;
                     this.setState({ department_table_uuid: newValue?.value || null }, () => {
                       this.handleEmployee(newValue?.value);
+                      // this.updateChartData(selectedFiscalYear, null, null);
                     });
                   }}
                   options={this.state.departmentDropdown}
                   getOptionLabel={(option) => option.label || ""}
+                  isOptionEqualToValue={(option, value) => option.value === value.value}
                   renderInput={(params) => <TextField {...params} label="ฝ่าย" />}
                   disabled={!this.state.bureaus_table_uuid || role_code !== "R01"}
                 />
@@ -467,30 +486,25 @@ class ViewComponent extends React.Component {
                   id=""
                   name=""
                   value={
-                    this.state.employee_table_uuid
+                    this.state.employee_table_uuid !== this.state.department_table_uuid
                       ? this.state.employeeDropdown.find((option) => option.value === this.state.employee_table_uuid) || null
-                      : null
+                      : this.state.department_table_uuid
+                        ? { label: "ทั้งหมด", value: this.state.department_table_uuid }
+                        : null
                   }
                   onChange={(e, newValue) => {
                     const selectedValue = newValue ? newValue.value : null;
                     const selectedFiscalYear = this.state.selectedFiscalYear;
 
                     if (selectedValue === this.state.department_table_uuid) {
-                      this.setState({ employee_table_uuid: selectedValue }, () => {
-                        this.updateChartData(selectedFiscalYear, null, selectedValue);
-                      });
+                      this.setState({ employee_table_uuid: selectedValue }, () => this.updateChartData(selectedFiscalYear, null, selectedValue));
                     } else {
-                      this.setState({ employee_table_uuid: selectedValue }, () => {
-                        this.updateChartData(selectedFiscalYear, selectedValue, null);
-                      });
+                      this.setState({ employee_table_uuid: selectedValue }, () => this.updateChartData(selectedFiscalYear, selectedValue, null));
                     }
                   }}
-                  options={
-                    this.state.department_table_uuid
-                      ? [{ label: "ทั้งหมด", value: this.state.department_table_uuid }, ...this.state.employeeDropdown]
-                      : this.state.employeeDropdown
-                  }
+                  options={[{ label: "ทั้งหมด", value: this.state.department_table_uuid }, ...this.state.employeeDropdown]}
                   getOptionLabel={(option) => option.label || ""}
+                  isOptionEqualToValue={(option, value) => option.value === value.value}
                   renderInput={(params) => <TextField {...params} label="พนักงาน" />}
                   disabled={!this.state.department_table_uuid && (role_code != "R01" || role_code != "R06")}
                 />
