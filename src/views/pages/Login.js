@@ -178,13 +178,16 @@ const Login = () => {
                     </Grid>
                     <Grid item md={12} sm={12} xs={12}>
                       <div className="flex align-items-center justify-content-end mb-5 gap-5">
-                        <a
+                        {/* <a
                           href="/register"
                           className="font-medium no-underline ml-2 text-right cursor-pointer mt-2"
                           style={{ color: "var(--primary-color)" }}
                         >
                           สมัครสมาชิก
-                        </a>
+                        </a> */}
+                        <Typography className="font-medium no-underline ml-2 text-right cursor-pointer mt-2">
+                        <Link to="/register" style={{ color: '#EE3A8C', textDecoration: 'none' }}>สมัครสมาชิก</Link>
+                      </Typography>
                       </div>
                       {/* <div className="flex align-items-center justify-content-end mb-2 gap-2">
                           <Button
@@ -205,6 +208,7 @@ const Login = () => {
                           color="primary"
                           // loading={loading}
                           // onClick={load}
+                          style={{ background: "linear-gradient(45deg, #ff0844, #ffb199)", border: "none" }}
                         />
                       </div>
 

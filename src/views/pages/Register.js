@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { Link } from "react-router-dom";
 import icon_ta from "../../assets/image/abg.png";
 import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
@@ -10,6 +11,17 @@ import SocialAuth from "../../component/auth/SocialAuth";
 import { AuthenModel } from "../../models";
 
 const authen_model = new AuthenModel();
+
+const GradientBackground = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-width: 100vw;
+  overflow: hidden;
+  background: linear-gradient(45deg, #ff4081, #f5f4f2);
+  // background: linear-gradient(45deg, #F47B7B, #FFFFFF);
+`;
 
 const Register = () => {
   // const RootStyle = styled("div")({
@@ -46,16 +58,6 @@ const Register = () => {
     },
   };
   const isMdScreenSize = useMediaQuery("(min-width: 768px)");
-  const GradientBackground = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    min-width: 100vw;
-    overflow: hidden;
-    background: linear-gradient(45deg, #ff4081, #f5f4f2);
-    // background: linear-gradient(45deg, #F47B7B, #FFFFFF);
-  `;
 
   class Register extends Component {
     state = {
@@ -82,7 +84,6 @@ const Register = () => {
         user_name: this.state.user_name,
         user_password: this.state.user_password1,
       };
-      console.log(RegisterObject);
       if (user_password1 !== user_password2) {
         Swal.fire({
           title: "ไม่สามารถสมัครสมาชิกได้!",
@@ -175,30 +176,30 @@ const Register = () => {
                     }}
                   >
                     <form onSubmit={this._onSubmit}>
-                    <Grid item md={12} sm={12} xs={12}>
-                      <Typography>ชื่อผู้ใช้งาน</Typography>
-                      <InputText
-                        type="text"
-                        className="w-full h-3rem md:w-full mb-3"
-                        value={this.state.user_name}
-                        onChange={(e) => this.setState({ user_name: e.target.value })}
-                        required
-                      />
-                    </Grid>
-                    <Grid item md={12} sm={12} xs={12}>
-                      <Typography>รหัสผ่าน</Typography>
-                      <Password
-                          className="w-full mb-5"
+                      <Grid item md={12} sm={12} xs={12}>
+                        <Typography>ชื่อผู้ใช้งาน</Typography>
+                        <InputText
+                          type="text"
+                          className="w-full h-3rem md:w-full mb-3"
+                          value={this.state.user_name}
+                          onChange={(e) => this.setState({ user_name: e.target.value })}
+                          required
+                        />
+                      </Grid>
+                      <Grid item md={12} sm={12} xs={12}>
+                        <Typography>รหัสผ่าน</Typography>
+                        <Password
+                          className="w-full mb-3"
                           inputClassName="w-full md:w-30rem"
                           feedback={false}
                           value={this.state.user_password1}
                           onChange={(e) => this.setState({ user_password1: e.target.value })}
                           toggleMask
                         ></Password>
-                    </Grid>
-                    <Grid item md={12} sm={12} xs={12}>
-                      <Typography>ยืนยันรหัสผ่าน</Typography>
-                      <Password
+                      </Grid>
+                      <Grid item md={12} sm={12} xs={12}>
+                        <Typography>ยืนยันรหัสผ่าน</Typography>
+                        <Password
                           className="w-full mb-5"
                           inputClassName="w-full md:w-30rem"
                           feedback={false}
@@ -206,22 +207,31 @@ const Register = () => {
                           onChange={(e) => this.setState({ user_password2: e.target.value })}
                           toggleMask
                         ></Password>
-
-                    </Grid>
-                    <LayoutButton>
-                      <div>
-                        <Button
-                          className="w-full md:w-full"
-                          type="submit"
-                          label="สมัครสมาชิก"
-                          // icon="pi pi-user"
-                          color="primary"
-                          // loading={loading}
-                          // onClick={load}
-                        />
-                      </div>
+                      </Grid>
+                      <LayoutButton>
+                        <div>
+                          <Button
+                            className="w-full md:w-full"
+                            type="submit"
+                            label="สมัครสมาชิก"
+                            // icon="pi pi-user"
+                            // color="primary"
+                            // loading={loading}
+                            // onClick={load}
+                            style={{ background: "linear-gradient(45deg, #ff0844, #ffb199)", border: "none" }}
+                          />
+                        </div>
                       </LayoutButton>
                     </form>
+
+                    <Divider sx={{ my: 3 }} className="w-full md:w-full">
+                      <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                        หากมีบัญชีผู้ใช้แล้ว คุณสามารถ{" "}
+                        <Link to="/Login" style={{ color: "#EE3A8C", textDecoration: "none" }}>
+                          เข้าสู่ระบบ
+                        </Link>
+                      </Typography>
+                    </Divider>
                   </CardContent>
                 </Grid>
               </Grid>
@@ -332,7 +342,7 @@ export const LayoutButton = styled.div`
   align-items: center;
   height: 100%;
   width: 100%;
-  margin-left: 1rem;
+  // margin-left: 1rem;
 `;
 
 export const Button1 = styled.button`
