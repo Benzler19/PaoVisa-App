@@ -1,10 +1,11 @@
 import React from "react";
 import { Button } from "@mui/material";
-import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts";
+import pdfMake from '../../assets/pdfmake/build/pdfmake';
+import pdfFonts from '../../assets/pdfmake/build/vfs_fonts';
 import bg from "../../assets/image/white-bg.png";
 import unchecked from "../../assets/image/unchecked.png";
 import checkbox from "../../assets/image/checkbox.png";
+
 import { EmployeeModel, LeaveModel, AttachmentModel, ContactModel } from "../../models";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
@@ -12,6 +13,7 @@ const contact_model = new ContactModel();
 const attachment_model = new AttachmentModel();
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
+
 pdfMake.fonts = {
   Roboto: {
     normal: "Roboto-Regular.ttf",
@@ -25,14 +27,15 @@ pdfMake.fonts = {
     italics: "THSarabunNew-Italic.ttf",
     bolditalics: "THSarabunNew-BoldItalic.ttf",
   },
-  Fontello: {
-    normal: "fontello.ttf",
-    bold: "fontello.ttf",
-    italics: "fontello.ttf",
-    bolditalics: "fontello.ttf",
-  },
+  // THSarabunNew: {
+  //   normal: "THSarabunNew.ttf",
+  //   bold: "THSarabunNew-Bold.ttf",
+  //   italics: "THSarabunNew-Italic.ttf",
+  //   bolditalics: "THSarabunNew-BoldItalic.ttf",
+  // },
 };
 
+// pdfMake.vfs = pdfFonts.pdfMake.vfs;
 class ExportReport extends React.Component {
   constructor(props) {
     super(props);
@@ -134,7 +137,7 @@ class ExportReport extends React.Component {
     let attachment = await attachment_model.getAttachmentBySignature(uuid);
     const contactData = contact.error ? "" : contact;
     const latestLeaveData = latestLeave.error ? "" : latestLeave;
-   
+
     this.setState(
       {
         loading: false,
