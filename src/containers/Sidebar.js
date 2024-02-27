@@ -25,7 +25,6 @@ import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import { Link } from "react-router-dom";
 
 const SidebarMenu = ({
-  pages,
   anchorElNav,
   handleCloseNavMenu,
   handleOpenNavMenu,
@@ -40,7 +39,7 @@ const SidebarMenu = ({
 
   return (
     <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
-      <IconButton
+      {/* <IconButton
         size="large"
         aria-label="account of current user"
         aria-controls="menu-appbar"
@@ -49,7 +48,7 @@ const SidebarMenu = ({
         color="inherit"
       >
         <MenuIcon />
-      </IconButton>
+      </IconButton> */}
       <Drawer
         PaperProps={{ style: { width: 240 } }}
         anchor="left"
@@ -225,7 +224,7 @@ const SidebarMenu = ({
             </>
           )}
           <Divider />
-          {role_code === "R01" && (
+          {/* {role_code === "R01" && (
             <>
               <Divider />
               <ListItem disablePadding>
@@ -241,7 +240,7 @@ const SidebarMenu = ({
                 </ListItemButton>
               </ListItem>
             </>
-          )}
+          )} */}
         </List>
       </Drawer>
     </Box>

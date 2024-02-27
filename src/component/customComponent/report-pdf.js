@@ -1,10 +1,11 @@
 import React from "react";
 import { Button } from "@mui/material";
-import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts";
+import pdfMake from '../../assets/pdfmake/build/pdfmake';
+import pdfFonts from '../../assets/pdfmake/build/vfs_fonts';
 import bg from "../../assets/image/white-bg.png";
 import unchecked from "../../assets/image/unchecked.png";
 import checkbox from "../../assets/image/checkbox.png";
+
 import { EmployeeModel, LeaveModel, AttachmentModel, ContactModel } from "../../models";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
@@ -12,6 +13,7 @@ const contact_model = new ContactModel();
 const attachment_model = new AttachmentModel();
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
+
 pdfMake.fonts = {
   Roboto: {
     normal: "Roboto-Regular.ttf",
@@ -25,14 +27,15 @@ pdfMake.fonts = {
     italics: "THSarabunNew-Italic.ttf",
     bolditalics: "THSarabunNew-BoldItalic.ttf",
   },
-  Fontello: {
-    normal: "fontello.ttf",
-    bold: "fontello.ttf",
-    italics: "fontello.ttf",
-    bolditalics: "fontello.ttf",
-  },
+  // THSarabunNew: {
+  //   normal: "THSarabunNew.ttf",
+  //   bold: "THSarabunNew-Bold.ttf",
+  //   italics: "THSarabunNew-Italic.ttf",
+  //   bolditalics: "THSarabunNew-BoldItalic.ttf",
+  // },
 };
 
+// pdfMake.vfs = pdfFonts.pdfMake.vfs;
 class ExportReport extends React.Component {
   constructor(props) {
     super(props);
@@ -134,7 +137,7 @@ class ExportReport extends React.Component {
     let attachment = await attachment_model.getAttachmentBySignature(uuid);
     const contactData = contact.error ? "" : contact;
     const latestLeaveData = latestLeave.error ? "" : latestLeave;
-    console.log("leave", leave);
+
     this.setState(
       {
         loading: false,
@@ -166,7 +169,6 @@ class ExportReport extends React.Component {
   };
 
   exportPDF = async () => {
-    console.log("president_approve", this.state.leaveData.president_approve === false ? "checkbox" : "unchecked");
     if (this.state.employeeData && this.state.leaveData) {
       var docDefinition = {
         pageSize: "A4",
@@ -248,18 +250,18 @@ class ExportReport extends React.Component {
             image: `${this.state.leaveData.lead_approve && this.state.leaveData.lead_approve === true ? checkbox : unchecked}`,
             width: 20,
             height: 20,
-            margin: [330, 0, 0, 0],
+            margin: [300, 0, 0, 0],
           },
-          { text: `อนุญาต`, margin: [355, -19.8, 0, 0] },
+          { text: `เห็นควรอนุญาต`, margin: [325, -19.8, 0, 0] },
           {
             image: `${this.state.leaveData.lead_approve === false ? checkbox : unchecked}`,
             width: 20,
             height: 20,
             margin: [400, -19.8, 0, 0],
           },
-          { text: `ไม่อนุญาต`, margin: [425, -19.8, 0, 0] },
+          { text: `ไม่เห็นควรอนุญาต`, margin: [425, -19.8, 0, 0] },
           { text: `................................................................`, margin: [315, 0, 0, 0] },
-          { text: `${this.state.leaveData.lead_reason ? this.state.leaveData.lead_reason : " "}`, margin: [390, -23, 0, 0] },
+          { text: `${this.state.leaveData.lead_reason ? this.state.leaveData.lead_reason : " "}`, margin: [345, -23, 0, 0] },
           { text: `................................................................`, margin: [315, 0, 0, 0] },
           { text: `(ลงชื่อ) ........................................................`, margin: [310, 15, 0, 0] },
           {
@@ -401,16 +403,16 @@ class ExportReport extends React.Component {
             image: `${this.state.leaveData.director_approve && this.state.leaveData.director_approve == true ? checkbox : unchecked}`,
             width: 20,
             height: 20,
-            margin: [35, 0, 0, 0],
+            margin: [5, 0, 0, 0],
           },
-          { text: `อนุญาต`, margin: [60, -19.8, 0, 0] },
+          { text: `เห็นควรอนุญาต`, margin: [30, -19.8, 0, 0] },
           {
             image: `${this.state.leaveData.director_approve == false ? checkbox : unchecked}`,
             width: 20,
             height: 20,
             margin: [105, -19.8, 0, 0],
           },
-          { text: `ไม่อนุญาต`, margin: [130, -19.8, 0, 0] },
+          { text: `ไม่เห็นควรอนุญาต`, margin: [130, -19.8, 0, 0] },
           { text: `................................................................`, margin: [20, 0, 0, 0] },
           { text: `${this.state.leaveData.director_reason ? this.state.leaveData.director_reason : " "}`, margin: [50, -23, 0, 0] },
           { text: `................................................................`, margin: [20, 0, 0, 0] },

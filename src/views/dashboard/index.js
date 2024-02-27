@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, Grid, Typography, Avatar, CardMedia, Button, Paper } from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import { EmployeeModel, LeaveModel, AttachmentModel, ContactModel, AddressModel } from "../../models";
-import banner from "../../assets/image/abcd.png";
+import banner from "../../assets/image/banner.png";
 import dateFormat from "../../utils/date-format";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
@@ -66,7 +66,7 @@ const Dashboard = () => {
           style={{
             marginTop: "1rem",
             width: "100%",
-            height: "15rem",
+            height: "100%",
           }}
           src={banner}
           alt="PAO"
@@ -147,7 +147,7 @@ const Dashboard = () => {
                     <CardMedia
                       style={{ backgroundColor: "#50CCC4", height: "13vh", display: "flex", alignItems: "center", justifyContent: "center" }}
                     >
-                      <Typography style={{ fontSize: "20px", color: "white", textAlign: "center" }}>จำนวนวันที่ลาทั้งหมดของเดือนนี้</Typography>
+                      <Typography style={{ fontSize: "2.5vh", color: "white", textAlign: "center" }}>จำนวนวันที่ลาทั้งหมดของเดือนนี้</Typography>
                     </CardMedia>
                     <CardContent
                       style={{
@@ -157,7 +157,7 @@ const Dashboard = () => {
                         justifyContent: "center",
                       }}
                     >
-                      <Typography style={{ fontSize: "20px", fontWeight: "bold", marginTop: "0.5rem", color: "rgb(248, 124, 168)" }}>
+                      <Typography style={{ fontSize: "3vh", fontWeight: "bold", marginTop: "0.5rem", color: "rgb(248, 124, 168)" }}>
                         {totalLeave.totalLeaveOfMonth ? totalLeave.totalLeaveOfMonth : 0} วัน
                       </Typography>
                     </CardContent>
@@ -168,7 +168,7 @@ const Dashboard = () => {
                     <CardMedia
                       style={{ backgroundColor: "#EDF114", height: "13vh", display: "flex", alignItems: "center", justifyContent: "center" }}
                     >
-                      <Typography style={{ fontSize: "20px", color: "white", textAlign: "center" }}>จำนวนวันที่ลาพักผ่อนของเดือนนี้</Typography>
+                      <Typography style={{ fontSize: "2.5vh", color: "white", textAlign: "center" }}>จำนวนวันที่ลาพักผ่อนของเดือนนี้</Typography>
                     </CardMedia>
                     <CardContent
                       style={{
@@ -178,7 +178,7 @@ const Dashboard = () => {
                         justifyContent: "center",
                       }}
                     >
-                      <Typography style={{ fontSize: "20px", fontWeight: "bold", marginTop: "0.5rem", color: "rgb(248, 124, 168)" }}>
+                      <Typography style={{ fontSize: "3vh", fontWeight: "bold", marginTop: "0.5rem", color: "rgb(248, 124, 168)" }}>
                         {totalLeave.totalVationLeave ? totalLeave.totalVationLeave : 0} วัน
                       </Typography>
                     </CardContent>
@@ -189,7 +189,7 @@ const Dashboard = () => {
                     <CardMedia
                       style={{ backgroundColor: "#F8767D", height: "13vh", display: "flex", alignItems: "center", justifyContent: "center" }}
                     >
-                      <Typography style={{ fontSize: "20px", color: "white", textAlign: "center" }}>จำนวนวันที่ลากิจส่วนตัวของเดือนนี้</Typography>
+                      <Typography style={{ fontSize: "2.5vh", color: "white", textAlign: "center" }}>จำนวนวันที่ลากิจส่วนตัวของเดือนนี้</Typography>
                     </CardMedia>
                     <CardContent
                       style={{
@@ -199,7 +199,7 @@ const Dashboard = () => {
                         justifyContent: "center",
                       }}
                     >
-                      <Typography style={{ fontSize: "20px", fontWeight: "bold", marginTop: "0.5rem", color: "rgb(248, 124, 168)" }}>
+                      <Typography style={{ fontSize: "3vh", fontWeight: "bold", marginTop: "0.5rem", color: "rgb(248, 124, 168)" }}>
                         {totalLeave.totalPersonalLeave ? totalLeave.totalPersonalLeave : 0} วัน
                       </Typography>
                     </CardContent>
@@ -210,7 +210,7 @@ const Dashboard = () => {
                     <CardMedia
                       style={{ backgroundColor: "#26CD2C", height: "13vh", display: "flex", alignItems: "center", justifyContent: "center" }}
                     >
-                      <Typography style={{ fontSize: "20px", color: "white", textAlign: "center" }}>จำนวนวันที่ลาป่วยของเดือนนี้</Typography>
+                      <Typography style={{ fontSize: "2.5vh", color: "white", textAlign: "center" }}>จำนวนวันที่ลาป่วยของเดือนนี้</Typography>
                     </CardMedia>
                     <CardContent
                       style={{
@@ -220,7 +220,7 @@ const Dashboard = () => {
                         justifyContent: "center",
                       }}
                     >
-                      <Typography style={{ fontSize: "20px", fontWeight: "bold", marginTop: "0.5rem", color: "rgb(248, 124, 168)" }}>
+                      <Typography style={{ fontSize: "3vh", fontWeight: "bold", marginTop: "0.5rem", color: "rgb(248, 124, 168)" }}>
                         {totalLeave.totalSickLeave ? totalLeave.totalSickLeave : 0} วัน
                       </Typography>
                     </CardContent>

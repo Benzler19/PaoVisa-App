@@ -35,7 +35,6 @@ class AddContactDialog extends React.Component {
     this.setState({ loading: true }, async () => {
       let province = await province_model.getProvinceDropDown();
       const { addressData } = this.props;
-      console.log('addressData', addressData)
       let district = await district_model.getDistrictDropdownByProvince({
         primaryKey: addressData?.province_table_id
       });

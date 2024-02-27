@@ -1038,14 +1038,14 @@ class Detail extends React.Component {
                           <CheckBoxOutlinedIcon
                             style={{ verticalAlign: "top" }}
                           />{" "}
-                          อนุญาต{" "}
+                          เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
                           <CheckBoxOutlineBlankOutlinedIcon
                             style={{ verticalAlign: "top" }}
                           />{" "}
-                          อนุญาต{" "}
+                          เห็นควรอนุญาต{" "}
                         </>
                       )}
                       {this.state.lead_approve === false ? (
@@ -1053,14 +1053,14 @@ class Detail extends React.Component {
                           <CheckBoxOutlinedIcon
                             style={{ verticalAlign: "top" }}
                           />{" "}
-                          ไม่อนุญาต{" "}
+                          ไม่เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
                           <CheckBoxOutlineBlankOutlinedIcon
                             style={{ verticalAlign: "top" }}
                           />{" "}
-                          ไม่อนุญาต{" "}
+                          ไม่เห็นควรอนุญาต{" "}
                         </>
                       )}
                     </label>
@@ -1252,14 +1252,14 @@ class Detail extends React.Component {
                           <CheckBoxOutlinedIcon
                             style={{ verticalAlign: "top" }}
                           />{" "}
-                          อนุญาต{" "}
+                          เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
                           <CheckBoxOutlineBlankOutlinedIcon
                             style={{ verticalAlign: "top" }}
                           />{" "}
-                          อนุญาต{" "}
+                          เห็นควรอนุญาต{" "}
                         </>
                       )}
                       {this.state.director_approve === false ? (
@@ -1267,14 +1267,14 @@ class Detail extends React.Component {
                           <CheckBoxOutlinedIcon
                             style={{ verticalAlign: "top" }}
                           />{" "}
-                          ไม่อนุญาต{" "}
+                          ไม่เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
                           <CheckBoxOutlineBlankOutlinedIcon
                             style={{ verticalAlign: "top" }}
                           />{" "}
-                          ไม่อนุญาต{" "}
+                          ไม่เห็นควรอนุญาต{" "}
                         </>
                       )}
                     </label>
