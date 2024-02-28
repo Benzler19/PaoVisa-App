@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@mui/material";
-import pdfMake from '../../assets/pdfmake/build/pdfmake';
-import pdfFonts from '../../assets/pdfmake/build/vfs_fonts'
+import pdfMake from 'pdfmake/build/pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts'
 import bg from "../../assets/image/white-bg.png";
 import unchecked from "../../assets/image/unchecked.png";
 import checkbox from "../../assets/image/checkbox.png";
