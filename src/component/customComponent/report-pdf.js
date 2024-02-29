@@ -27,15 +27,8 @@ pdfMake.fonts = {
     italics: "THSarabunNew-Italic.ttf",
     bolditalics: "THSarabunNew-BoldItalic.ttf",
   },
-  // THSarabunNew: {
-  //   normal: "THSarabunNew.ttf",
-  //   bold: "THSarabunNew-Bold.ttf",
-  //   italics: "THSarabunNew-Italic.ttf",
-  //   bolditalics: "THSarabunNew-BoldItalic.ttf",
-  // },
 };
 
-// pdfMake.vfs = pdfFonts.pdfMake.vfs;
 class ExportReport extends React.Component {
   constructor(props) {
     super(props);
@@ -183,9 +176,8 @@ class ExportReport extends React.Component {
           { text: `เรียน ........................................................` },
           { text: `ข้าพเจ้า .........................................................................`, margin: [70, 12, 0, 0] },
           {
-            text: `${this.state.employeeData.prefix_name ? this.state.employeeData.prefix_name : ""}${this.state.employeeData.first_name}    ${
-              this.state.employeeData.last_name
-            }`,
+            text: `${this.state.employeeData.prefix_name ? this.state.employeeData.prefix_name : ""}${this.state.employeeData.first_name}    ${this.state.employeeData.last_name
+              }`,
             margin: [130, -23, 0, 0],
           },
           { text: `ตำแหน่ง ...................................................................`, margin: [298, -18.8, 0, 0] },
@@ -224,9 +216,8 @@ class ExportReport extends React.Component {
             text: `......................................................................................................................................................................................................`,
           },
           {
-            text: `${this.state.addressData.address_detail ? this.state.addressData.address_detail : ""} ตำบล${this.state.addressData.name_th} อำเภอ${
-              this.state.addressData.district_name_th
-            } จังหวัด${this.state.addressData.name} ${this.state.addressData.zip_code}`,
+            text: `${this.state.addressData.address_detail ? this.state.addressData.address_detail : ""} ตำบล${this.state.addressData.name_th} อำเภอ${this.state.addressData.district_name_th
+              } จังหวัด${this.state.addressData.name} ${this.state.addressData.zip_code}`,
             margin: [190, -44, 0, 0],
           },
 
@@ -238,9 +229,8 @@ class ExportReport extends React.Component {
             margin: [360, -33, 0, 0],
           },
           {
-            text: `( ${this.state.employeeData.prefix_name ? this.state.employeeData.prefix_name : ""}${this.state.employeeData.first_name}  ${
-              this.state.employeeData.last_name
-            } )`,
+            text: `( ${this.state.employeeData.prefix_name ? this.state.employeeData.prefix_name : ""}${this.state.employeeData.first_name}  ${this.state.employeeData.last_name
+              } )`,
             margin: [335, 0, 0, 0],
           },
           { text: `ตำแหน่ง .................................................................................`, margin: [265, 0, 0, 0] },
@@ -272,9 +262,8 @@ class ExportReport extends React.Component {
           },
 
           {
-            text: `( ${this.state.leadData.prefix_name ? this.state.leadData.prefix_name : ""}${
-              this.state.leadData.first_name ? this.state.leadData.first_name : "              "
-            }  ${this.state.leadData.last_name ? this.state.leadData.last_name : "                 "} )`,
+            text: `( ${this.state.leadData.prefix_name ? this.state.leadData.prefix_name : ""}${this.state.leadData.first_name ? this.state.leadData.first_name : "              "
+              }  ${this.state.leadData.last_name ? this.state.leadData.last_name : "                 "} )`,
             margin: [335, 8, 0, 0],
           },
           { text: `ตำแหน่ง .................................................................................`, margin: [265, -1, 0, 0] },
@@ -344,9 +333,8 @@ class ExportReport extends React.Component {
                     fontSize: 14,
                   },
                   {
-                    text: `${
-                      this.state.leaveData.leave_type == "ลากิจส่วนตัว" && this.state.leaveData.day_diff ? this.state.leaveData.day_diff : "0"
-                    }`,
+                    text: `${this.state.leaveData.leave_type == "ลากิจส่วนตัว" && this.state.leaveData.day_diff ? this.state.leaveData.day_diff : "0"
+                      }`,
                     alignment: "center",
                     fontSize: 14,
                   },
@@ -384,9 +372,8 @@ class ExportReport extends React.Component {
           { text: `(ลงชื่อ).................................................ผู้ตรวจสอบ`, margin: [15, 25, 0, 0] },
           { image: `${this.state.adminofficerSignature ? this.state.adminofficerSignature : bg}`, width: 80, height: 30, margin: [65, -40, 0, 0] },
           {
-            text: `( ${this.state.adminofficerData.prefix_name ? this.state.adminofficerData.prefix_name : ""}${
-              this.state.adminofficerData.first_name ? this.state.adminofficerData.first_name : "               "
-            }  ${this.state.adminofficerData.last_name ? this.state.adminofficerData.last_name : "               "} )`,
+            text: `( ${this.state.adminofficerData.prefix_name ? this.state.adminofficerData.prefix_name : ""}${this.state.adminofficerData.first_name ? this.state.adminofficerData.first_name : "               "
+              }  ${this.state.adminofficerData.last_name ? this.state.adminofficerData.last_name : "               "} )`,
             margin: [40, 8, 0, 0],
           },
 
@@ -419,9 +406,8 @@ class ExportReport extends React.Component {
           { text: `(ลงชื่อ) ........................................................`, margin: [15, 15, 0, 0] },
           { image: `${this.state.directorSignature ? this.state.directorSignature : bg}`, width: 80, height: 30, margin: [65, -39, 0, 0] },
           {
-            text: `( ${this.state.directorData.prefix_name ? this.state.directorData.prefix_name : ""}${
-              this.state.directorData.first_name ? this.state.directorData.first_name : "              "
-            }  ${this.state.directorData.last_name ? this.state.directorData.last_name : "                  "} )`,
+            text: `( ${this.state.directorData.prefix_name ? this.state.directorData.prefix_name : ""}${this.state.directorData.first_name ? this.state.directorData.first_name : "              "
+              }  ${this.state.directorData.last_name ? this.state.directorData.last_name : "                  "} )`,
             margin: [40, 8, 0, 0],
           },
           { text: `ตำแหน่ง ...................................................................................`, margin: [5, 0, 0, 0] },
@@ -448,9 +434,8 @@ class ExportReport extends React.Component {
           { text: `(ลงชื่อ) ........................................................`, margin: [310, 15, 0, 0] },
           { image: `${this.state.presidentSignature ? this.state.presidentSignature : bg}`, width: 80, height: 30, margin: [360, -39, 0, 0] },
           {
-            text: `( ${this.state.presidentData.prefix_name ? this.state.directorData.prefix_name : ""}${
-              this.state.presidentData.first_name ? this.state.presidentData.first_name : "              "
-            }  ${this.state.presidentData.last_name ? this.state.presidentData.last_name : "                  "} )`,
+            text: `( ${this.state.presidentData.prefix_name ? this.state.directorData.prefix_name : ""}${this.state.presidentData.first_name ? this.state.presidentData.first_name : "              "
+              }  ${this.state.presidentData.last_name ? this.state.presidentData.last_name : "                  "} )`,
             margin: [335, 8, 0, 0],
           },
           { text: `ตำแหน่ง .................................................................................`, margin: [265, 0, 0, 0] },
