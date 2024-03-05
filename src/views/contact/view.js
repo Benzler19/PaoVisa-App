@@ -11,6 +11,7 @@ import {
   Button,
   Grid,
   IconButton,
+  Hidden,
 } from "@mui/material"
 import DeleteIcon from "@mui/icons-material/Delete"
 import EditIcon from "@mui/icons-material/Edit"
@@ -151,9 +152,11 @@ class StickyHeadTable extends React.Component {
                   <TableRow>
                     <TableCell align="center">ที่อยู่</TableCell>
                     <TableCell align="center">เบอร์โทร</TableCell>
-                    <TableCell align="center">อีเมลล์</TableCell>
+                    <TableCell align="center">อีเมล</TableCell>
+                    <Hidden xsDown>
                     <TableCell align="center">รายละเอียด</TableCell>
                     <TableCell align="center"></TableCell>
+                    </Hidden>
                     <TableCell align="center">จัดการ</TableCell>
                   </TableRow>
                 </TableHead>

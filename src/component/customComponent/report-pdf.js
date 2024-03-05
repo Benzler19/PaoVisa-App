@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@mui/material";
-import pdfMake from '../../assets/pdfmake/build/pdfmake';
-import pdfFonts from '../../assets/pdfmake/build/vfs_fonts';
+import pdfMake from 'pdfmake/build/pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts';
 import bg from "../../assets/image/white-bg.png";
 import unchecked from "../../assets/image/unchecked.png";
 import checkbox from "../../assets/image/checkbox.png";
@@ -27,15 +27,8 @@ pdfMake.fonts = {
     italics: "THSarabunNew-Italic.ttf",
     bolditalics: "THSarabunNew-BoldItalic.ttf",
   },
-  // THSarabunNew: {
-  //   normal: "THSarabunNew.ttf",
-  //   bold: "THSarabunNew-Bold.ttf",
-  //   italics: "THSarabunNew-Italic.ttf",
-  //   bolditalics: "THSarabunNew-BoldItalic.ttf",
-  // },
 };
 
-// pdfMake.vfs = pdfFonts.pdfMake.vfs;
 class ExportReport extends React.Component {
   constructor(props) {
     super(props);
@@ -64,8 +57,8 @@ class ExportReport extends React.Component {
     } else {
       const date = new Date(formatdate);
       const day = date.getDate();
-      const month = date.toLocaleString("default", { month: "long" });
-      const monthShort = date.toLocaleString("default", { month: "short" });
+      const month = date.toLocaleString("th-TH", { month: "long" });
+      const monthShort = date.toLocaleString("th-TH", { month: "short" });
       const year = date.getFullYear();
       const formattedDate = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       const formattedDateExamine = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;

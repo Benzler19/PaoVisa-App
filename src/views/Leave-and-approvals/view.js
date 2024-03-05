@@ -73,39 +73,40 @@ export default class view extends React.Component {
                   <Card
                     sx={{
                       display: "flex",
-                      flexDirection: "column",
+                      flexDirection: "row",
                       justifyContent: "center",
                       alignItems: "center",
                       height: "100%",
+                      textAlign: "center",
                     }}
                   >
                     <CardContent
-                      sx={{
-                        textAlign: "center",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        minHeight: "100%",
-                      }}
+                      // sx={{
+                      //   textAlign: "center",
+                      //   display: "flex",
+                      //   flexDirection: "row",
+                      //   justifyContent: "center",
+                      //   alignItems: "center",
+                      //   minHeight: "100%",
+                      // }}
                     >
                       <Typography
                         variant="h5"
                         sx={{
-                          fontSize: {
-                            xs: "1rem",
-                            sm: "2rem",
-                            md: "2rem",
-                            lg: "2rem",
-                            xl: "2rem",
-                          },
+                        //   fontSize: {
+                        //     xs: "1rem",
+                        //     sm: "2rem",
+                        //     md: "2rem",
+                        //     lg: "2rem",
+                        //     xl: "2rem",
+                        //   },
+                        maringBottom: "6rem"
                         }}
                       >
                         แบบขออนุญาตไปราชการ
                       </Typography>
 
-                      <div style={{ flexGrow: 1 }}></div>
-
+                      {/* <div style={{ flexGrow: 1 }}></div> */}
                       <Button
                         size="medium"
                         color="primary"

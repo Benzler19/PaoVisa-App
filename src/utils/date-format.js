@@ -67,8 +67,8 @@ const formattedDate = (formatdate) => {
   } else {
     const date = new Date(formatdate);
     const day = date.getDate();
-    const monthLong = date.toLocaleString("default", { month: "long" });
-    const monthShort = date.toLocaleString("default", { month: "short" });
+    const monthLong = date.toLocaleString("th-TH", { month: "long" });
+    const monthShort = date.toLocaleString("th-TH", { month: "short" });
     const year = date.getFullYear();
     const formattedDate = `วันที่ ${day} เดือน ${monthLong} พ.ศ. ${year + 543}`;
     const formattedDateLeave = `${day} ${monthLong} พ.ศ. ${year + 543}`;
