@@ -30,7 +30,7 @@ const status_draft_model = new DocumentStatusModel();
 const contact_model = new ContactModel();
 const attachment_model = new AttachmentModel();
 let user_local = localStorage.getItem("session-user");
-const { employee_table_uuid, user_name } = JSON.parse(user_local);
+const { employee_table_uuid } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;

@@ -1,4 +1,5 @@
 import React from "react"
+import { Link } from "react-router-dom";
 import {
   Card,
   Grid,
@@ -112,6 +113,7 @@ export default class view extends React.Component {
                         color="primary"
                         variant="contained"
                         sx={{ borderRadius: "20px", mt: "auto" }}
+                        component={Link} to="/official-duty"
                       >
                         เลือก
                       </Button>
@@ -129,26 +131,26 @@ export default class view extends React.Component {
                     }}
                   >
                     <CardContent
-                      sx={{
-                        textAlign: "center",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        minHeight: "100%",
-                      }}
+                      // sx={{
+                      //   textAlign: "center",
+                      //   display: "flex",
+                      //   flexDirection: "column",
+                      //   justifyContent: "space-between",
+                      //   alignItems: "center",
+                      //   minHeight: "100%",
+                      // }}
                     >
                       <Typography
                         variant="h5"
-                        sx={{
-                          fontSize: {
-                            xs: "1rem",
-                            sm: "2rem",
-                            md: "2rem",
-                            lg: "2rem",
-                            xl: "2rem",
-                          },
-                        }}
+                        // sx={{
+                        //   fontSize: {
+                        //     xs: "1rem",
+                        //     sm: "2rem",
+                        //     md: "2rem",
+                        //     lg: "2rem",
+                        //     xl: "2rem",
+                        //   },
+                        // }}
                       >
                         แบบใบลาไปปฏิบัติงาน ในองค์กรระหว่างประเทศ
                       </Typography>
