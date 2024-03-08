@@ -113,7 +113,7 @@ export default class view extends React.Component {
                         color="primary"
                         variant="contained"
                         sx={{ borderRadius: "20px", mt: "auto" }}
-                        component={Link} to="/official-duty"
+                        component={Link} to="/government-duty"
                       >
                         เลือก
                       </Button>
