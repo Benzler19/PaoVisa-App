@@ -101,7 +101,6 @@ class StickyHeadTable extends React.Component {
       //     });
       //   }
       let officialDuty = await official_duty_model.getOfficialDutyTableList();
-      console.log('off', officialDuty)
       this.setState({
         officialDuty,
         // assignment,
