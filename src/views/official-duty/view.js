@@ -64,7 +64,7 @@ class StickyHeadTable extends React.Component {
   };
 
   handleClick = (event, row) => {
-    console.log('row.offcial_duty_table_uuid', row.official_duty_table_uuid)
+    console.log("row.offcial_duty_table_uuid", row.official_duty_table_uuid);
     this.setState({
       anchorEl: event.currentTarget,
       idOfficialDutySet: row.official_duty_table_uuid,
@@ -101,7 +101,7 @@ class StickyHeadTable extends React.Component {
       //     });
       //   }
       let officialDuty = await official_duty_model.getOfficialDutyTableList();
-      console.log('off', officialDuty)
+      console.log("off", officialDuty);
       this.setState({
         officialDuty,
         // assignment,
@@ -216,6 +216,7 @@ class StickyHeadTable extends React.Component {
               <Table stickyHeader aria-label="sticky table">
                 <TableHead>
                   <TableRow>
+                    <TableCell align="center">ที่</TableCell>
                     <TableCell align="center">ชื่อ-สกุล</TableCell>
                     <TableCell align="center">ตั้งแต่วันที่</TableCell>
                     <TableCell align="center">ถึงวันที่</TableCell>
@@ -230,8 +231,10 @@ class StickyHeadTable extends React.Component {
                 <TableBody>
                   {Array.isArray(this.state.officialDuty)
                     ? this.state.officialDuty.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row, index) => {
+                        const actualIndex = page * rowsPerPage + index + 1;
                         return (
                           <TableRow hover role="checkbox" tabIndex={0} key={index}>
+                            <TableCell align="center">{`${actualIndex}`}</TableCell>
                             <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
                             <TableCell align="center">{dateFormat.formattedDate(row.start_date).formattedDateShort}</TableCell>
                             <TableCell align="center">{dateFormat.formattedDate(row.end_date).formattedDateShort}</TableCell>
