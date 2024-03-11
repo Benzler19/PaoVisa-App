@@ -14,7 +14,8 @@ import {
   FormControlLabel,
   Autocomplete,
   FormControl,
-  Typography
+  Typography,
+  IconButton,
 } from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import Swal from "sweetalert2";
@@ -22,12 +23,15 @@ import { Link } from "react-router-dom";
 import dateFormat from "../../utils/date-format";
 import { ConfirmPasswordDialog } from "../../component/customComponent";
 import { LeaveModel, DocumentStatusModel, EmployeeModel, OfficialDutyModel } from "../../models";
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
+import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
 const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
 const official_duty_model = new OfficialDutyModel();
 let user_local = localStorage.getItem("session-user");
-const { employee_table_uuid } = JSON.parse(user_local);
+const { employee_table_uuid, first_name, last_name } = JSON.parse(user_local);
 
 function createData(name, code, population, size) {
   const density = population / size;
@@ -43,7 +47,7 @@ class Insert extends React.Component {
       page: 0,
       rowsPerPage: 10,
       statusdraft: [],
-      EmployeeDropDown: [],
+      employeeDropDown: [],
       day_diff: "",
       sub_district: [],
       district: [],
@@ -53,6 +57,7 @@ class Insert extends React.Component {
       selectedValue: "",
       selectedCar: "",
       isConfirmDialogOpen: false,
+      employees: [{ employee_table_uuid: "", position: "" }],
     };
   }
 
@@ -61,35 +66,35 @@ class Insert extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
+      // let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
       let employeeDropDown = await employee_model.getEmployeeDropDown();
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
       const { status_name, status_code, document_status_table_uuid } = statusdraft[0];
 
-      let employee = await employee_model.getEmployeeTableById({
-        primaryKey: employee_table_uuid,
-      });
-      const filteredEmployeeDriver = employeeDropDown.filter(
-        (option) => option.rowData.position_table_uuid === "1f99dd98-46d2-4b25-95cc-36e5c174bb9a"
-      );
+      // let employee = await employee_model.getEmployeeTableById({
+      //   primaryKey: employee_table_uuid,
+      // });
+      // const filteredEmployeeDriver = employeeDropDown.filter(
+      //   (option) => option.rowData.position_table_uuid === "1f99dd98-46d2-4b25-95cc-36e5c174bb9a"
+      // );
       this.setState({
-        employee,
+        // employee,
         statusdraft,
         status_name,
         status_code,
-        filteredEmployeeDriver,
-        EmployeeDropDown: employeeDropDown,
-        LeaveTypeDropDown: leavetypeDropDown,
-        employee_table_uuid,
-        leave_type_table_uuid: "",
+        // filteredEmployeeDriver,
+        employeeDropDown,
+        // LeaveTypeDropDown: leavetypeDropDown,
+        // employee_table_uuid,
+        // leave_type_table_uuid: "",
         start_date: "",
         end_date: "",
         start_time: "",
         end_time: "",
         document_status_table_uuid,
-        employee_driver: "",
-        employee_manager: "",
-        license_plate_personal: "",
+        // employee_driver: "",
+        // employee_manager: "",
+        // license_plate_personal: "",
       });
     });
 
@@ -97,40 +102,28 @@ class Insert extends React.Component {
     const { history } = this.props;
     const actionText = submit ? "ยืนยันส่งเอกสาร" : "ยืนยันเพิ่มรายการนี้";
     const confirmText = submit ? "ยืนยันส่งเอกสารหรือไม่ ?" : "คุณแน่ใจหรือไม่ ?";
-    const OfficialDutyObject = {
+    const GovernmentDutyObject = {
+      government_sector: this.state.government_sector,
+      government_no: this.state.government_no,
+      date: this.state.date,
+      origin: this.state.original,
+      fact: this.state.fact,
       employee_table_uuid: this.state.employee_table_uuid,
-      reason_official_duty: this.state.reason_official_duty,
-      location_name: this.state.location_name,
-      start_date: dateFormat.dateFormat.toFormat(this.state.start_date, "YYYY-MM-DD"),
-      end_date: dateFormat.dateFormat.toFormat(this.state.end_date, "YYYY-MM-DD"),
-      start_time: this.state.start_time,
-      end_time: this.state.end_time,
-      sum_day: this.state.leaveDay,
-      budget_expenses: this.state.budget_expenses,
-      official_car: this.state.official_car,
-      personal_car: this.state.personal_car,
-      other_vehicles: this.state.other_vehicles,
-      license_plate: this.state.selectedCar === "personalCar" ? this.state.license_plate_personal : this.state.license_plate,
-      employee_driver: this.state.selectedCar === "officialCar" ? this.state.employee_driver : null,
-      employee_manager: this.state.selectedCar === "officialCar" ? this.state.employee_manager : null,
-      adminofficer_name: this.state.adminofficer_name,
-      lead_name: this.state.lead_name,
-      director_reason: this.state.director_reason,
-      director_name: this.state.director_name,
-      president_approve: this.state.president_approve,
-      president_name: this.state.president_name,
+      budget: this.state.budget,
+      pertinent_rule: this.state.pertinent_rule,
+      consideration: this.state.consideration,
       document_status_table_uuid: this.state.document_status_table_uuid,
       create_date: new Date(),
-      create_by: `${this.state.employee.first_name} ${this.state.employee.last_name}`,
+      create_by: `${first_name} ${last_name}`,
     };
-    console.log("OfficialDutyObject", OfficialDutyObject);
+    console.log("GovernmentDutyObject", GovernmentDutyObject);
     if (submit) {
       const statusWaitFromAdminofficer = await status_draft_model.InitialDataStatusWaitFromAdminofficer();
-      OfficialDutyObject.document_status_table_uuid = statusWaitFromAdminofficer[0].document_status_table_uuid;
+      GovernmentDutyObject.document_status_table_uuid = statusWaitFromAdminofficer[0].document_status_table_uuid;
     } else {
-      OfficialDutyObject.document_status_table_uuid = this.state.document_status_table_uuid;
+      GovernmentDutyObject.document_status_table_uuid = this.state.document_status_table_uuid;
     }
-    const res = await official_duty_model.createOfficialDutyTable(OfficialDutyObject);
+    const res = await official_duty_model.createOfficialDutyTable(GovernmentDutyObject);
     const { code, error_message, message } = res;
 
     if (!res.error) {
@@ -141,7 +134,7 @@ class Insert extends React.Component {
         showConfirmButton: false,
         timer: 1500,
       }).then(() => {
-        history.push("/ ");
+        history.push("/government-duty");
       });
     } else {
       this.setState(
@@ -197,6 +190,46 @@ class Insert extends React.Component {
     });
   };
 
+  handleDateChange = (e) => {
+    const selectedDate = e.value || null;
+
+    if (selectedDate) {
+      const month = `${(selectedDate.getMonth() + 1).toString().padStart(2, "0")}`;
+      const year = selectedDate.getFullYear();
+
+      const formattedDate = `${year}-${month}`;
+
+      this.setState({
+        date: formattedDate,
+      });
+    } else {
+      this.setState({ date: null });
+    }
+  };
+
+  handleAddClick = () => {
+    this.setState((prevState) => ({
+      employees: [...prevState.employees, { employee_table_uuid: "", position: "" }],
+    }));
+  };
+
+  handleRemoveClick = (index) => {
+    this.setState((prevState) => ({
+      employees: prevState.employees.filter((_, i) => i !== index),
+    }));
+  };
+
+  handleAutocompleteChange = (index, newValue) => {
+    this.setState((prevState) => {
+      const updatedEmployees = [...prevState.employees];
+      updatedEmployees[index] = {
+        employee_table_uuid: newValue ? newValue.value : "",
+        position: newValue ? newValue.position : "",
+      };
+      return { employees: updatedEmployees };
+    });
+  };
+
   render() {
     const { isConfirmDialogOpen } = this.state;
     return (
@@ -240,7 +273,7 @@ class Insert extends React.Component {
                 <Grid container sx={{ padding: "1rem" }} spacing={1}>
                   <Grid item md={12} sm={12} xs={12}>
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <label style={{ textAlign: "left", whiteSpace: "nowrap", marginRight: ".5rem"}}>ส่วนราชการ</label>
+                      <label style={{ textAlign: "left", whiteSpace: "nowrap", marginRight: ".5rem" }}>ส่วนราชการ</label>
                       {/* <Typography>ส่วนราชการ</Typography> */}
                       <TextField
                         style={{ marginTop: ".5rem" }}
@@ -274,19 +307,18 @@ class Insert extends React.Component {
                     </div>
                   </Grid>
                   <Grid item md={6} sm={6} xs={12}>
-                    <div style={{ display: "flex", alignItems: "center" }}>
+                    <div style={{ display: "flex", alignItems: "center", height: "100%" }}>
                       <label style={{ textAlign: "left", whiteSpace: "nowrap", marginRight: ".5rem" }}>วันที่</label>
-
-                      <TextField
-                        style={{ marginTop: ".5rem"}}
-                        margin="normal"
-                        size="small"
-                        fullWidth
-                        required
-                        id=""
-                        name=""
-                        value={this.state.date || ""}
-                        onChange={(e) => this.setState({ date: e.target.value })}
+                      <Calendar
+                        locale="th"
+                        style={{
+                          width: "100%",
+                          height: "2.5rem",
+                        }}
+                        value={this.state.date ? new Date(this.state.date) : null}
+                        onChange={this.handleDateChange}
+                        view="month"
+                        dateFormat="MM yy"
                       />
                     </div>
                   </Grid>
@@ -294,9 +326,6 @@ class Insert extends React.Component {
                     <div style={{ display: "flex" }}>
                       <label style={{ textAlign: "left" }}>เรื่อง</label>
                       <label style={{ textAlign: "left", marginLeft: "20px" }}>ขออนุมัติไปราชการ</label>
-                      {/* <div style={{ borderBottom: "1px dashed", flex: 1 }}>
-                      <label style={{ textAlign: "left", marginLeft: "20px" }}>ขออนุมัติไปราชการ</label>
-                    </div> */}
                     </div>
                     <Grid item md={12} sm={12} xs={12}>
                       <div style={{ display: "flex", marginTop: ".5rem" }}>
@@ -339,22 +368,70 @@ class Insert extends React.Component {
                           multiline
                           rows={6}
                         />
-                        <Select
+                        {this.state.employees.map((employeeItem, index) => (
+                          <Grid container spacing={2} key={index} style={{alignItems: "center", justifyContent: "center"}}> 
+                            <Grid item sm={1} md={1}></Grid>
+                            <Grid item xs={12} sm={4} md={4}>
+                              <Autocomplete
+                                options={this.state.employeeDropDown}
+                                getOptionLabel={(option) => option.label}
+                                // style={{ width: "35%" }}
+                                renderInput={(params) => (
+                                  <TextField {...params} style={{ width: "100%", whiteSpace: "nowrap" }} size="small" variant="outlined" />
+                                )}
+                                value={
+                                  employeeItem.employee_table_uuid
+                                    ? this.state.employeeDropDown.find((option) => option.value === employeeItem.employee_table_uuid)
+                                    : null
+                                }
+                                onChange={(e, newValue) => this.handleAutocompleteChange(index, newValue)}
+                                noOptionsText="ไม่พบบุคลากร"
+                              />
+                            </Grid>
+                            <Grid item xs={3} sm={1.5} md={1.5}>
+                              <label style={{ textAlign: "left" }}>ตำแหน่ง</label>
+                            </Grid>
+                            <Grid item xs={8} sm={4} md={4}>
+                              <label style={{ textAlign: "left" }}>{employeeItem.position}</label>
+                            </Grid>
+                            <Grid item xs={1} sm={0.5} md={0.5} style={{ alignItems: 'center', justifyContent: 'center' }}>
+                              <IconButton onClick={() => this.handleRemoveClick(index)}>
+                                <RemoveCircleOutlineIcon fontSize="small" style={{ color: "#CC0000"}} />
+                              </IconButton>
+                            </Grid>
+                            <Grid item sm={1} md={1}></Grid>
+                          </Grid>
+                        ))}
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: "1rem" }}>
+                          <Button onClick={this.handleAddClick}>
+                            <AddIcon style={{ color: "#FB7CA9" }} />
+                            เพิ่มพนักงาน
+                          </Button>
+                        </div>
+                        {/* <Select
                           style={{ marginTop: ".5rem", width: "40%" }}
                           size="small"
-                        //   fullWidth
+                          //   fullWidth
                           required
                           id=""
                           name=""
                           value={this.state.employee_table_uuid || ""}
-                        //   disabled
+                          //   disabled
                         >
-                          {this.state.EmployeeDropDown.map((option) => (
+                          {this.state.employeeDropDown.map((option) => (
                             <MenuItem key={option.value} value={option.value}>
                               {option.label}
                             </MenuItem>
                           ))}
                         </Select>
+                        <IconButton>
+                          <RemoveCircleOutlineIcon fontSize="small" style={{ color: "#CC0000" }} />
+                        </IconButton>
+                        <br />
+                        <Button>
+                          <AddIcon style={{ color: "#FB7CA9" }} />
+                          เพิ่มพนักงาน
+                        </Button> */}
                       </div>
                     </Grid>
                     <Grid item md={12} sm={12} xs={12}>
