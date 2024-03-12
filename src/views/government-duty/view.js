@@ -28,7 +28,7 @@ import icon_content from "../../assets/image/icon-content.png";
 import icon_detail from "../../assets/image/icon-magnifying-glass.png";
 import icon_download from "../../assets/image/download-pdf.png";
 import dateFormat from "../../utils/date-format";
-import ExportReport from "../../component/report-pdf/official-duty-report";
+import ExportReport from "../../component/report-pdf/government-duty-report";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
 const official_duty_model = new OfficialDutyModel();
@@ -64,7 +64,6 @@ class View extends React.Component {
   };
 
   handleClick = (event, row) => {
-    console.log("row.offcial_duty_table_uuid", row.government_duty_table_uuid);
     this.setState({
       anchorEl: event.currentTarget,
       idGovernmentDutySet: row.government_duty_table_uuid,
@@ -92,14 +91,14 @@ class View extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      //   let offcialDuty = "";
-      //   if (role_code === "R01") {
-      //     offcialDuty = await offcial_duty_model.getOfficialDutyTableList();
-      //   } else {
-      //     offcialDuty = await offcial_duty_model.getOfficialDutyTableListById({
-      //       primaryKey: employee_table_uuid,
-      //     });
-      //   }
+        // let offcialDuty = "";
+        // if (role_code === "R01") {
+        //   offcialDuty = await offcial_duty_model.getOfficialDutyTableList();
+        // } else {
+        //   offcialDuty = await offcial_duty_model.getOfficialDutyTableListById({
+        //     primaryKey: employee_table_uuid,
+        //   });
+        // }
       let governmentDuty = await government_duty_model.getGovernmentDutyTableList();
       console.log('governmentDuty', governmentDuty)
       this.setState({
@@ -150,7 +149,7 @@ class View extends React.Component {
     const items = [];
     if (this.state.idDocStatusSet === this.state.status_draft) {
       items.push(
-        <MenuItem key="edit" onClick={this.handleClose} component={Link} to={`/official-duty/update/${this.state.idGovernmentDutySet}`} disableRipple>
+        <MenuItem key="edit" onClick={this.handleClose} component={Link} to={`/government-duty/update/${this.state.idGovernmentDutySet}`} disableRipple>
           <EditIcon color="warning" />
           แก้ไขข้อมูล
         </MenuItem>,
@@ -216,14 +215,11 @@ class View extends React.Component {
               <Table stickyHeader aria-label="sticky table">
                 <TableHead>
                   <TableRow>
+                    <TableCell align="center">ลำดับที่</TableCell>
                     <TableCell align="center">ที่</TableCell>
-                    <TableCell align="center">ชื่อ-สกุล</TableCell>
-                    <TableCell align="center">ตั้งแต่วันที่</TableCell>
-                    <TableCell align="center">ถึงวันที่</TableCell>
-                    <TableCell align="center">ตั้งแต่เวลา</TableCell>
-                    <TableCell align="center">ถึงเวลา</TableCell>
-                    <TableCell align="center">ไปราชการเพื่อ</TableCell>
-                    <TableCell align="center">สถานที่</TableCell>
+                    <TableCell align="center">วันที่</TableCell>
+                    <TableCell align="center">เรื่อง</TableCell>
+                    <TableCell align="center">จำนวน (ราย)</TableCell>
                     <TableCell align="center">สถานะเอกสาร</TableCell>
                     <TableCell align="center">จัดการ</TableCell>
                   </TableRow>
@@ -235,14 +231,11 @@ class View extends React.Component {
                         return (
                           <TableRow hover role="checkbox" tabIndex={0} key={index}>
                             <TableCell align="center">{`${actualIndex}`}</TableCell>
-                            {/* <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
-                            <TableCell align="center">{dateFormat.formattedDate(row.start_date).formattedDateShort}</TableCell>
-                            <TableCell align="center">{dateFormat.formattedDate(row.end_date).formattedDateShort}</TableCell>
-                            <TableCell align="center">{row.start_time}</TableCell>
-                            <TableCell align="center">{row.end_time}</TableCell>
-                            <TableCell align="center">{row.reason_official_duty}</TableCell>
-                            <TableCell align="center">{row.location_name}</TableCell>
-                            <TableCell align="center">{row.status_name}</TableCell> */}
+                            <TableCell align="center">{row.government_no}</TableCell>
+                            <TableCell align="center">{dateFormat.formattedDate(row.date).formattedMonth}</TableCell>
+                            <TableCell align="center">ขออนุมัติเดินทางไปราชการ</TableCell>
+                            <TableCell align="center">{row.employee_table_uuid.length}</TableCell>
+                            <TableCell align="center">{row.status_name}</TableCell>
                             <TableCell align="center">
                               <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
                                 {(row.document_status_table_uuid === this.state.status_draft ||

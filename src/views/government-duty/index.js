@@ -3,7 +3,7 @@ import { Route, Switch } from 'react-router-dom'
 
 const View = React.lazy(() => import('./view'))
 const Insert = React.lazy(() => import('./insert'))
-// const Update = React.lazy(() => import('./update'))
+const Update = React.lazy(() => import('./update'))
 // const Detail = React.lazy(() => import('./detail'))
 // const Deail = React.lazy(() => import('./detail'))
 const governmentDuty= () => {
@@ -15,7 +15,7 @@ const governmentDuty= () => {
 {permission_add === '1' ? <Route path={`/news/insert`} render={props => <Insert {...props} {...SESSION} />} /> : null }*/ }
     <Route path={`/government-duty/view`} render={props => <View {...props}  />} />
     <Route path={`/government-duty/insert`} render={props => <Insert {...props}  />} />
-    {/* <Route path={`/government-duty/update/:code`} render={props => <Update {...props}  />} />  */}
+    <Route path={`/government-duty/update/:code`} render={props => <Update {...props}  />} /> 
     <Route path={`/`} render={props => <View {...props}  />} />
   </Switch>
   )

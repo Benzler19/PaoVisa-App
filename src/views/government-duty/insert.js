@@ -22,7 +22,7 @@ import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import dateFormat from "../../utils/date-format";
 import { ConfirmPasswordDialog } from "../../component/customComponent";
-import { LeaveModel, DocumentStatusModel, EmployeeModel, OfficialDutyModel } from "../../models";
+import { LeaveModel, DocumentStatusModel, EmployeeModel, OfficialDutyModel, GovernmentDutyModel } from "../../models";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
@@ -30,6 +30,7 @@ const employee_model = new EmployeeModel();
 const leave_model = new LeaveModel();
 const status_draft_model = new DocumentStatusModel();
 const official_duty_model = new OfficialDutyModel();
+const government_duty_model = new GovernmentDutyModel();
 let user_local = localStorage.getItem("session-user");
 const { employee_table_uuid, first_name, last_name } = JSON.parse(user_local);
 
@@ -66,35 +67,15 @@ class Insert extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      // let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
       let employeeDropDown = await employee_model.getEmployeeDropDown();
       let statusdraft = await status_draft_model.InitialDataStatusDraft();
       const { status_name, status_code, document_status_table_uuid } = statusdraft[0];
-
-      // let employee = await employee_model.getEmployeeTableById({
-      //   primaryKey: employee_table_uuid,
-      // });
-      // const filteredEmployeeDriver = employeeDropDown.filter(
-      //   (option) => option.rowData.position_table_uuid === "1f99dd98-46d2-4b25-95cc-36e5c174bb9a"
-      // );
       this.setState({
-        // employee,
         statusdraft,
         status_name,
         status_code,
-        // filteredEmployeeDriver,
         employeeDropDown,
-        // LeaveTypeDropDown: leavetypeDropDown,
-        // employee_table_uuid,
-        // leave_type_table_uuid: "",
-        start_date: "",
-        end_date: "",
-        start_time: "",
-        end_time: "",
         document_status_table_uuid,
-        // employee_driver: "",
-        // employee_manager: "",
-        // license_plate_personal: "",
       });
     });
 
@@ -106,9 +87,9 @@ class Insert extends React.Component {
       government_sector: this.state.government_sector,
       government_no: this.state.government_no,
       date: this.state.date,
-      origin: this.state.original,
+      original: this.state.original,
       fact: this.state.fact,
-      employee_table_uuid: this.state.employee_table_uuid,
+      employee_table_uuid: this.state.employees,
       budget: this.state.budget,
       pertinent_rule: this.state.pertinent_rule,
       consideration: this.state.consideration,
@@ -116,14 +97,13 @@ class Insert extends React.Component {
       create_date: new Date(),
       create_by: `${first_name} ${last_name}`,
     };
-    console.log("GovernmentDutyObject", GovernmentDutyObject);
     if (submit) {
       const statusWaitFromAdminofficer = await status_draft_model.InitialDataStatusWaitFromAdminofficer();
       GovernmentDutyObject.document_status_table_uuid = statusWaitFromAdminofficer[0].document_status_table_uuid;
     } else {
       GovernmentDutyObject.document_status_table_uuid = this.state.document_status_table_uuid;
     }
-    const res = await official_duty_model.createOfficialDutyTable(GovernmentDutyObject);
+    const res = await government_duty_model.createGovernmentDutyTable(GovernmentDutyObject);
     const { code, error_message, message } = res;
 
     if (!res.error) {
@@ -369,7 +349,12 @@ class Insert extends React.Component {
                           rows={6}
                         />
                         {this.state.employees.map((employeeItem, index) => (
-                          <Grid container spacing={2} key={index} style={{alignItems: "center", justifyContent: "center"}}> 
+                          <Grid
+                            container
+                            spacing={2}
+                            key={index}
+                            sx={{ marginTop: { sm: ".5rem", md: ".5rem" }, alignItems: "center", justifyContent: "center" }}
+                          >
                             <Grid item sm={1} md={1}></Grid>
                             <Grid item xs={12} sm={4} md={4}>
                               <Autocomplete
@@ -391,19 +376,19 @@ class Insert extends React.Component {
                             <Grid item xs={3} sm={1.5} md={1.5}>
                               <label style={{ textAlign: "left" }}>ตำแหน่ง</label>
                             </Grid>
-                            <Grid item xs={8} sm={4} md={4}>
+                            <Grid item xs={7.5} sm={4} md={4}>
                               <label style={{ textAlign: "left" }}>{employeeItem.position}</label>
                             </Grid>
-                            <Grid item xs={1} sm={0.5} md={0.5} style={{ alignItems: 'center', justifyContent: 'center' }}>
+                            <Grid item xs={0.5} sm={0.5} md={0.5} style={{ alignItems: "center", justifyContent: "center" }}>
                               <IconButton onClick={() => this.handleRemoveClick(index)}>
-                                <RemoveCircleOutlineIcon fontSize="small" style={{ color: "#CC0000"}} />
+                                <RemoveCircleOutlineIcon fontSize="small" style={{ color: "#CC0000" }} />
                               </IconButton>
                             </Grid>
                             <Grid item sm={1} md={1}></Grid>
                           </Grid>
                         ))}
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: "1rem" }}>
-                          <Button onClick={this.handleAddClick}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: "1.5rem" }}>
+                          <Button variant="outlined" color="secondary" onClick={this.handleAddClick} style={{ color: "#FB7CA9" }}>
                             <AddIcon style={{ color: "#FB7CA9" }} />
                             เพิ่มพนักงาน
                           </Button>
@@ -510,7 +495,7 @@ class Insert extends React.Component {
                     </Button>
                   </Grid>
                   <Grid item md={1} sm={2} xs={6}>
-                    <Button fullWidth color="error" variant="contained" component={Link} to="/leave" sx={{ margin: 2 }}>
+                    <Button fullWidth color="error" variant="contained" component={Link} to="/government-duty" sx={{ margin: 2 }}>
                       ยกเลิก
                     </Button>
                   </Grid>

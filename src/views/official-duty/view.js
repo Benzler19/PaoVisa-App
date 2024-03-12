@@ -28,7 +28,7 @@ import icon_content from "../../assets/image/icon-content.png";
 import icon_detail from "../../assets/image/icon-magnifying-glass.png";
 import icon_download from "../../assets/image/download-pdf.png";
 import dateFormat from "../../utils/date-format";
-import ExportReport from "../../component/report-pdf/official-duty-report";
+import ExportReport from "../../component/report-pdf/government-duty-report";
 const leave_model = new LeaveModel();
 const status_model = new DocumentStatusModel();
 const official_duty_model = new OfficialDutyModel();
