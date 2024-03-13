@@ -74,7 +74,6 @@ class Update extends React.Component {
       let governmentDuty = await government_duty_model.getGovernmentDutyTableById({
         primaryKey: code,
       });
-      console.log("government", governmentDuty);
       const {
         government_duty_table_uuid,
         government_sector,
@@ -89,6 +88,7 @@ class Update extends React.Component {
         leave_type_table_uuid,
       } = governmentDuty;
       this.setState({
+        governmentDuty,
         statusdraft,
         status_name,
         status_code,
@@ -128,7 +128,6 @@ class Update extends React.Component {
       update_date: new Date(),
       update_by: `${first_name} ${last_name}`,
     };
-    console.log('GovernmentDutyObject', GovernmentDutyObject)
     if (submit) {
       const statusWaitFromAdminofficer = await status_draft_model.InitialDataStatusWaitFromAdminofficer();
       GovernmentDutyObject.document_status_table_uuid = statusWaitFromAdminofficer[0].document_status_table_uuid;
@@ -136,7 +135,6 @@ class Update extends React.Component {
       GovernmentDutyObject.document_status_table_uuid = this.state.document_status_table_uuid;
     }
     const res = await government_duty_model.editGovernmentDutyTable(GovernmentDutyObject);
-    console.log('res', res)
     if (!res.error) {
       Swal.fire({
         title: `${actionText}แล้ว !`,
@@ -243,7 +241,7 @@ class Update extends React.Component {
 
   render() {
     const { isConfirmDialogOpen } = this.state;
-    
+
     return (
       <div
         className="site-layout"
@@ -381,10 +379,12 @@ class Update extends React.Component {
                           rows={6}
                         />
                         {this.state.employees.map((employeeItem, index) => {
-                          console.log('employeeItem', employeeItem)
-                          // const { employee_table_uuid, position} = JSON.parse(employeeItem);
-                          // console.log('position', position)
-                          console.log('Position:', employeeItem.position); 
+                          const jsonString = JSON.stringify(employeeItem);
+                          const employeeItemString = jsonString
+                          .replace(/"\{/g, "{")
+                          .replace(/\}"/g, "}")
+                          .replace(/\\/g, "");
+                           const parsedEmployeeItem = JSON.parse(employeeItemString);
                           return (
                             <Grid
                               container
@@ -402,8 +402,8 @@ class Update extends React.Component {
                                     <TextField {...params} style={{ width: "100%", whiteSpace: "nowrap" }} size="small" variant="outlined" />
                                   )}
                                   value={
-                                    this.state.employees[index].employee_table_uuid
-                                      ? this.state.employeeDropDown.find((option) => option.value === this.state.employees[index].employee_table_uuid)
+                                    parsedEmployeeItem.employee_table_uuid
+                                      ? this.state.employeeDropDown.find((option) => option.value === parsedEmployeeItem.employee_table_uuid)
                                       : null
                                   }
                                   onChange={(e, newValue) => this.handleAutocompleteChange(index, newValue)}
@@ -414,7 +414,7 @@ class Update extends React.Component {
                                 <label style={{ textAlign: "left" }}>ตำแหน่ง</label>
                               </Grid>
                               <Grid item xs={7.5} sm={4} md={4}>
-                                <label style={{ textAlign: "left" }}>{this.state.employees[index].position}</label>
+                                <label style={{ textAlign: "left" }}>{parsedEmployeeItem.position}</label>
                               </Grid>
                               <Grid item xs={0.5} sm={0.5} md={0.5} style={{ alignItems: "center", justifyContent: "center" }}>
                                 <IconButton onClick={() => this.handleRemoveClick(index)}>

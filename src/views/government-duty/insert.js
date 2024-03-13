@@ -58,7 +58,7 @@ class Insert extends React.Component {
       selectedValue: "",
       selectedCar: "",
       isConfirmDialogOpen: false,
-      employees: [{ employee_table_uuid: "", position: "" }],
+      employees: [{ employee_table_uuid: "", position: "" },],
     };
   }
 
