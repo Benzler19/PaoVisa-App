@@ -143,16 +143,24 @@ class ExportReport extends React.Component {
         content: [
           {
             image: unchecked,
-            width: 60,
-            height: 60,
+            width: 50,
+            height: 50,
             // margin: [0, -33, 0, 0],
           },
-          { text: `บันทึกข้อความ`, margin: [0, -50, 0, 0], fontSize: 29, bold: true, alignment: "center" },
-          { text: `ส่วนราชการ`, margin: [0, 10, 0, 0], fontSize: 20, bold: true,},
-          { text: `                                          `, margin: [0, 10, 0, 0], fontSize: 20, bold: true, decoration: "underline",},
+          { text: `บันทึกข้อความ`, margin: [25, -40, 0, 0], fontSize: 29, bold: true, alignment: "center" },
+          { text: `ส่วนราชการ`, margin: [25, 5, 0, 0], fontSize: 20, bold: true,},
+          { text: `..........................................................................................................................`, margin: [95, -25, 0, 0], fontSize: 20, width: 'auto', alignment: 'left' },
+          { text: `ที่`, margin: [25, -5, 0, 0], fontSize: 20, bold: true,},
+          { text: `..................................................................`, margin: [35, -25, 0, 0], fontSize: 20},
+          { text: `วันที่`, margin: [250, -26, 0, 0], fontSize: 20, bold: true,},
+          { text: `...................................................................`, margin: [275, -25, 0, 0], fontSize: 20},
+          { text: `เรื่อง`, margin: [25, -5, 0, 0], fontSize: 20, bold: true,},
+          { text: `.......................................................................................................................................`, margin: [55, -25, 0, 0], fontSize: 20},
+          { text: `.......................................................................................................................................`, margin: [55, -5, 0, 0], fontSize: 20},
+
         ],
         defaultStyle: {
-          font: "THSarabunNew",
+          font: "THSarabunNew", 
           fontSize: 16,
         },
       };
