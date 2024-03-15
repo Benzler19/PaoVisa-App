@@ -3,9 +3,7 @@ import { Button } from "@mui/material";
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
 import bg from "../../assets/image/white-bg.png";
-import kuth from "../../assets/image/kuth.jpg";
-import unchecked from "../../assets/image/unchecked.png";
-import checkbox from "../../assets/image/checkbox.png";
+import kuth from "../../assets/image/kuth.png";
 
 import { EmployeeModel, LeaveModel, AttachmentModel, ContactModel, OfficialDutyModel } from "../../models";
 const employee_model = new EmployeeModel();
@@ -66,33 +64,35 @@ class ExportReport extends React.Component {
       const formattedDateExamine = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       const formattedDateLeave = `${day} ${month} พ.ศ. ${year + 543}`;
       const formattedDateShort = `${day} ${monthShort} ${year + 543}`;
-      return { formattedDate, formattedDateLeave, formattedDateShort, formattedDateExamine };
+      const formattedMonth = this.thaiNumber(`${month} ${year + 543}`);
+      return { formattedDate, formattedDateLeave, formattedDateShort, formattedDateExamine, formattedMonth };
     }
   };
 
   dataPDF = async (dataToExportPDF) => {
-    console.log('dataToExportPDF', dataToExportPDF)
-    let leave = await leave_model.getLeaveTableById({
-      primaryKey: dataToExportPDF.leave_table_uuid,
-    });
-    let officialDuty = await offcial_duty_model.getOfficialDutyTableById({
-      primaryKey: dataToExportPDF.offcial_duty_table_uuid,
-    });
-    const year = new Date(officialDuty.start_date).getFullYear() + 543;
-    let fiscalYear = "";
-    let startDate = new Date(`${year - 1}/10/01`);
-    let endDate = new Date(`${year}/09/30`);
-    if (officialDuty.startdate >= startDate && officialDuty.startdate < endDate) {
-      if (officialDuty.startdate <= startDate && officialDuty.startdate >= endDate) {
-        fiscalYear = year + 1;
-      } else {
-        fiscalYear = year;
-      }
-    } else {
-      fiscalYear = year;
-    }
-    console.log('kuth', kuth)
-    console.log('checkbox', checkbox)
+    console.log("dataToExportPDF", dataToExportPDF);
+
+    const jsonString = JSON.stringify(dataToExportPDF.employee_table_uuid);
+    const employeeItemString = jsonString.replace(/"\{/g, "{").replace(/\}"/g, "}").replace(/\\/g, "");
+
+    const employeeItem = JSON.parse(employeeItemString);
+    let employeeUuids = employeeItem.map((item) => item.employee_table_uuid);
+    console.log("employeeUuids", employeeUuids);
+    let employeeData = await employee_model.getEmployeeTableById({ primaryKey: employeeUuids });
+    console.log("employeeData", employeeData);
+    // const year = new Date(officialDuty.start_date).getFullYear() + 543;
+    // let fiscalYear = "";
+    // let startDate = new Date(`${year - 1}/10/01`);
+    // let endDate = new Date(`${year}/09/30`);
+    // if (officialDuty.startdate >= startDate && officialDuty.startdate < endDate) {
+    //   if (officialDuty.startdate <= startDate && officialDuty.startdate >= endDate) {
+    //     fiscalYear = year + 1;
+    //   } else {
+    //     fiscalYear = year;
+    //   }
+    // } else {
+    //   fiscalYear = year;
+    // }
     // const uuid = [leave.employee_table_uuid, leave.lead_name, leave.adminofficer_name, leave.director_name, leave.president_name];
     // attachment_model.getAttachmentBySignature = async (refUuidArray) => {
     //   const attachments = [];
@@ -117,7 +117,7 @@ class ExportReport extends React.Component {
     this.setState(
       {
         loading: false,
-        officialDuty,
+        dataToExportPDF,
         // employeeSignature: attachment[0].attachment.file_content,
         // leadSignature: attachment[1].attachment.file_content,
         // adminofficerSignature: attachment[2].attachment.file_content,
@@ -135,35 +135,203 @@ class ExportReport extends React.Component {
     );
   };
 
+  underlineText = (length) => {
+    const underlineLength = length;
+
+    const underlineText = "_ ".repeat(underlineLength);
+    return underlineText;
+  };
+
+  underlineText2 = (length) => {
+    const underlineLength = length;
+
+    const underlineText = "_".repeat(underlineLength);
+    return underlineText;
+  };
+
+  thaiNumber = (number) => {
+    const thaiNumbers = ["๐", "๑", "๒", "๓", "๔", "๕", "๖", "๗", "๘", "๙"];
+    return number.toString().replace(/\d/g, (digit) => thaiNumbers[digit]);
+  };
+
+  breakLine = (text) => {
+    const fontSize = 16; // Font size of the text
+    const containerWidth = 400; // Width of the container
+
+    // Function to estimate the width of the text
+    const estimateTextWidth = (text, fontSize) => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      context.font = `${fontSize}px Arial`;
+      return context.measureText(text).width;
+    };
+
+    const textWidth = estimateTextWidth(text, fontSize);
+
+    // Check if the estimated width exceeds the container width
+    return textWidth > containerWidth;
+  };
+
   exportPDF = async () => {
-    if (this.state.officialDuty) {
+    console.log("split", this.thaiNumber(this.state.dataToExportPDF.original).split(/\n/));
+    if (this.state.dataToExportPDF) {
       var docDefinition = {
         pageSize: "A4",
-        pageMargins: [62, 30, 40, 40],
+        pageMargins: [85.05, 42.525, 56.7, 56.7],
         content: [
-          {
-            image: unchecked,
-            width: 50,
-            height: 50,
-            // margin: [0, -33, 0, 0],
-          },
-          { text: `บันทึกข้อความ`, margin: [25, -40, 0, 0], fontSize: 29, bold: true, alignment: "center" },
-          { text: `ส่วนราชการ`, margin: [25, 5, 0, 0], fontSize: 20, bold: true,},
-          { text: `..........................................................................................................................`, margin: [95, -25, 0, 0], fontSize: 20, width: 'auto', alignment: 'left' },
-          { text: `ที่`, margin: [25, -5, 0, 0], fontSize: 20, bold: true,},
-          { text: `..................................................................`, margin: [35, -25, 0, 0], fontSize: 20},
-          { text: `วันที่`, margin: [250, -26, 0, 0], fontSize: 20, bold: true,},
-          { text: `...................................................................`, margin: [275, -25, 0, 0], fontSize: 20},
-          { text: `เรื่อง`, margin: [25, -5, 0, 0], fontSize: 20, bold: true,},
-          { text: `.......................................................................................................................................`, margin: [55, -25, 0, 0], fontSize: 20},
-          { text: `.......................................................................................................................................`, margin: [55, -5, 0, 0], fontSize: 20},
+          // {
+          //   image: kuth,
+          //   width: 65.0515,
+          //   height: 56.7,
+          //   // fit: [57.87, 56.69],
+          //   // margin: [0, -33, 0, 0],
 
+          // },
+          { text: `บันทึกข้อความ`, margin: [0, 1.5, 0, 0], fontSize: 29, bold: true, alignment: "center" },
+          {
+            image: kuth,
+            width: 64.9,
+            height: 56.7,
+            margin: [0, -58, 0, 0],
+          },
+          { text: `ส่วนราชการ`, margin: [0, -4.5, 0, 0], fontSize: 20, bold: true },
+          { text: this.thaiNumber(this.state.dataToExportPDF.government_sector), margin: [77, -22.3, 0, 0] },
+          {
+            text: this.underlineText(128),
+            style: {
+              fontSize: 5,
+              bold: true,
+            },
+            margin: [67, -11.6, 0, 0],
+          },
+
+          { text: `ที่`, margin: [0, 4, 0, 0], fontSize: 20, bold: true },
+          { text: this.thaiNumber(this.state.dataToExportPDF.government_no), margin: [19, -22.5, 0, 0] },
+          {
+            text: this.underlineText(67),
+            style: {
+              fontSize: 5,
+              bold: true,
+            },
+            margin: [9, -11.7, 0, 0],
+          },
+          { text: `วันที่`, margin: [210, -19, 0, 0], fontSize: 20, bold: true },
+          { text: this.formattedDate(this.state.dataToExportPDF.date).formattedMonth, margin: [263, -22.5, 0, 0] },
+          {
+            text: this.underlineText(72),
+            style: {
+              fontSize: 5,
+              bold: true,
+            },
+            margin: [236, -11.7, 0, 0],
+          },
+          { text: `เรื่อง`, margin: [0, 3, 0, 0], fontSize: 20, bold: true },
+          { text: `ขออนุมัติเดินทางไปราชการ`, margin: [35.5, -22.5, 0, 0] },
+          {
+            text: this.underlineText(142),
+            style: {
+              fontSize: 5,
+              bold: true,
+            },
+            margin: [25, -11.7, 0, 0],
+          },
+          { text: `เรียน   นายกองค์การบริหารส่วนจังหวัดนครราชสีมา`, margin: [0, 10, 0, 0] },
+          { text: `เรื่องเดิม`, margin: [71, 3, 0, 0], bold: true },
+          {
+            text: this.underlineText2(8),
+            margin: [71, -19.2, 0, 0],
+            style: {
+              fontSize: 13,
+            },
+          },
+          {
+            text: this.thaiNumber(this.state.dataToExportPDF.original),
+            margin: [71, 3, 0, 0],
+            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
+            alignment: "justify",
+            lineHeight: 0.9,
+            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+          },
+          { text: `ข้อเท็จจริง`, margin: [71, 3, 0, 0], bold: true },
+          {
+            text: this.underlineText2(10),
+            margin: [71, -19.2, 0, 0],
+            style: {
+              fontSize: 13,
+            },
+          },
+          {
+            text: this.thaiNumber(this.state.dataToExportPDF.fact),
+            margin: [71, 3, 0, 0],
+            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
+            alignment: "justify",
+            lineHeight: 0.9,
+            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+          },
+          // {
+          //   text: this.thaiNumber(this.state.dataToExportPDF.fact),
+          //   margin: [71, 3, 0, 0],
+          //   // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
+          //   alignment: "justify",
+          //   lineHeight: 0.9,
+          //   margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+          // },
+          { text: `งบประมาณ`, margin: [71, 3, 0, 0], bold: true },
+          {
+            text: this.underlineText2(11),
+            margin: [71, -19.2, 0, 0],
+            style: {
+              fontSize: 13,
+            },
+          },
+          {
+            text: this.thaiNumber(this.state.dataToExportPDF.budget),
+            margin: [71, 3, 0, 0],
+            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
+            alignment: "justify",
+            lineHeight: 0.9,
+            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+          },
+          { text: `ระเบียบที่เกี่ยวข้อง`, margin: [71, 3, 0, 0], bold: true },
+          {
+            text: this.underlineText2(18),
+            margin: [71, -19.2, 0, 0],
+            style: {
+              fontSize: 13,
+            },
+          },
+          {
+            text: this.thaiNumber(this.state.dataToExportPDF.consideration),
+            margin: [71, 3, 0, 0],
+            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
+            alignment: "justify",
+            lineHeight: 0.9,
+            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+          },
+          { text: `/ข้อพิจารณา...`, bold: true, alignment: "right", },
+          { text: `ข้อพิจารณา`, margin: [71, 3, 0, 0], bold: true, pageBreak: "before" },
+          {
+            text: this.underlineText2(11),
+            margin: [71, -19.2, 0, 0],
+            style: {
+              fontSize: 13,
+            },
+          },
+          {
+            text: this.thaiNumber(this.state.dataToExportPDF.pertinent_rule),
+            margin: [71, 3, 0, 0],
+            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
+            alignment: "justify",
+            lineHeight: 0.9,
+            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+          },
         ],
         defaultStyle: {
-          font: "THSarabunNew", 
+          font: "THSarabunNew",
           fontSize: 16,
         },
       };
+
       var pdfDoc = pdfMake.createPdf(docDefinition);
       pdfDoc.open();
       // pdfDoc.download("ใบลา");
