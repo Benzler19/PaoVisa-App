@@ -50,9 +50,7 @@ class ExportReport extends React.Component {
   formattedDate = (formatdate) => {
     if (!formatdate || isNaN(new Date(formatdate))) {
       return {
-        formattedDate: `วันที่ ......... เดือน ....................... พ.ศ. .............`,
-        formattedDateLeave: ` `,
-        formattedDateExamine: `วันที่ ....... เดือน .................. พ.ศ. .........`,
+        formattedMonth: ` `,
       };
     } else {
       const date = new Date(formatdate);
@@ -60,12 +58,8 @@ class ExportReport extends React.Component {
       const month = date.toLocaleString("th-TH", { month: "long" });
       const monthShort = date.toLocaleString("th-TH", { month: "short" });
       const year = date.getFullYear();
-      const formattedDate = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
-      const formattedDateExamine = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
-      const formattedDateLeave = `${day} ${month} พ.ศ. ${year + 543}`;
-      const formattedDateShort = `${day} ${monthShort} ${year + 543}`;
       const formattedMonth = this.thaiNumber(`${month} ${year + 543}`);
-      return { formattedDate, formattedDateLeave, formattedDateShort, formattedDateExamine, formattedMonth };
+      return { formattedMonth };
     }
   };
 
@@ -77,57 +71,13 @@ class ExportReport extends React.Component {
 
     const employeeItem = JSON.parse(employeeItemString);
     let employeeUuids = employeeItem.map((item) => item.employee_table_uuid);
-    console.log("employeeUuids", employeeUuids);
     let employeeData = await employee_model.getEmployeeTableById({ primaryKey: employeeUuids });
-    console.log("employeeData", employeeData);
-    // const year = new Date(officialDuty.start_date).getFullYear() + 543;
-    // let fiscalYear = "";
-    // let startDate = new Date(`${year - 1}/10/01`);
-    // let endDate = new Date(`${year}/09/30`);
-    // if (officialDuty.startdate >= startDate && officialDuty.startdate < endDate) {
-    //   if (officialDuty.startdate <= startDate && officialDuty.startdate >= endDate) {
-    //     fiscalYear = year + 1;
-    //   } else {
-    //     fiscalYear = year;
-    //   }
-    // } else {
-    //   fiscalYear = year;
-    // }
-    // const uuid = [leave.employee_table_uuid, leave.lead_name, leave.adminofficer_name, leave.director_name, leave.president_name];
-    // attachment_model.getAttachmentBySignature = async (refUuidArray) => {
-    //   const attachments = [];
-    //   for (const refUuid of refUuidArray) {
-    //     const attachment = await attachment_model.getAttachmentTableBySignature({ ref_uuid: refUuid });
-    //     attachments.push({ ref_uuid: refUuid, attachment });
-    //   }
-    //   return attachments;
-    // };
-    // employee_model.getEmployeeById = async (uuidArray) => {
-    //   const employees = [];
-    //   for (const refUuid of uuidArray) {
-    //     const employee = await employee_model.getEmployeeTableById({ primaryKey: refUuid });
-    //     employees.push({ primaryKey: refUuid, employee });
-    //   }
-    //   return employees;
-    // };
-
-    // let employee = await employee_model.getEmployeeById(uuid);
-    // let attachment = await attachment_model.getAttachmentBySignature(uuid);
 
     this.setState(
       {
         loading: false,
         dataToExportPDF,
-        // employeeSignature: attachment[0].attachment.file_content,
-        // leadSignature: attachment[1].attachment.file_content,
-        // adminofficerSignature: attachment[2].attachment.file_content,
-        // directorSignature: attachment[3].attachment.file_content,
-        // presidentSignature: attachment[4].attachment.file_content,
-        // employeeData: employee[0].error ? "" : employee[0].employee,
-        // leadData: employee[1].employee.error ? "" : employee[1].employee,
-        // adminofficerData: employee[2].employee.error ? "" : employee[2].employee,
-        // directorData: employee[3].employee.error ? "" : employee[3].employee,
-        // presidentData: employee[4].employee.error ? "" : employee[4].employee,
+        employeeData,
       },
       () => {
         this.exportPDF();
@@ -154,6 +104,24 @@ class ExportReport extends React.Component {
     return number.toString().replace(/\d/g, (digit) => thaiNumbers[digit]);
   };
 
+  // breakLine = (text) => {
+  //   const fontSize = 16; // Font size of the text
+  //   const containerWidth = 400; // Width of the container
+
+  //   // Function to estimate the width of the text
+  //   const estimateTextWidth = (text, fontSize) => {
+  //     const canvas = document.createElement("canvas");
+  //     const context = canvas.getContext("2d");
+  //     context.font = `${fontSize}px Arial`;
+  //     return context.measureText(text).width;
+  //   };
+
+  //   const textWidth = estimateTextWidth(text, fontSize);
+
+  //   // Check if the estimated width exceeds the container width
+  //   return textWidth > containerWidth;
+  // };
+
   breakLine = (text) => {
     const fontSize = 16; // Font size of the text
     const containerWidth = 400; // Width of the container
@@ -166,27 +134,80 @@ class ExportReport extends React.Component {
       return context.measureText(text).width;
     };
 
+    // Check if the width of the text exceeds the container width
     const textWidth = estimateTextWidth(text, fontSize);
-
-    // Check if the estimated width exceeds the container width
     return textWidth > containerWidth;
   };
 
+  //   insertLineBreak(text) {
+  //     const containerWidth = 400; // Width of the container
+  //     const fontSize = 16; // Font size of the text
+
+  //     const estimateTextWidth = (text, fontSize) => {
+  //         const canvas = document.createElement("canvas");
+  //         const context = canvas.getContext("2d");
+  //         context.font = `${fontSize}px Arial`;
+  //         return context.measureText(text).width;
+  //     };
+
+  //     let lines = [];
+  //     let currentLine = '';
+  //     for (let i = 0; i < text.length; i++) {
+  //         const currentChar = text[i];
+  //         const currentLineWidth = estimateTextWidth(currentLine + currentChar, fontSize);
+  //         if (currentLineWidth <= containerWidth || currentChar === ' ' || currentChar === '\n') {
+  //             currentLine += currentChar;
+  //         } else {
+  //             lines.push(currentLine.trim());
+  //             currentLine = currentChar;
+  //         }
+  //     }
+  //     lines.push(currentLine.trim());
+  //     return lines.join('\n');
+  // }
+
+  insertLineBreak(text) {
+    const pageWidth = 595.28; // A4 page width in points (1 point = 1/72 inch)
+    const marginWidth = 85.05 + 56.7; // Total left and right margins
+    const containerWidth = pageWidth - marginWidth; // Width of the container within the margins
+    const fontSize = 16; // Font size of the text
+
+    const estimateTextWidth = (text, fontSize) => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      context.font = `${fontSize}px Arial`;
+      return context.measureText(text).width;
+    };
+
+    let lines = [];
+    let currentLine = "";
+    let foundLineBreak = false;
+    for (let i = 0; i < text.length; i++) {
+      const currentChar = text[i];
+      const currentLineWidth = estimateTextWidth(currentLine + currentChar, fontSize);
+      if (currentChar === "\n" && !foundLineBreak) {
+        lines.push(currentLine.trim());
+        currentLine = "";
+        foundLineBreak = true;
+      } else if (currentLineWidth <= containerWidth || currentChar === " ") {
+        currentLine += currentChar;
+      } else {
+        lines.push(currentLine.trim());
+        currentLine = currentChar;
+      }
+    }
+    lines.push(currentLine.trim());
+    return lines.join("\n");
+  }
+
   exportPDF = async () => {
-    console.log("split", this.thaiNumber(this.state.dataToExportPDF.original).split(/\n/));
     if (this.state.dataToExportPDF) {
+      const employeeNames = this.state.employeeData?.map((employee, index) => `${employee.first_name} ${employee.last_name}`).join("\n") || "";
+      console.log("Employee Names:", employeeNames); // Log employee names for debugging
       var docDefinition = {
         pageSize: "A4",
         pageMargins: [85.05, 42.525, 56.7, 56.7],
         content: [
-          // {
-          //   image: kuth,
-          //   width: 65.0515,
-          //   height: 56.7,
-          //   // fit: [57.87, 56.69],
-          //   // margin: [0, -33, 0, 0],
-
-          // },
           { text: `บันทึกข้อความ`, margin: [0, 1.5, 0, 0], fontSize: 29, bold: true, alignment: "center" },
           {
             image: kuth,
@@ -245,12 +266,11 @@ class ExportReport extends React.Component {
             },
           },
           {
-            text: this.thaiNumber(this.state.dataToExportPDF.original),
-            margin: [71, 3, 0, 0],
-            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
+            text: `\t\t\t\t\t${this.thaiNumber(this.state.dataToExportPDF.original)}`,
             alignment: "justify",
-            lineHeight: 0.9,
-            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+            lineHeight: 0.85,
+            preserveLeadingSpaces: true,
+            margin: [0, 0, 0, 0],
           },
           { text: `ข้อเท็จจริง`, margin: [71, 3, 0, 0], bold: true },
           {
@@ -261,20 +281,19 @@ class ExportReport extends React.Component {
             },
           },
           {
-            text: this.thaiNumber(this.state.dataToExportPDF.fact),
-            margin: [71, 3, 0, 0],
-            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
-            alignment: "justify",
-            lineHeight: 0.9,
-            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+            text: `\t\t\t\t\t${this.thaiNumber(this.state.dataToExportPDF.fact)}`,
+            alignment: "left",
+            lineHeight: 0.85,
+            preserveLeadingSpaces: true,
+            margin: [0, 0, 0, 0],
+          },
+          {
+            text: this.thaiNumber((this.state.employeeData?.map((employee, index) => `${index + 1}. ${employee.first_name} ${employee.last_name.padEnd(30)}ตำแหน่ง ${employee.position_name}`).join("\n") || "")),
+            margin: [71, 0, 0, 0],
           },
           // {
-          //   text: this.thaiNumber(this.state.dataToExportPDF.fact),
-          //   margin: [71, 3, 0, 0],
-          //   // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
-          //   alignment: "justify",
-          //   lineHeight: 0.9,
-          //   margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+          //   text: this.thaiNumber((this.state.employeeData?.map((employee, index) => `ตำแหน่ง ${employee.position_name}`).join("\n") || "")),
+          //   margin: [215, -63, 0, 0],
           // },
           { text: `งบประมาณ`, margin: [71, 3, 0, 0], bold: true },
           {
@@ -285,12 +304,10 @@ class ExportReport extends React.Component {
             },
           },
           {
-            text: this.thaiNumber(this.state.dataToExportPDF.budget),
-            margin: [71, 3, 0, 0],
-            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
-            alignment: "justify",
-            lineHeight: 0.9,
-            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+            text: `\t\t\t\t\t${this.thaiNumber(this.state.dataToExportPDF.budget)}`,
+            alignment: "left",
+            lineHeight: 0.85,
+            preserveLeadingSpaces: true,
           },
           { text: `ระเบียบที่เกี่ยวข้อง`, margin: [71, 3, 0, 0], bold: true },
           {
@@ -301,15 +318,15 @@ class ExportReport extends React.Component {
             },
           },
           {
-            text: this.thaiNumber(this.state.dataToExportPDF.consideration),
-            margin: [71, 3, 0, 0],
-            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
-            alignment: "justify",
-            lineHeight: 0.9,
-            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+            text: `\t\t\t\t\t${this.thaiNumber(this.state.dataToExportPDF.pertinent_rule)}`,
+            alignment: "left",
+            lineHeight: 0.85,
+            preserveLeadingSpaces: true,
           },
-          { text: `/ข้อพิจารณา...`, bold: true, alignment: "right", },
-          { text: `ข้อพิจารณา`, margin: [71, 3, 0, 0], bold: true, pageBreak: "before" },
+          { text: `/ข้อพิจารณา...`, bold: true, alignment: "right" },
+          { text: `- ๒ -`, alignment: "center", pageBreak: "before" },
+          // { text: `- ๒ -`, margin: [0, 1, 0, 0], alignment: "center" },
+          { text: `ข้อพิจารณา`, margin: [71, 21, 0, 0], bold: true },
           {
             text: this.underlineText2(11),
             margin: [71, -19.2, 0, 0],
@@ -318,13 +335,14 @@ class ExportReport extends React.Component {
             },
           },
           {
-            text: this.thaiNumber(this.state.dataToExportPDF.pertinent_rule),
-            margin: [71, 3, 0, 0],
-            // margin: this.breakLine(this.thaiNumber(this.state.dataToExportPDF.original)) ? [0, 0, 0, 0] : [71, 3, 0, 0],
-            alignment: "justify",
-            lineHeight: 0.9,
-            margin: (i, node) => [0, i === 0 ? 0 : 3, 0, 0],
+            text: `\t\t\t\t\t${this.thaiNumber(this.state.dataToExportPDF.consideration)}`,
+            alignment: "left",
+            lineHeight: 0.85,
+            preserveLeadingSpaces: true,
           },
+          { text: `จึงเรียนมาเพื่อโปรดพิจารณา  หากเห็นชอบโปรดลงนามในเอกสารที่เสนอมาพร้อมนี้`, margin: [71, 2.5, 0, 0] },
+          { text: `(นายชัยเกียร  เกษรบัวทอง)`, margin: [71, 45, 0, 0], alignment: "center" },
+          { text: `ผู้อำนวยการกองยุทธศาสตร์และงบประมาณ`, margin: [71, -3, 0, 0], alignment: "center" },
         ],
         defaultStyle: {
           font: "THSarabunNew",
@@ -334,7 +352,7 @@ class ExportReport extends React.Component {
 
       var pdfDoc = pdfMake.createPdf(docDefinition);
       pdfDoc.open();
-      // pdfDoc.download("ใบลา");
+      // pdfDoc.download("แบบขออนุมัติเดินทางไปราชการ");
     }
   };
 

@@ -165,7 +165,7 @@ class Update extends React.Component {
     e.preventDefault();
     this.setState({ loading: true });
     const { history } = this.props;
-    const actionText = submit ? "ยืนยันส่งเอกสาร" : "ยืนยันเพิ่มรายการนี้";
+    const actionText = submit ? "ยืนยันส่งเอกสาร" : "ยืนยันแก้ไขรายการนี้";
     const confirmText = submit ? "ยืนยันส่งเอกสารหรือไม่ ?" : "คุณแน่ใจหรือไม่ ?";
     Swal.fire({
       title: confirmText,

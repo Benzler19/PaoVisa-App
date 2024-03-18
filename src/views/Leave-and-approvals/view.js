@@ -29,14 +29,14 @@ export default class view extends React.Component {
 
   leaveTypeLabel = [
     { label: "แบบขออนุญาตไปราชการ", path: "/government-duty" },
-    { label: "แบบใบลาไปปฏิบัติงานในองค์กรระหว่างประเทศ", path: "/leave-and-approvals" },
-    { label: "แบบใบลาติดตามคู่สมรส", path: "/leave-and-approvals" },
-    { label: "แบบใบลาไปช่วยเหลือภริยาที่คลอดบุตร", path: "/leave-and-approvals" },
-    { label: "แบบใบลาไปศึกษา ฝึกอบรม ดูงาน หรือปฏิบัติการวิจัย", path: "/leave-and-approvals" },
-    { label: "แบบใบลาอุปสมบท", path: "/leave-and-approvals" },
-    { label: "แบบขอลาเข้ารับตรวจเลือก หรือเข้ารับเตรียมพล", path: "/leave-and-approvals" },
+    // { label: "แบบใบลาไปปฏิบัติงานในองค์กรระหว่างประเทศ", path: "/leave-and-approvals" },
+    // { label: "แบบใบลาติดตามคู่สมรส", path: "/leave-and-approvals" },
+    // { label: "แบบใบลาไปช่วยเหลือภริยาที่คลอดบุตร", path: "/leave-and-approvals" },
+    // { label: "แบบใบลาไปศึกษา ฝึกอบรม ดูงาน หรือปฏิบัติการวิจัย", path: "/leave-and-approvals" },
+    // { label: "แบบใบลาอุปสมบท", path: "/leave-and-approvals" },
+    // { label: "แบบขอลาเข้ารับตรวจเลือก หรือเข้ารับเตรียมพล", path: "/leave-and-approvals" },
     { label: "แบบขอลาป่วย/ลากิจส่วนตัว/ลาคลอดบุตร", path: "/leave" },
-    { label: "แบบขอยกเลิกวันลา", path: "/leave-and-approvals" },
+    // { label: "แบบขอยกเลิกวันลา", path: "/leave-and-approvals" },
     { label: "แบบขอลาพักผ่อน", path: "/leave" },
   ];
 
