@@ -1,16 +1,10 @@
 import React from "react";
-import { Button } from "@mui/material";
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
-import bg from "../../assets/image/white-bg.png";
 import kuth from "../../assets/image/kuth.png";
 
 import { EmployeeModel, LeaveModel, AttachmentModel, ContactModel, OfficialDutyModel } from "../../models";
 const employee_model = new EmployeeModel();
-const leave_model = new LeaveModel();
-const contact_model = new ContactModel();
-const attachment_model = new AttachmentModel();
-const offcial_duty_model = new OfficialDutyModel();
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
@@ -64,8 +58,6 @@ class ExportReport extends React.Component {
   };
 
   dataPDF = async (dataToExportPDF) => {
-    console.log("dataToExportPDF", dataToExportPDF);
-
     const jsonString = JSON.stringify(dataToExportPDF.employee_table_uuid);
     const employeeItemString = jsonString.replace(/"\{/g, "{").replace(/\}"/g, "}").replace(/\\/g, "");
 
@@ -104,106 +96,8 @@ class ExportReport extends React.Component {
     return number.toString().replace(/\d/g, (digit) => thaiNumbers[digit]);
   };
 
-  // breakLine = (text) => {
-  //   const fontSize = 16; // Font size of the text
-  //   const containerWidth = 400; // Width of the container
-
-  //   // Function to estimate the width of the text
-  //   const estimateTextWidth = (text, fontSize) => {
-  //     const canvas = document.createElement("canvas");
-  //     const context = canvas.getContext("2d");
-  //     context.font = `${fontSize}px Arial`;
-  //     return context.measureText(text).width;
-  //   };
-
-  //   const textWidth = estimateTextWidth(text, fontSize);
-
-  //   // Check if the estimated width exceeds the container width
-  //   return textWidth > containerWidth;
-  // };
-
-  breakLine = (text) => {
-    const fontSize = 16; // Font size of the text
-    const containerWidth = 400; // Width of the container
-
-    // Function to estimate the width of the text
-    const estimateTextWidth = (text, fontSize) => {
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d");
-      context.font = `${fontSize}px Arial`;
-      return context.measureText(text).width;
-    };
-
-    // Check if the width of the text exceeds the container width
-    const textWidth = estimateTextWidth(text, fontSize);
-    return textWidth > containerWidth;
-  };
-
-  //   insertLineBreak(text) {
-  //     const containerWidth = 400; // Width of the container
-  //     const fontSize = 16; // Font size of the text
-
-  //     const estimateTextWidth = (text, fontSize) => {
-  //         const canvas = document.createElement("canvas");
-  //         const context = canvas.getContext("2d");
-  //         context.font = `${fontSize}px Arial`;
-  //         return context.measureText(text).width;
-  //     };
-
-  //     let lines = [];
-  //     let currentLine = '';
-  //     for (let i = 0; i < text.length; i++) {
-  //         const currentChar = text[i];
-  //         const currentLineWidth = estimateTextWidth(currentLine + currentChar, fontSize);
-  //         if (currentLineWidth <= containerWidth || currentChar === ' ' || currentChar === '\n') {
-  //             currentLine += currentChar;
-  //         } else {
-  //             lines.push(currentLine.trim());
-  //             currentLine = currentChar;
-  //         }
-  //     }
-  //     lines.push(currentLine.trim());
-  //     return lines.join('\n');
-  // }
-
-  insertLineBreak(text) {
-    const pageWidth = 595.28; // A4 page width in points (1 point = 1/72 inch)
-    const marginWidth = 85.05 + 56.7; // Total left and right margins
-    const containerWidth = pageWidth - marginWidth; // Width of the container within the margins
-    const fontSize = 16; // Font size of the text
-
-    const estimateTextWidth = (text, fontSize) => {
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d");
-      context.font = `${fontSize}px Arial`;
-      return context.measureText(text).width;
-    };
-
-    let lines = [];
-    let currentLine = "";
-    let foundLineBreak = false;
-    for (let i = 0; i < text.length; i++) {
-      const currentChar = text[i];
-      const currentLineWidth = estimateTextWidth(currentLine + currentChar, fontSize);
-      if (currentChar === "\n" && !foundLineBreak) {
-        lines.push(currentLine.trim());
-        currentLine = "";
-        foundLineBreak = true;
-      } else if (currentLineWidth <= containerWidth || currentChar === " ") {
-        currentLine += currentChar;
-      } else {
-        lines.push(currentLine.trim());
-        currentLine = currentChar;
-      }
-    }
-    lines.push(currentLine.trim());
-    return lines.join("\n");
-  }
-
   exportPDF = async () => {
     if (this.state.dataToExportPDF) {
-      const employeeNames = this.state.employeeData?.map((employee, index) => `${employee.first_name} ${employee.last_name}`).join("\n") || "";
-      console.log("Employee Names:", employeeNames); // Log employee names for debugging
       var docDefinition = {
         pageSize: "A4",
         pageMargins: [85.05, 42.525, 56.7, 56.7],
@@ -267,7 +161,7 @@ class ExportReport extends React.Component {
           },
           {
             text: `\t\t\t\t\t${this.thaiNumber(this.state.dataToExportPDF.original)}`,
-            alignment: "justify",
+            alignment: "left",
             lineHeight: 0.85,
             preserveLeadingSpaces: true,
             margin: [0, 0, 0, 0],
@@ -288,13 +182,20 @@ class ExportReport extends React.Component {
             margin: [0, 0, 0, 0],
           },
           {
-            text: this.thaiNumber((this.state.employeeData?.map((employee, index) => `${index + 1}. ${employee.first_name} ${employee.last_name.padEnd(30)}ตำแหน่ง ${employee.position_name}`).join("\n") || "")),
-            margin: [71, 0, 0, 0],
+            columns: [
+              {
+                text: this.thaiNumber(
+                  this.state.employeeData?.map((employee, index) => `${index + 1}. ${employee.first_name} ${employee.last_name}`).join("\n") || ""
+                ),
+                width: 215,
+                margin: [71, 0, 0, 0],
+              },
+              {
+                text: this.thaiNumber(this.state.employeeData?.map((employee) => `ตำแหน่ง  ${employee.position_name}`).join("\n") || ""),
+                width: "*", 
+              },
+            ],
           },
-          // {
-          //   text: this.thaiNumber((this.state.employeeData?.map((employee, index) => `ตำแหน่ง ${employee.position_name}`).join("\n") || "")),
-          //   margin: [215, -63, 0, 0],
-          // },
           { text: `งบประมาณ`, margin: [71, 3, 0, 0], bold: true },
           {
             text: this.underlineText2(11),
@@ -323,7 +224,7 @@ class ExportReport extends React.Component {
             lineHeight: 0.85,
             preserveLeadingSpaces: true,
           },
-          { text: `/ข้อพิจารณา...`, bold: true, alignment: "right" },
+          { text: `/ข้อพิจารณา...`, bold: true, alignment: "right", absolutePosition: { x: 473, y: 720 } },
           { text: `- ๒ -`, alignment: "center", pageBreak: "before" },
           // { text: `- ๒ -`, margin: [0, 1, 0, 0], alignment: "center" },
           { text: `ข้อพิจารณา`, margin: [71, 21, 0, 0], bold: true },

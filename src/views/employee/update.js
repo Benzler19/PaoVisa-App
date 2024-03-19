@@ -78,6 +78,7 @@ class Update extends React.Component {
       let employee = await employee_model.getEmployeeTableById({
         primaryKey: code,
       });
+      console.log('employee', employee)
       const {
         employee_table_uuid,
         employee_code,
@@ -331,6 +332,7 @@ class Update extends React.Component {
 
   render() {
     const { isDialogOpen } = this.state;
+    console.log('this.state.first_name', this.state.first_name)
     return (
       <>
         <div
