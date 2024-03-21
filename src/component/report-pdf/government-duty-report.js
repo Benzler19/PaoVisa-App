@@ -220,7 +220,7 @@ class ExportReport extends React.Component {
           },
           {
             text: `\t\t\t\t\t${this.thaiNumber(this.state.dataToExportPDF.pertinent_rule)}`,
-            alignment: "left",
+            alignment: "justify",
             lineHeight: 0.85,
             preserveLeadingSpaces: true,
           },
