@@ -1,47 +1,28 @@
 import React from "react";
 import Resizer from "react-image-file-resizer";
 import { triggerBase64Download } from "react-base64-downloader";
-import {
-  Paper,
-  Button,
-  IconButton,
-  Grid,
-  Box,
-  Card,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-} from "@mui/material";
+import { Paper, Button, IconButton, Grid, Box, Card, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import CheckBoxOutlineBlankOutlinedIcon from "@mui/icons-material/CheckBoxOutlineBlankOutlined";
 import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import { Link } from "react-router-dom";
 import {
   LeaveModel,
-  DocumentStatusModel,
   EmployeeModel,
   AssignmentModel,
   ContactModel,
   CancelModel,
   AttachmentModel,
-  PositionModel,
-  BureausModel,
-  PrefixModel,
 } from "../../models";
 import { AttachFile, ContactEmergency } from "@mui/icons-material";
 import dateFormat from "../../utils/date-format";
 import ExportReport from "../../component/customComponent/report-pdf";
 const leave_model = new LeaveModel();
-const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
 const assignment_model = new AssignmentModel();
 const contact_model = new ContactModel();
 const cancel_model = new CancelModel();
 const attachment_model = new AttachmentModel();
-const position_model = new PositionModel();
-const bureaus_model = new BureausModel();
-const prefix_model = new PrefixModel();
+
 
 class Detail extends React.Component {
   constructor(props) {
@@ -63,33 +44,21 @@ class Detail extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
-      let employeeDropDown = await employee_model.getEmployeeDropDown();
-      let positionDropDown = await position_model.getPositionDropdown();
-      let bureausDropDown = await bureaus_model.getBureausDropdown();
-      let prefixDropDown = await prefix_model.getPrefixDropdown();
       let { code } = this.props.match.params;
       let leave = await leave_model.getLeaveTableById({
         primaryKey: code,
       });
       const {
         leave_table_uuid,
-        leave_type_table_uuid,
         leave_type,
         startdate,
         enddate,
         starttime,
         endtime,
         employee_table_uuid,
-        position_table_uuid,
-        bureaus_table_uuid,
-        prefix_table_uuid,
         first_name,
         last_name,
         description,
-        document_status_table_uuid,
-        status_name,
-        status_code,
         lead_name,
         lead_reason,
         adminofficer_name,
@@ -103,9 +72,9 @@ class Detail extends React.Component {
         director_approve,
         president_approve,
         created_date,
-        contact_table_uuid
+        contact_table_uuid,
       } = leave;
-      const year = new Date(leave.startdate).getFullYear()+543;
+      const year = new Date(leave.startdate).getFullYear() + 543;
       let fiscalYear = "";
       let startDate = new Date(`${year - 1}/10/01`);
       let endDate = new Date(`${year}/09/30`);
@@ -118,12 +87,12 @@ class Detail extends React.Component {
       } else {
         fiscalYear = year;
       }
-      const { sumVationLeave, sumPersonalLeave, sumSickLeave } =
-        await leave_model.initialDataDayOfLeave({
-          primaryKey: employee_table_uuid,
-          year: `${fiscalYear}`,
-          startdate: startdate,
-        });
+      const { sumVationLeave, sumPersonalLeave, sumSickLeave } = await leave_model.initialDataDayOfLeave({
+        primaryKey: employee_table_uuid,
+        year: `${fiscalYear}`,
+        startdate: startdate,
+        created_date: created_date,
+      });
       let totalPersonalLeave = sumPersonalLeave;
       let totalSickLeave = sumSickLeave;
       let totalVationLeave = sumVationLeave;
@@ -138,13 +107,9 @@ class Detail extends React.Component {
         primaryKey: employee_table_uuid,
         year: `${fiscalYear}`,
         startdate: startdate,
+        created_date: created_date,
       });
-      const {
-        startdate: latest_startdate,
-        enddate: latest_enddate,
-        leave_type: latest_leavetype,
-        day_diff: latest_daydiff,
-      } = latestLeave;
+      const { startdate: latest_startdate, enddate: latest_enddate, leave_type: latest_leavetype, day_diff: latest_daydiff } = latestLeave;
       let assignment = await assignment_model.getAssignmentTableByLeave({
         primaryKey: leave_table_uuid,
       });
@@ -158,75 +123,37 @@ class Detail extends React.Component {
       let contact = await contact_model.getContactTableByLeave({
         primaryKey: contact_table_uuid,
       });
-      const contactData = contact.error ? "" : contact
+      const contactData = contact.error ? "" : contact;
       let cancel = await cancel_model.getCancelTableByLeave({
         primaryKey: leave_table_uuid,
       });
-      const {
-        cancel_table_uuid,
-        new_startdate,
-        new_enddate,
-        new_starttime,
-        new_endtime,
-        new_daydiff,
-        cancel_description,
-      } = cancel;
+      const { cancel_table_uuid, new_startdate, new_enddate, new_starttime, new_endtime, new_daydiff, cancel_description } = cancel;
       let attachment = await attachment_model.getAttachmentTableByLeave({
         ref_uuid: code,
       });
-      let signature = await attachment_model.getAttachmentTableBySignature({
-        ref_uuid: employee_table_uuid,
-      });
-      let signatureLead = await attachment_model.getAttachmentTableBySignature({
-        ref_uuid: lead_name,
-      });
-      let employeeLead = await employee_model.getEmployeeTableById({
-        primaryKey: lead_name,
-      });
-      let signatureAdmin = await attachment_model.getAttachmentTableBySignature(
-        {
-          ref_uuid: adminofficer_name,
-        }
-      );
-      let employeeAdmin = await employee_model.getEmployeeTableById({
-        primaryKey: adminofficer_name,
-      });
-      let signatureDirector =
-        await attachment_model.getAttachmentTableBySignature({
-          ref_uuid: director_name,
-        });
-      let employeeDirector = await employee_model.getEmployeeTableById({
-        primaryKey: director_name,
-      });
-      let signaturePresident =
-        await attachment_model.getAttachmentTableBySignature({
-          ref_uuid: president_name,
-        });
-      let employeePresident = await employee_model.getEmployeeTableById({
-        primaryKey: president_name,
-      });
+
+      const uuid = [leave.employee_table_uuid, leave.lead_name, leave.adminofficer_name, leave.director_name, leave.president_name];
+      let employee = await employee_model.getEmployeeTableById({ primaryKey: uuid });
+      const employeeMap = employee.reduce((map, emp) => {
+        map[emp.employee_table_uuid] = emp;
+        return map;
+      }, {});
+      const employeeData = uuid.map((id) => (id !== null ? employeeMap[id] || null : null));
+      let signature = await attachment_model.getAttachmentTableBySignature({ ref_uuid: uuid });
+      const attachmentMap = signature.reduce((map, att) => {
+        map[att.ref_uuid] = att;
+        return map;
+      }, {});
+      const attachmentData = uuid.map((id) => (id !== null ? attachmentMap[id] || null : null));
       this.setState({
-        EmployeeDropDown: employeeDropDown,
-        LeaveTypeDropDown: leavetypeDropDown,
-        prefixDropDown,
-        positionDropDown,
-        bureausDropDown,
-        status_name,
-        status_code,
-        leave_table_uuid,
-        leave_type_table_uuid,
         leave_type,
         startdate,
         enddate,
         starttime,
         endtime,
         employee_table_uuid,
-        position_table_uuid,
-        bureaus_table_uuid,
-        prefix_table_uuid,
         first_name,
         last_name,
-        document_status_table_uuid,
         description,
         leaveDay,
         lead_approve,
@@ -239,13 +166,13 @@ class Detail extends React.Component {
         assignment_name,
         assignment_date,
         assignment_description,
-        address_detail: contactData ? contactData.address.address_detail: "",
-        sub_district: contactData ? contactData.address.name_th: "",
-        district: contactData ? contactData.address.district_name_th: "",
-        province: contactData ? contactData.address.name: "",
-        zip_code: contactData ? contactData.contact.zip_code: "",
-        telephone: contactData ? contactData.contact.contact_telephone: "",
-        email: contactData ? contactData.contact.contact_email: "",
+        address_detail: contactData ? contactData.address.address_detail : "",
+        sub_district: contactData ? contactData.address.name_th : "",
+        district: contactData ? contactData.address.district_name_th : "",
+        province: contactData ? contactData.address.name : "",
+        zip_code: contactData ? contactData.contact.zip_code : "",
+        telephone: contactData ? contactData.contact.contact_telephone : "",
+        email: contactData ? contactData.contact.contact_email : "",
         lead_name,
         lead_reason,
         adminofficer_name,
@@ -261,27 +188,16 @@ class Detail extends React.Component {
         cancel_description,
         new_daydiff,
         base64StringFirst: attachment.file_content,
-        signatureImage: signature.file_content,
-        signatureLead: signatureLead.file_content,
-        signatureAdmin: signatureAdmin.file_content,
-        signatureDirector: signatureDirector.file_content,
-        signaturePresident: signaturePresident.file_content,
-        leadPrefix: employeeLead.prefix_table_uuid,
-        leadFirstName: employeeLead.first_name,
-        leadLastName: employeeLead.last_name,
-        leadPosition: employeeLead.position_table_uuid,
-        adminPrefix: employeeAdmin.prefix_table_uuid,
-        adminFirstName: employeeAdmin.first_name,
-        adminLastName: employeeAdmin.last_name,
-        adminPosition: employeeAdmin.position_table_uuid,
-        directorPrefix: employeeDirector.prefix_table_uuid,
-        directorFirstName: employeeDirector.first_name,
-        directorLastName: employeeDirector.last_name,
-        directorPosition: employeeDirector.position_table_uuid,
-        presidentPrefix: employeePresident.prefix_table_uuid,
-        presidentFirstName: employeePresident.first_name,
-        presidentLastName: employeePresident.last_name,
-        presidentPosition: employeePresident.position_table_uuid,
+        employeeSignature: attachmentData[0] ? attachmentData[0].file_content : "",
+        leadSignature: attachmentData[1] ? attachmentData[1].file_content : "",
+        adminofficerSignature: attachmentData[2] ? attachmentData[2].file_content : "",
+        directorSignature: attachmentData[3] ? attachmentData[3].file_content : "",
+        presidentSignature: attachmentData[4] ? attachmentData[4].file_content : "",
+        employeeData: employeeData[0] ? employeeData[0] : "",
+        leadData: employeeData[1] ? employeeData[1] : "",
+        adminofficerData: employeeData[2] ? employeeData[2] : "",
+        directorData: employeeData[3] ? employeeData[3] : "",
+        presidentData: employeeData[4] ? employeeData[4] : "",
         sumVationLeave,
         sumPersonalLeave,
         sumSickLeave,
@@ -295,27 +211,6 @@ class Detail extends React.Component {
       });
     });
 
-  getPositionLabel = (position) => {
-    const selectedOption = this.state.positionDropDown.find(
-      (option) => option.value === position
-    );
-    return selectedOption ? selectedOption.label : "";
-  };
-
-  getBureausLabel = () => {
-    const selectedOption = this.state.bureausDropDown.find(
-      (option) => option.value === this.state.bureaus_table_uuid
-    );
-    return selectedOption ? selectedOption.label : "";
-  };
-
-  getPrefixLabel = (prefix) => {
-    const selectedOption = this.state.prefixDropDown.find(
-      (option) => option.value === prefix
-    );
-    return selectedOption ? selectedOption.label : "";
-  };
-
   formattedDate = (formatdate) => {
     if (!formatdate) {
       return {
@@ -325,7 +220,7 @@ class Detail extends React.Component {
     } else {
       const date = new Date(formatdate);
       const day = date.getDate();
-      const month = date.toLocaleString("default", { month: "long" });
+      const month = date.toLocaleString("th-TH", { month: "long" });
       const year = date.getFullYear();
       const formattedDate = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       const formattedDateLeave = `${day} ${month} พ.ศ. ${year + 543}`;
@@ -343,7 +238,7 @@ class Detail extends React.Component {
 
   _onDataReport = () => {
     this._fetchData();
-  }
+  };
 
   render() {
     const { page, rowsPerPage } = this.state;
@@ -403,9 +298,7 @@ class Detail extends React.Component {
                 >
                   <Grid item md={7} sm={6} xs={12}></Grid>
                   <Grid item md={5} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>
-                      เขียนที่ องค์การบริหารส่วนจังหวัดนครราชสีมา
-                    </label>
+                    <label style={{ textAlign: "left" }}>เขียนที่ องค์การบริหารส่วนจังหวัดนครราชสีมา</label>
                   </Grid>
                   <Grid item md={7} sm={6} xs={12}></Grid>
                   <Grid item md={5} sm={6} xs={12}>
@@ -414,10 +307,7 @@ class Detail extends React.Component {
                         marginBottom: "0.5rem",
                       }}
                     >
-                      {
-                        this.formattedDate(this.state.created_date)
-                          .formattedDate
-                      }
+                      {this.formattedDate(this.state.created_date).formattedDate}
                     </label>
                   </Grid>
                 </Grid>
@@ -433,17 +323,12 @@ class Detail extends React.Component {
                 >
                   <Grid item md={6} sm={6} xs={12}>
                     <label style={{ textAlign: "left" }}>เรื่อง </label>
-                    <label style={{ textAlign: "left" }}>
-                      {" "}
-                      {this.state.leave_type}
-                    </label>
+                    <label style={{ textAlign: "left" }}> {this.state.leave_type}</label>
                   </Grid>
                   <Grid item md={6} sm={6} xs={12}></Grid>
                   <Grid item md={6} sm={6} xs={12}>
                     <label style={{ textAlign: "left" }}>เรียน </label>
-                    <label style={{ textAlign: "left" }}>
-                      ........................................................................
-                    </label>
+                    <label style={{ textAlign: "left" }}>........................................................................</label>
                   </Grid>
                 </Grid>
 
@@ -457,9 +342,7 @@ class Detail extends React.Component {
                   spacing={1}
                 >
                   <Grid item md={4.5} sm={6} xs={12}>
-                    <label style={{ textAlign: "left", marginLeft: "5rem" }}>
-                      ข้าพเจ้า{" "}
-                    </label>
+                    <label style={{ textAlign: "left", marginLeft: "5rem" }}>ข้าพเจ้า </label>
                     <label
                       style={{
                         textAlign: "left",
@@ -467,20 +350,12 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {`${
-                        this.state.prefix_table_uuid
-                          ? this.getPrefixLabel(this.state.prefix_table_uuid)
-                          : ""
-                      }${this.state.first_name} ${this.state.last_name}`}
+                      {`${this.state.employeeData?.prefix_name ? this.state.employeeData?.prefix_name : ""}${this.state.first_name} ${
+                        this.state.last_name
+                      }`}
                     </label>
                   </Grid>
-                  <Grid
-                    item
-                    md={7}
-                    sm={6}
-                    xs={12}
-                    sx={{ marginRight: "0.5rem" }}
-                  >
+                  <Grid item md={7} sm={6} xs={12} sx={{ marginRight: "0.5rem" }}>
                     <label style={{ textAlign: "left" }}>ตำแหน่ง</label>
                     <label
                       style={{
@@ -490,22 +365,10 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {`${
-                        this.state.position_table_uuid
-                          ? this.getPositionLabel(
-                              this.state.position_table_uuid
-                            )
-                          : ""
-                      } `}
+                      {`${this.state.employeeData?.position_name ? this.state.employeeData?.position_name : ""} `}
                     </label>
                   </Grid>
-                  <Grid
-                    item
-                    md={12}
-                    sm={6}
-                    xs={12}
-                    sx={{ marginRight: "0.5rem" }}
-                  >
+                  <Grid item md={12} sm={6} xs={12} sx={{ marginRight: "0.5rem" }}>
                     <label style={{ textAlign: "left" }}>สังกัด</label>
                     <label
                       style={{
@@ -515,11 +378,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {`${
-                        this.state.bureaus_table_uuid
-                          ? this.getBureausLabel()
-                          : ""
-                      } `}
+                      {`${this.state.employeeData?.bureaus_name ? this.state.employeeData?.bureaus_name : ""} `}
                     </label>
                   </Grid>
                   <Grid item xs={12} sx={{ marginRight: "0.5rem" }}>
@@ -527,47 +386,29 @@ class Detail extends React.Component {
                       ขอลา{" "}
                       {this.state.leave_type === "ลาพักผ่อน" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาพักผ่อน{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลาพักผ่อน{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาพักผ่อน{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลาพักผ่อน{" "}
                         </>
                       )}
                       {this.state.leave_type === "ลากิจส่วนตัว" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลากิจส่วนตัว{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลากิจส่วนตัว{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลากิจส่วนตัว{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลากิจส่วนตัว{" "}
                         </>
                       )}
                       {this.state.leave_type === "ลาป่วย" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาป่วย{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลาป่วย{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาป่วย{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลาป่วย{" "}
                         </>
                       )}
                     </label>
@@ -601,22 +442,12 @@ class Detail extends React.Component {
                           aria-labelledby="alert-dialog-title"
                           aria-describedby="alert-dialog-description"
                         >
-                          <DialogTitle id="alert-dialog-title">
-                            {"ใบรับรองแพทย์"}
-                          </DialogTitle>
+                          <DialogTitle id="alert-dialog-title">{"ใบรับรองแพทย์"}</DialogTitle>
                           <DialogContent>
                             <img src={this.state.base64StringFirst} />
                           </DialogContent>
                           <DialogActions>
-                            <Button
-                              onClick={() =>
-                                triggerBase64Download(
-                                  this.state.base64StringFirst,
-                                  "ใบรับรองแพทย์"
-                                )
-                              }
-                              color="primary"
-                            >
+                            <Button onClick={() => triggerBase64Download(this.state.base64StringFirst, "ใบรับรองแพทย์")} color="primary">
                               ดาวน์โหลด
                             </Button>
                             <Button onClick={this.handleClose} color="primary">
@@ -638,10 +469,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {
-                        this.formattedDate(this.state.startdate)
-                          .formattedDateLeave
-                      }
+                      {this.formattedDate(this.state.startdate).formattedDateLeave}
                     </label>
                   </Grid>
                   <Grid item md={4} sm={4} xs={12}>
@@ -653,10 +481,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {
-                        this.formattedDate(this.state.enddate)
-                          .formattedDateLeave
-                      }
+                      {this.formattedDate(this.state.enddate).formattedDateLeave}
                     </label>
                   </Grid>
                   <Grid item md={4} sm={4} xs={8}>
@@ -678,47 +503,29 @@ class Detail extends React.Component {
                       ครั้งสุดท้ายข้าพเจ้าได้{" "}
                       {this.state.latest_leavetype === "ลาพักผ่อน" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาพักผ่อน{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลาพักผ่อน{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาพักผ่อน{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลาพักผ่อน{" "}
                         </>
                       )}
                       {this.state.latest_leavetype === "ลากิจส่วนตัว" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลากิจส่วนตัว{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลากิจส่วนตัว{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลากิจส่วนตัว{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลากิจส่วนตัว{" "}
                         </>
                       )}
                       {this.state.latest_leavetype === "ลาป่วย" ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาป่วย{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ลาป่วย{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ลาป่วย{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ลาป่วย{" "}
                         </>
                       )}
                     </label>
@@ -732,10 +539,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {
-                        this.formattedDate(this.state.latest_startdate)
-                          .formattedDateLeave
-                      }
+                      {this.formattedDate(this.state.latest_startdate).formattedDateLeave}
                     </label>
                   </Grid>
                   <Grid item md={4} sm={4} xs={12}>
@@ -747,10 +551,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {
-                        this.formattedDate(this.state.latest_enddate)
-                          .formattedDateLeave
-                      }
+                      {this.formattedDate(this.state.latest_enddate).formattedDateLeave}
                     </label>
                   </Grid>
                   <Grid item md={4} sm={4} xs={8}>
@@ -763,9 +564,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {this.state.latest_daydiff
-                        ? this.state.latest_daydiff
-                        : "-"}
+                      {this.state.latest_daydiff ? this.state.latest_daydiff : "-"}
                     </label>
                     <label style={{ textAlign: "left" }}>วัน</label>
                   </Grid>
@@ -784,26 +583,10 @@ class Detail extends React.Component {
                         width: "90%",
                       }}
                     >
-                      {`${
-                        this.state.address_detail
-                          ? this.state.address_detail
-                          : ""
-                      }  ${
-                        this.state.sub_district
-                          ? `ตำบล${this.state.sub_district}`
-                          : ""
-                      } ${
-                        this.state.district
-                          ? `อำเภอ${this.state.district}`
-                          : ""
-                      } ${
-                        this.state.province
-                          ? `จังหวัด${this.state.province}`
-                          : ""
-                      } ${
-                        this.state.zip_code
-                          ? this.state.zip_code
-                          : ""
+                      {`${this.state.address_detail ? this.state.address_detail : ""}  ${
+                        this.state.sub_district ? `ตำบล${this.state.sub_district}` : ""
+                      } ${this.state.district ? `อำเภอ${this.state.district}` : ""} ${this.state.province ? `จังหวัด${this.state.province}` : ""} ${
+                        this.state.zip_code ? this.state.zip_code : ""
                       }`}
                     </label>
                   </Grid>
@@ -821,11 +604,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                     {
-                        this.state.telephone
-                          ? this.state.telephone
-                          : "-"
-                      }
+                      {this.state.telephone ? this.state.telephone : "-"}
                     </label>
                   </Grid>
                   <Grid item md={8} sm={6} xs={12}>
@@ -842,19 +621,11 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                     {
-                        this.state.email
-                          ? this.state.email
-                          : "-"
-                      }
+                      {this.state.email ? this.state.email : "-"}
                     </label>
                   </Grid>
                 </Grid>
-                <Grid
-                  container
-                  sx={{ padding: "0.5rem", justifyContent: "center" }}
-                  spacing={1}
-                >
+                <Grid container sx={{ padding: "0.5rem", justifyContent: "center" }} spacing={1}>
                   <Grid item md={5} sm={6} xs={12}></Grid>
                   <Grid
                     item
@@ -874,18 +645,16 @@ class Detail extends React.Component {
                           marginLeft: "0.5rem",
                           borderBottom: "1px dashed",
                         }}
-                        src={this.state.signatureImage}
+                        src={this.state.employeeSignature}
                         width="100rem"
                         height="40rem"
                       />
                     </label>
                     <label style={{ marginBottom: "0.5rem" }}>
                       ({" "}
-                      {`${
-                        this.state.prefix_table_uuid
-                          ? this.getPrefixLabel(this.state.prefix_table_uuid)
-                          : ""
-                      }${this.state.first_name} ${this.state.last_name}`}{" "}
+                      {`${this.state.employeeData?.prefix_name ? this.state.employeeData?.prefix_name : ""}${this.state.first_name} ${
+                        this.state.last_name
+                      }`}{" "}
                       )
                     </label>
                     <label>
@@ -896,13 +665,7 @@ class Detail extends React.Component {
                           borderBottom: "1px dashed",
                         }}
                       >
-                        {`${
-                          this.state.position_table_uuid
-                            ? this.getPositionLabel(
-                                this.state.position_table_uuid
-                              )
-                            : ""
-                        } `}
+                        {`${this.state.employeeData?.position_name ? this.state.employeeData?.position_name : ""} `}
                       </label>
                     </label>
                   </Grid>
@@ -925,18 +688,10 @@ class Detail extends React.Component {
                           justifyContent: "space-between",
                         }}
                       >
-                        <label style={{ width: "20%", textAlign: "center" }}>
-                          ประเภทลา
-                        </label>
-                        <label style={{ width: "20%", textAlign: "center" }}>
-                          ลามาแล้ว
-                        </label>
-                        <label style={{ width: "20%", textAlign: "center" }}>
-                          ลาครั้งนี้
-                        </label>
-                        <label style={{ width: "20%", textAlign: "center" }}>
-                          รวมเป็น
-                        </label>
+                        <label style={{ width: "20%", textAlign: "center" }}>ประเภทลา</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>ลามาแล้ว</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>ลาครั้งนี้</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>รวมเป็น</label>
                       </div>
                       <div
                         style={{
@@ -944,22 +699,12 @@ class Detail extends React.Component {
                           justifyContent: "space-between",
                         }}
                       >
+                        <label style={{ width: "20%", textAlign: "center" }}>ป่วย</label>
+                        <label style={{ width: "20%", textAlign: "center" }}>{this.state.sumSickLeave} วัน</label>
                         <label style={{ width: "20%", textAlign: "center" }}>
-                          ป่วย
+                          {this.state.leave_type === "ลาป่วย" ? <span>{this.state.leaveDay} วัน</span> : <span>0 วัน</span>}
                         </label>
-                        <label style={{ width: "20%", textAlign: "center" }}>
-                          {this.state.sumSickLeave} วัน
-                        </label>
-                        <label style={{ width: "20%", textAlign: "center" }}>
-                          {this.state.leave_type === "ลาป่วย" ? (
-                            <span>{this.state.leaveDay} วัน</span>
-                          ) : (
-                            <span>0 วัน</span>
-                          )}
-                        </label>
-                        <label style={{ width: "20%", textAlign: "center" }}>
-                          {this.state.totalSickLeave} วัน
-                        </label>
+                        <label style={{ width: "20%", textAlign: "center" }}>{this.state.totalSickLeave} วัน</label>
                       </div>
                     </div>
                     <div
@@ -968,22 +713,12 @@ class Detail extends React.Component {
                         justifyContent: "space-between",
                       }}
                     >
+                      <label style={{ width: "20%", textAlign: "center" }}>กิจส่วนตัว</label>
+                      <label style={{ width: "20%", textAlign: "center" }}>{this.state.sumPersonalLeave} วัน</label>
                       <label style={{ width: "20%", textAlign: "center" }}>
-                        กิจส่วนตัว
+                        {this.state.leave_type === "ลากิจส่วนตัว" ? <span>{this.state.leaveDay} วัน</span> : <span>0 วัน</span>}
                       </label>
-                      <label style={{ width: "20%", textAlign: "center" }}>
-                        {this.state.sumPersonalLeave} วัน
-                      </label>
-                      <label style={{ width: "20%", textAlign: "center" }}>
-                        {this.state.leave_type === "ลากิจส่วนตัว" ? (
-                          <span>{this.state.leaveDay} วัน</span>
-                        ) : (
-                          <span>0 วัน</span>
-                        )}
-                      </label>
-                      <label style={{ width: "20%", textAlign: "center" }}>
-                        {this.state.totalPersonalLeave} วัน
-                      </label>
+                      <label style={{ width: "20%", textAlign: "center" }}>{this.state.totalPersonalLeave} วัน</label>
                     </div>
                     <div
                       style={{
@@ -991,22 +726,12 @@ class Detail extends React.Component {
                         justifyContent: "space-between",
                       }}
                     >
+                      <label style={{ width: "20%", textAlign: "center" }}>พักผ่อน</label>
+                      <label style={{ width: "20%", textAlign: "center" }}>{this.state.sumVationLeave} วัน</label>
                       <label style={{ width: "20%", textAlign: "center" }}>
-                        พักผ่อน
+                        {this.state.leave_type === "ลาพักผ่อน" ? <span>{this.state.leaveDay} วัน</span> : <span>0 วัน</span>}
                       </label>
-                      <label style={{ width: "20%", textAlign: "center" }}>
-                        {this.state.sumVationLeave} วัน
-                      </label>
-                      <label style={{ width: "20%", textAlign: "center" }}>
-                        {this.state.leave_type === "ลาพักผ่อน" ? (
-                          <span>{this.state.leaveDay} วัน</span>
-                        ) : (
-                          <span>0 วัน</span>
-                        )}
-                      </label>
-                      <label style={{ width: "20%", textAlign: "center" }}>
-                        {this.state.totalVationLeave} วัน
-                      </label>
+                      <label style={{ width: "20%", textAlign: "center" }}>{this.state.totalVationLeave} วัน</label>
                     </div>
                   </Grid>
                   <Grid
@@ -1035,32 +760,20 @@ class Detail extends React.Component {
                     >
                       {this.state.lead_approve === true ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต{" "}
                         </>
                       )}
                       {this.state.lead_approve === false ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ไม่เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ไม่เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต{" "}
                         </>
                       )}
                     </label>
@@ -1085,13 +798,13 @@ class Detail extends React.Component {
                       }}
                     >
                       (ลงชื่อ)
-                      {this.state.signatureLead ? (
+                      {this.state.leadSignature ? (
                         <img
                           style={{
                             marginLeft: "0.5rem",
                             borderBottom: "1px dotted",
                           }}
-                          src={this.state.signatureLead}
+                          src={this.state.leadSignature}
                           width="100rem"
                           height="40rem"
                         />
@@ -1105,15 +818,9 @@ class Detail extends React.Component {
                       }}
                     >
                       ({" "}
-                      {`${
-                        this.state.leadPrefix
-                          ? this.getPrefixLabel(this.state.leadPrefix)
-                          : "........................................................................"
-                      }${
-                        this.state.leadFirstName ? this.state.leadFirstName : ""
-                      } ${
-                        this.state.leadLastName ? this.state.leadLastName : ""
-                      }`}{" "}
+                      {`${this.state.leadData?.prefix_name ? this.state.leadData?.prefix_name : ""}${
+                        this.state.leadData?.first_name ? this.state.leadData?.first_name : "         "
+                      } ${this.state.leadData?.last_name ? this.state.leadData?.last_name : "         "}`}{" "}
                       )
                     </label>
                     <label
@@ -1131,8 +838,8 @@ class Detail extends React.Component {
                         }
                       >
                         {`${
-                          this.state.leadPosition
-                            ? this.getPositionLabel(this.state.leadPosition)
+                          this.state.leadData?.position_name
+                            ? this.state.leadData?.position_name
                             : "........................................................................."
                         } `}
                       </label>
@@ -1155,13 +862,13 @@ class Detail extends React.Component {
                       }}
                     >
                       (ลงชื่อ)
-                      {this.state.signatureAdmin ? (
+                      {this.state.adminofficerSignature ? (
                         <img
                           style={{
                             marginLeft: "0.5rem",
                             borderBottom: "1px dotted",
                           }}
-                          src={this.state.signatureAdmin}
+                          src={this.state.adminofficerSignature}
                           width="100rem"
                           height="40rem"
                         />
@@ -1176,17 +883,9 @@ class Detail extends React.Component {
                       }}
                     >
                       ({" "}
-                      {`${
-                        this.state.adminPrefix
-                          ? this.getPrefixLabel(this.state.adminPrefix)
-                          : ""
-                      }${
-                        this.state.adminFirstName
-                          ? this.state.adminFirstName
-                          : ""
-                      } ${
-                        this.state.adminLastName ? this.state.adminLastName : ""
-                      }`}{" "}
+                      {`${this.state.adminofficerData?.prefix_name ? this.state.adminofficerData?.prefix_name : ""}${
+                        this.state.adminofficerData?.first_name ? this.state.adminofficerData?.first_name : "        "
+                      } ${this.state.adminofficerData?.last_name ? this.state.adminofficerData?.last_name : "        "}`}{" "}
                       )
                     </label>
                     <label
@@ -1204,8 +903,8 @@ class Detail extends React.Component {
                         }
                       >
                         {`${
-                          this.state.adminPosition
-                            ? this.getPositionLabel(this.state.adminPosition)
+                          this.state.adminofficerData?.position_name
+                            ? this.state.adminofficerData?.position_name
                             : "......................................................................"
                         } `}
                       </label>
@@ -1215,10 +914,7 @@ class Detail extends React.Component {
                         marginBottom: "0.5rem",
                       }}
                     >
-                      {
-                        this.formattedDate(this.state.adminofficer_examine_date)
-                          .formattedDate
-                      }
+                      {this.formattedDate(this.state.adminofficer_examine_date).formattedDate}
                     </label>
                   </Grid>
                 </Grid>
@@ -1249,32 +945,20 @@ class Detail extends React.Component {
                     >
                       {this.state.director_approve === true ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> เห็นควรอนุญาต{" "}
                         </>
                       )}
                       {this.state.director_approve === false ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ไม่เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ไม่เห็นควรอนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่เห็นควรอนุญาต{" "}
                         </>
                       )}
                     </label>
@@ -1299,13 +983,13 @@ class Detail extends React.Component {
                       }}
                     >
                       (ลงชื่อ)
-                      {this.state.signatureDirector ? (
+                      {this.state.directorSignature ? (
                         <img
                           style={{
                             marginLeft: "0.5rem",
                             borderBottom: "1px dotted",
                           }}
-                          src={this.state.signatureDirector}
+                          src={this.state.directorSignature}
                           width="100rem"
                           height="40rem"
                         />
@@ -1320,17 +1004,11 @@ class Detail extends React.Component {
                     >
                       ({" "}
                       {`${
-                        this.state.directorPrefix
-                          ? this.getPrefixLabel(this.state.directorPrefix)
+                        this.state.directorData?.prefix_name
+                          ? this.state.directorData?.prefix_name
                           : "........................................................................"
-                      }${
-                        this.state.directorFirstName
-                          ? this.state.directorFirstName
-                          : ""
-                      } ${
-                        this.state.directorLastName
-                          ? this.state.directorLastName
-                          : ""
+                      }${this.state.directorData?.first_name ? this.state.directorData?.first_name : "        "} ${
+                        this.state.directorData?.last_name ? this.state.directorData?.last_name : "        "
                       }`}{" "}
                       )
                     </label>
@@ -1349,8 +1027,8 @@ class Detail extends React.Component {
                         }
                       >
                         {`${
-                          this.state.directorPosition
-                            ? this.getPositionLabel(this.state.directorPosition)
+                          this.state.directorData?.position_name
+                            ? this.state.directorData?.position_name
                             : "........................................................................."
                         } `}
                       </label>
@@ -1382,32 +1060,20 @@ class Detail extends React.Component {
                     >
                       {this.state.president_approve === true ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          อนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> อนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          อนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> อนุญาต{" "}
                         </>
                       )}
                       {this.state.president_approve === false ? (
                         <>
-                          <CheckBoxOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ไม่อนุญาต{" "}
+                          <CheckBoxOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่อนุญาต{" "}
                         </>
                       ) : (
                         <>
-                          <CheckBoxOutlineBlankOutlinedIcon
-                            style={{ verticalAlign: "top" }}
-                          />{" "}
-                          ไม่อนุญาต{" "}
+                          <CheckBoxOutlineBlankOutlinedIcon style={{ verticalAlign: "top" }} /> ไม่อนุญาต{" "}
                         </>
                       )}
                     </label>
@@ -1432,13 +1098,13 @@ class Detail extends React.Component {
                       }}
                     >
                       (ลงชื่อ)
-                      {this.state.signaturePresident ? (
+                      {this.state.presidentSignature ? (
                         <img
                           style={{
                             marginLeft: "0.5rem",
                             borderBottom: "1px dotted",
                           }}
-                          src={this.state.signaturePresident}
+                          src={this.state.presidentSignature}
                           width="100rem"
                           height="40rem"
                         />
@@ -1453,17 +1119,11 @@ class Detail extends React.Component {
                     >
                       ({" "}
                       {`${
-                        this.state.presidentPrefix
-                          ? this.getPrefixLabel(this.state.presidentPrefix)
+                        this.state.presidentData?.prefix_name
+                          ? this.state.presidentData?.prefix_name
                           : "........................................................................"
-                      }${
-                        this.state.presidentFirstName
-                          ? this.state.presidentFirstName
-                          : ""
-                      } ${
-                        this.state.presidentLastName
-                          ? this.state.presidentLastName
-                          : ""
+                      }${this.state.presidentData?.first_name ? this.state.presidentData?.first_name : ""} ${
+                        this.state.presidentData?.last_name ? this.state.presidentData?.last_name : ""
                       }`}
                       )
                     </label>
@@ -1482,32 +1142,18 @@ class Detail extends React.Component {
                         }
                       >
                         {`${
-                          this.state.presidentPosition
-                            ? this.getPositionLabel(
-                                this.state.presidentPosition
-                              )
+                          this.state.presidentData?.position_name
+                            ? this.state.presidentData?.position_name
                             : "........................................................................."
                         } `}
                       </label>
                     </label>
                   </Grid>
                 </Grid>
-                <Grid
-                  container
-                  spacing={1}
-                  justifyContent="center"
-                  alignItems="center"
-                >
+                <Grid container spacing={1} justifyContent="center" alignItems="center">
                   {/* <Grid item md={5} sm={3} xs={3}></Grid> */}
                   <Grid item>
-                    <Button
-                      fullWidth
-                      color="error"
-                      variant="contained"
-                      component={Link}
-                      to="/leave"
-                      sx={{ margin: 2 }}
-                    >
+                    <Button fullWidth color="error" variant="contained" component={Link} to="/leave" sx={{ margin: 2 }}>
                       ปิด
                     </Button>
                   </Grid>
@@ -1516,7 +1162,7 @@ class Detail extends React.Component {
               </Card>
             </Box>
           </Paper>
-          <ExportReport  onData={this._fetchData}/>
+          <ExportReport onData={this._fetchData} />
         </div>
       </div>
     );

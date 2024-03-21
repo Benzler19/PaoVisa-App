@@ -277,7 +277,7 @@ class Detail extends React.Component {
     if (!formatdate) {
       const today = new Date();
       const day = today.getDate();
-      const month = today.toLocaleString("default", { month: "long" });
+      const month = today.toLocaleString("th-TH", { month: "long" });
       const year = today.getFullYear();
       const formattedToday = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       return {
@@ -288,7 +288,7 @@ class Detail extends React.Component {
     } else {
       const date = new Date(formatdate);
       const day = date.getDate();
-      const month = date.toLocaleString("default", { month: "long" });
+      const month = date.toLocaleString("th-TH", { month: "long" });
       const year = date.getFullYear();
       const formattedDate = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       const formattedDateLeave = `${day} ${month} พ.ศ. ${year + 543}`;

@@ -137,8 +137,7 @@ class StickyHeadTable extends React.Component {
   };
 
   render() {
-    const { page, rowsPerPage, loading, searchQuery, filteredResults } =
-      this.state;
+    const { page, rowsPerPage, loading, searchQuery, filteredResults } = this.state;
     const employee = searchQuery === "" ? this.state.employee : filteredResults;
 
     return (
@@ -153,41 +152,36 @@ class StickyHeadTable extends React.Component {
           }}
         >
           <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                <Grid item md={3} sm={6} xs={12}>
-          <TextField
-            fullWidth
-            placeholder="ค้นหา ชื่อ-สกุล"
-            value={searchQuery}
-            onChange={this.handleSearchQueryChange}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  {searchQuery.length > 0 ? (
-                    <IconButton onClick={this.handleClear}>
-                      {" "}
-                      <ClearIcon />{" "}
-                    </IconButton>
-                  ) : (
-                    <SearchIcon />
-                  )}
-                </InputAdornment>
-              ),
-            }}
-          />
+            <Grid item md={3} sm={6} xs={12}>
+              <TextField
+                fullWidth
+                placeholder="ค้นหา ชื่อ-สกุล"
+                value={searchQuery}
+                onChange={this.handleSearchQueryChange}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      {searchQuery.length > 0 ? (
+                        <IconButton onClick={this.handleClear}>
+                          {" "}
+                          <ClearIcon />{" "}
+                        </IconButton>
+                      ) : (
+                        <SearchIcon />
+                      )}
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </Grid>
+            <Grid item md={7} sm={6} xs={12}></Grid>
+            <Grid item md={2} sm={12} xs={12} sx={{ textAlign: "right" }}>
+              <Button variant="contained" startIcon={<AddIcon />} component={Link} to="/employee/insert">
+                เพิ่มข้อมูล
+              </Button>
+            </Grid>
           </Grid>
-          <Grid item md={7} sm={6} xs={12}></Grid>
-          <Grid item md={2} sm={12} xs={12} sx={{ textAlign: "right" }}>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              component={Link}
-              to="/employee/insert"
-            >
-              เพิ่มข้อมูล
-            </Button>
-          </Grid>
-          </Grid>
-         
+
           <Paper sx={{ width: "100%", overflow: "hidden" }}>
             {/* {loading && (
               <div
@@ -211,6 +205,7 @@ class StickyHeadTable extends React.Component {
               <Table stickyHeader aria-label="sticky table">
                 <TableHead>
                   <TableRow>
+                    <TableCell align="center">ที่</TableCell>
                     <TableCell align="center">ชื่อ-สกุล</TableCell>
                     <TableCell align="center">สังกัดสำนัก/กอง</TableCell>
                     <TableCell align="center">แผนก</TableCell>
@@ -220,17 +215,14 @@ class StickyHeadTable extends React.Component {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {employee
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                    .map((row, index) => (
+                  {employee.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row, index) => {
+                    const actualIndex = page * rowsPerPage + index + 1;
+                    return (
                       <TableRow hover role="checkbox" tabIndex={0} key={index}>
-                        <TableCell align="center">
-                          {`${row.first_name} ${row.last_name}`}
-                        </TableCell>
+                        <TableCell align="center">{`${actualIndex}`}</TableCell>
+                        <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
                         <TableCell align="center">{row.bureaus_name}</TableCell>
-                        <TableCell align="center">
-                          {row.department_name}
-                        </TableCell>
+                        <TableCell align="center">{row.department_name}</TableCell>
                         <TableCell align="center">{row.description}</TableCell>
                         <TableCell align="center">
                           {row.employee_type === 1
@@ -260,37 +252,27 @@ class StickyHeadTable extends React.Component {
                           >
                             <EditIcon />
                           </IconButton>
-                          <IconButton
-                            aria-label="delete"
-                            color="error"
-                            title="ลบข้อมูล"
-                            onClick={(e) =>
-                              this._onDelete(row.employee_table_uuid)
-                            }
-                          >
+                          <IconButton aria-label="delete" color="error" title="ลบข้อมูล" onClick={(e) => this._onDelete(row.employee_table_uuid)}>
                             <DeleteIcon />
                           </IconButton>
                         </TableCell>
                       </TableRow>
-                    ))}
+                    );
+                  })}
                   {searchQuery !== "" && filteredResults.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={8} align="center">
                         ไม่พบบุคลากร
                       </TableCell>
                     </TableRow>
-                  )}                
+                  )}
                 </TableBody>
               </Table>
             </TableContainer>
             <TablePagination
               rowsPerPageOptions={[10, 25, 100]}
               component="div"
-              count={
-                searchQuery === ""
-                  ? this.state.employee.length
-                  : this.state.filteredResults.length
-              }
+              count={searchQuery === "" ? this.state.employee.length : this.state.filteredResults.length}
               rowsPerPage={rowsPerPage}
               page={page}
               onPageChange={this.handleChangePage}

@@ -166,6 +166,7 @@ class StickyHeadTable extends React.Component {
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 <TableRow>
+                <TableCell align="center">ที่</TableCell>
                   <TableCell align="center">ผู้มอบหมายงาน</TableCell>
                   <TableCell align="center">วันที่มอบหมาย</TableCell>
                   <TableCell align="center">งานที่มอบหมาย</TableCell>
@@ -182,6 +183,7 @@ class StickyHeadTable extends React.Component {
                         page * rowsPerPage + rowsPerPage
                       )
                       .map((row, index) => {
+                        const actualIndex = page * rowsPerPage + index + 1;
                         return (
                           <TableRow
                             hover
@@ -189,6 +191,7 @@ class StickyHeadTable extends React.Component {
                             tabIndex={0}
                             key={index}
                           >
+                            <TableCell align="center">{`${actualIndex}`}</TableCell>
                             <TableCell align="center">
                               {/* {`${row.first_name} ${row.last_name}`} */}
                               {`${

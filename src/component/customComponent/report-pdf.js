@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@mui/material";
-import pdfMake from 'pdfmake/build/pdfmake';
-import pdfFonts from 'pdfmake/build/vfs_fonts'
+import pdfMake from "pdfmake/build/pdfmake";
+import pdfFonts from "pdfmake/build/vfs_fonts";
 import bg from "../../assets/image/white-bg.png";
 import unchecked from "../../assets/image/unchecked.png";
 import checkbox from "../../assets/image/checkbox.png";
@@ -57,8 +57,8 @@ class ExportReport extends React.Component {
     } else {
       const date = new Date(formatdate);
       const day = date.getDate();
-      const month = date.toLocaleString("default", { month: "long" });
-      const monthShort = date.toLocaleString("default", { month: "short" });
+      const month = date.toLocaleString("th-TH", { month: "long" });
+      const monthShort = date.toLocaleString("th-TH", { month: "short" });
       const year = date.getFullYear();
       const formattedDate = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       const formattedDateExamine = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
@@ -89,6 +89,7 @@ class ExportReport extends React.Component {
       primaryKey: leave.employee_table_uuid,
       year: `${fiscalYear}`,
       startdate: leave.startdate,
+      created_date: leave.created_date,
     });
     let totalPersonalLeave = sumPersonalLeave;
     let totalSickLeave = sumSickLeave;
@@ -104,33 +105,27 @@ class ExportReport extends React.Component {
       primaryKey: leave.employee_table_uuid,
       year: `${fiscalYear}`,
       startdate: leave.startdate,
+      created_date: leave.created_date,
     });
     let contact = await contact_model.getContactTableByLeave({
       primaryKey: leave.contact_table_uuid,
     });
     const uuid = [leave.employee_table_uuid, leave.lead_name, leave.adminofficer_name, leave.director_name, leave.president_name];
-    attachment_model.getAttachmentBySignature = async (refUuidArray) => {
-      const attachments = [];
-      for (const refUuid of refUuidArray) {
-        const attachment = await attachment_model.getAttachmentTableBySignature({ ref_uuid: refUuid });
-        attachments.push({ ref_uuid: refUuid, attachment });
-      }
-      return attachments;
-    };
-    employee_model.getEmployeeById = async (uuidArray) => {
-      const employees = [];
-      for (const refUuid of uuidArray) {
-        const employee = await employee_model.getEmployeeTableById({ primaryKey: refUuid });
-        employees.push({ primaryKey: refUuid, employee });
-      }
-      return employees;
-    };
+    let employee = await employee_model.getEmployeeTableById({ primaryKey: uuid });
+    const employeeMap = employee.reduce((map, emp) => {
+      map[emp.employee_table_uuid] = emp;
+      return map;
+    }, {});
+    const employeeData = uuid.map((id) => (id !== null ? employeeMap[id] || null : null));
 
-    let employee = await employee_model.getEmployeeById(uuid);
-    let attachment = await attachment_model.getAttachmentBySignature(uuid);
+    let attachment = await attachment_model.getAttachmentTableBySignature({ ref_uuid: uuid });
+    const attachmentMap = attachment.reduce((map, att) => {
+      map[att.ref_uuid] = att;
+      return map;
+    }, {});
+    const attachmentData = uuid.map((id) => (id !== null ? attachmentMap[id] || null : null));
     const contactData = contact.error ? "" : contact;
     const latestLeaveData = latestLeave.error ? "" : latestLeave;
-
     this.setState(
       {
         loading: false,
@@ -144,16 +139,16 @@ class ExportReport extends React.Component {
         totalVationLeave,
         totalPersonalLeave,
         totalSickLeave,
-        employeeSignature: attachment[0].attachment.file_content,
-        leadSignature: attachment[1].attachment.file_content,
-        adminofficerSignature: attachment[2].attachment.file_content,
-        directorSignature: attachment[3].attachment.file_content,
-        presidentSignature: attachment[4].attachment.file_content,
-        employeeData: employee[0].error ? "" : employee[0].employee,
-        leadData: employee[1].employee.error ? "" : employee[1].employee,
-        adminofficerData: employee[2].employee.error ? "" : employee[2].employee,
-        directorData: employee[3].employee.error ? "" : employee[3].employee,
-        presidentData: employee[4].employee.error ? "" : employee[4].employee,
+        employeeSignature: attachmentData[0] ? attachmentData[0].file_content : "",
+        leadSignature: attachmentData[1] ? attachmentData[1].file_content : "",
+        adminofficerSignature: attachmentData[2] ? attachmentData[2].file_content : "",
+        directorSignature: attachmentData[3] ? attachmentData[3].file_content : "",
+        presidentSignature: attachmentData[4] ? attachmentData[4].file_content : "",
+        employeeData: employeeData[0] ? employeeData[0] : "",
+        leadData: employeeData[1] ? employeeData[1] : "",
+        adminofficerData: employeeData[2] ? employeeData[2] : "",
+        directorData: employeeData[3] ? employeeData[3] : "",
+        presidentData: employeeData[4] ? employeeData[4] : "",
       },
       () => {
         this.exportPDF();

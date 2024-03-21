@@ -9,37 +9,20 @@ import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import {
   LeaveModel,
-  DocumentStatusModel,
   EmployeeModel,
   AssignmentModel,
-  AddressModel,
   ContactModel,
-  SubDistrictModel,
-  DistrictModel,
-  ProvinceModel,
   CancelModel,
   AttachmentModel,
-  PositionModel,
-  BureausModel,
-  PrefixModel,
 } from "../../models";
 import { ContactEmergency } from "@mui/icons-material";
 import dateFormat from "../../utils/date-format";
 const leave_model = new LeaveModel();
-const status_model = new DocumentStatusModel();
 const employee_model = new EmployeeModel();
 const assignment_model = new AssignmentModel();
-const address_model = new AddressModel();
 const contact_model = new ContactModel();
-const district_model = new DistrictModel();
-const sub_district_model = new SubDistrictModel();
-const province_model = new ProvinceModel();
 const cancel_model = new CancelModel();
 const attachment_model = new AttachmentModel();
-const position_model = new PositionModel();
-const bureaus_model = new BureausModel();
-const prefix_model = new PrefixModel();
-
 class Detail extends React.Component {
   constructor(props) {
     super(props);
@@ -59,33 +42,21 @@ class Detail extends React.Component {
   }
   _fetchData = (params = { pagination: this.state.pagination }) =>
     this.setState({ loading: true }, async () => {
-      let leavetypeDropDown = await leave_model.getLeaveTypeDropDown();
-      let employeeDropDown = await employee_model.getEmployeeDropDown();
-      let positionDropDown = await position_model.getPositionDropdown();
-      let bureausDropDown = await bureaus_model.getBureausDropdown();
-      let prefixDropDown = await prefix_model.getPrefixDropdown();
       let { code } = this.props.match.params;
       let leave = await leave_model.getLeaveTableById({
         primaryKey: code,
       });
       const {
         leave_table_uuid,
-        leave_type_table_uuid,
         leave_type,
         startdate,
         enddate,
         starttime,
         endtime,
         employee_table_uuid,
-        position_table_uuid,
-        bureaus_table_uuid,
-        prefix_table_uuid,
         first_name,
         last_name,
         description,
-        document_status_table_uuid,
-        status_name,
-        status_code,
         lead_name,
         lead_reason,
         adminofficer_name,
@@ -118,6 +89,7 @@ class Detail extends React.Component {
         primaryKey: employee_table_uuid,
         year: `${fiscalYear}`,
         startdate: startdate,
+        created_date: created_date,
       });
       let totalPersonalLeave = sumPersonalLeave;
       let totalSickLeave = sumSickLeave;
@@ -133,6 +105,7 @@ class Detail extends React.Component {
         primaryKey: employee_table_uuid,
         year: `${fiscalYear}`,
         startdate: startdate,
+        created_date: created_date,
       });
       const { startdate: latest_startdate, enddate: latest_enddate, leave_type: latest_leavetype, day_diff: latest_daydiff } = latestLeave;
       let assignment = await assignment_model.getAssignmentTableByLeave({
@@ -156,55 +129,28 @@ class Detail extends React.Component {
       let attachment = await attachment_model.getAttachmentTableByLeave({
         ref_uuid: code,
       });
-      let signature = await attachment_model.getAttachmentTableBySignature({
-        ref_uuid: employee_table_uuid,
-      });
-      let signatureLead = await attachment_model.getAttachmentTableBySignature({
-        ref_uuid: lead_name,
-      });
-      let employeeLead = await employee_model.getEmployeeTableById({
-        primaryKey: lead_name,
-      });
-      let signatureAdmin = await attachment_model.getAttachmentTableBySignature({
-        ref_uuid: adminofficer_name,
-      });
-      let employeeAdmin = await employee_model.getEmployeeTableById({
-        primaryKey: adminofficer_name,
-      });
-      let signatureDirector = await attachment_model.getAttachmentTableBySignature({
-        ref_uuid: director_name,
-      });
-      let employeeDirector = await employee_model.getEmployeeTableById({
-        primaryKey: director_name,
-      });
-      let signaturePresident = await attachment_model.getAttachmentTableBySignature({
-        ref_uuid: president_name,
-      });
-      let employeePresident = await employee_model.getEmployeeTableById({
-        primaryKey: president_name,
-      });
+      const uuid = [leave.employee_table_uuid, leave.lead_name, leave.adminofficer_name, leave.director_name, leave.president_name];
+      let employee = await employee_model.getEmployeeTableById({ primaryKey: uuid });
+      const employeeMap = employee.reduce((map, emp) => {
+        map[emp.employee_table_uuid] = emp;
+        return map;
+      }, {});
+      const employeeData = uuid.map((id) => (id !== null ? employeeMap[id] || null : null));
+      let signature = await attachment_model.getAttachmentTableBySignature({ ref_uuid: uuid });
+      const attachmentMap = signature.reduce((map, att) => {
+        map[att.ref_uuid] = att;
+        return map;
+      }, {});
+      const attachmentData = uuid.map((id) => (id !== null ? attachmentMap[id] || null : null));
       this.setState({
-        EmployeeDropDown: employeeDropDown,
-        LeaveTypeDropDown: leavetypeDropDown,
-        prefixDropDown,
-        positionDropDown,
-        bureausDropDown,
-        status_name,
-        status_code,
-        leave_table_uuid,
-        leave_type_table_uuid,
         leave_type,
         startdate,
         enddate,
         starttime,
         endtime,
         employee_table_uuid,
-        position_table_uuid,
-        bureaus_table_uuid,
-        prefix_table_uuid,
         first_name,
         last_name,
-        document_status_table_uuid,
         description,
         leaveDay,
         lead_approve,
@@ -239,27 +185,16 @@ class Detail extends React.Component {
         cancel_description,
         new_daydiff,
         base64StringFirst: attachment.file_content,
-        signatureImage: signature.file_content,
-        signatureLead: signatureLead.file_content,
-        signatureAdmin: signatureAdmin.file_content,
-        signatureDirector: signatureDirector.file_content,
-        signaturePresident: signaturePresident.file_content,
-        leadPrefix: employeeLead.prefix_table_uuid,
-        leadFirstName: employeeLead.first_name,
-        leadLastName: employeeLead.last_name,
-        leadPosition: employeeLead.position_table_uuid,
-        adminPrefix: employeeAdmin.prefix_table_uuid,
-        adminFirstName: employeeAdmin.first_name,
-        adminLastName: employeeAdmin.last_name,
-        adminPosition: employeeAdmin.position_table_uuid,
-        directorPrefix: employeeDirector.prefix_table_uuid,
-        directorFirstName: employeeDirector.first_name,
-        directorLastName: employeeDirector.last_name,
-        directorPosition: employeeDirector.position_table_uuid,
-        presidentPrefix: employeePresident.prefix_table_uuid,
-        presidentFirstName: employeePresident.first_name,
-        presidentLastName: employeePresident.last_name,
-        presidentPosition: employeePresident.position_table_uuid,
+        employeeSignature: attachmentData[0] ? attachmentData[0].file_content : "",
+        leadSignature: attachmentData[1] ? attachmentData[1].file_content : "",
+        adminofficerSignature: attachmentData[2] ? attachmentData[2].file_content : "",
+        directorSignature: attachmentData[3] ? attachmentData[3].file_content : "",
+        presidentSignature: attachmentData[4] ? attachmentData[4].file_content : "",
+        employeeData: employeeData[0] ? employeeData[0] : "",
+        leadData: employeeData[1] ? employeeData[1] : "",
+        adminofficerData: employeeData[2] ? employeeData[2] : "",
+        directorData: employeeData[3] ? employeeData[3] : "",
+        presidentData: employeeData[4] ? employeeData[4] : "",
         sumVationLeave,
         sumPersonalLeave,
         sumSickLeave,
@@ -273,21 +208,6 @@ class Detail extends React.Component {
       });
     });
 
-  getPositionLabel = (position) => {
-    const selectedOption = this.state.positionDropDown.find((option) => option.value === position);
-    return selectedOption ? selectedOption.label : "";
-  };
-
-  getBureausLabel = () => {
-    const selectedOption = this.state.bureausDropDown.find((option) => option.value === this.state.bureaus_table_uuid);
-    return selectedOption ? selectedOption.label : "";
-  };
-
-  getPrefixLabel = (prefix) => {
-    const selectedOption = this.state.prefixDropDown.find((option) => option.value === prefix);
-    return selectedOption ? selectedOption.label : "";
-  };
-
   formattedDate = (formatdate) => {
     if (!formatdate) {
       return {
@@ -297,7 +217,7 @@ class Detail extends React.Component {
     } else {
       const date = new Date(formatdate);
       const day = date.getDate();
-      const month = date.toLocaleString("default", { month: "long" });
+      const month = date.toLocaleString("th-TH", { month: "long" });
       const year = date.getFullYear();
       const formattedDate = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       const formattedDateLeave = `${day} ${month} พ.ศ. ${year + 543}`;
@@ -415,7 +335,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {`${this.state.prefix_table_uuid ? this.getPrefixLabel(this.state.prefix_table_uuid) : ""}${this.state.first_name} ${
+                      {`${this.state.employeeData?.prefix_name ? this.state.employeeData?.prefix_name : ""}${this.state.first_name} ${
                         this.state.last_name
                       }`}
                     </label>
@@ -430,7 +350,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {`${this.state.position_table_uuid ? this.getPositionLabel(this.state.position_table_uuid) : ""} `}
+                      {`${this.state.employeeData?.position_name ? this.state.employeeData?.position_name : ""} `}
                     </label>
                   </Grid>
                   <Grid item md={12} sm={6} xs={12} sx={{ marginRight: "0.5rem" }}>
@@ -443,7 +363,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {`${this.state.bureaus_table_uuid ? this.getBureausLabel() : ""} `}
+                      {`${this.state.employeeData?.bureaus_name ? this.state.employeeData?.bureaus_name : ""} `}
                     </label>
                   </Grid>
                   <Grid item xs={12} sx={{ marginRight: "0.5rem" }}>
@@ -632,11 +552,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                       {
-                        this.state.telephone
-                          ? this.state.telephone
-                          : "-"
-                      }
+                      {this.state.telephone ? this.state.telephone : "-"}
                     </label>
                   </Grid>
                   <Grid item md={8} sm={6} xs={12}>
@@ -653,11 +569,7 @@ class Detail extends React.Component {
                         borderBottom: "1px dashed",
                       }}
                     >
-                      {
-                        this.state.email
-                          ? this.state.email
-                          : "-"
-                      }
+                      {this.state.email ? this.state.email : "-"}
                     </label>
                   </Grid>
                 </Grid>
@@ -681,14 +593,14 @@ class Detail extends React.Component {
                           marginLeft: "0.5rem",
                           borderBottom: "1px dashed",
                         }}
-                        src={this.state.signatureImage}
+                        src={this.state.employeeSignature}
                         width="100rem"
                         height="40rem"
                       />
                     </label>
                     <label style={{ marginBottom: "0.5rem" }}>
                       ({" "}
-                      {`${this.state.prefix_table_uuid ? this.getPrefixLabel(this.state.prefix_table_uuid) : ""}${this.state.first_name} ${
+                      {`${this.state.employeeData?.prefix_name ? this.state.employeeData?.prefix_name : ""}${this.state.first_name} ${
                         this.state.last_name
                       }`}{" "}
                       )
@@ -701,7 +613,7 @@ class Detail extends React.Component {
                           borderBottom: "1px dashed",
                         }}
                       >
-                        {`${this.state.position_table_uuid ? this.getPositionLabel(this.state.position_table_uuid) : ""} `}
+                        {`${this.state.employeeData?.position_name ? this.state.employeeData?.position_name : ""} `}
                       </label>
                     </label>
                   </Grid>
@@ -834,13 +746,13 @@ class Detail extends React.Component {
                       }}
                     >
                       (ลงชื่อ)
-                      {this.state.signatureLead ? (
+                      {this.state.leadSignature ? (
                         <img
                           style={{
                             marginLeft: "0.5rem",
                             borderBottom: "1px dotted",
                           }}
-                          src={this.state.signatureLead}
+                          src={this.state.leadSignature}
                           width="100rem"
                           height="40rem"
                         />
@@ -855,10 +767,10 @@ class Detail extends React.Component {
                     >
                       ({" "}
                       {`${
-                        this.state.leadPrefix
-                          ? this.getPrefixLabel(this.state.leadPrefix)
+                        this.state.leadData?.prefix_name
+                          ? this.state.leadData?.prefix_name
                           : "........................................................................"
-                      }${this.state.leadFirstName ? this.state.leadFirstName : ""} ${this.state.leadLastName ? this.state.leadLastName : ""}`}{" "}
+                      }${this.state.leadData?.first_name ? this.state.leadData?.first_name : ""} ${this.state.leadData?.last_name ? this.state.leadData?.last_name : ""}`}{" "}
                       )
                     </label>
                     <label
@@ -876,8 +788,8 @@ class Detail extends React.Component {
                         }
                       >
                         {`${
-                          this.state.leadPosition
-                            ? this.getPositionLabel(this.state.leadPosition)
+                          this.state.leadData?.position_name
+                            ? this.state.leadData?.position_name
                             : "........................................................................."
                         } `}
                       </label>
@@ -900,13 +812,13 @@ class Detail extends React.Component {
                       }}
                     >
                       (ลงชื่อ)
-                      {this.state.signatureAdmin ? (
+                      {this.state.adminofficerSignature ? (
                         <img
                           style={{
                             marginLeft: "0.5rem",
                             borderBottom: "1px dotted",
                           }}
-                          src={this.state.signatureAdmin}
+                          src={this.state.adminofficerSignature}
                           width="100rem"
                           height="40rem"
                         />
@@ -921,9 +833,9 @@ class Detail extends React.Component {
                       }}
                     >
                       ({" "}
-                      {`${this.state.adminPrefix ? this.getPrefixLabel(this.state.adminPrefix) : ""}${
-                        this.state.adminFirstName ? this.state.adminFirstName : ""
-                      } ${this.state.adminLastName ? this.state.adminLastName : ""}`}{" "}
+                      {`${this.state.adminofficerData?.prefix_name ? this.state.adminofficerData?.prefix_name : ""}${
+                        this.state.adminofficerData?.first_name ? this.state.adminofficerData?.first_name : ""
+                      } ${this.state.adminofficerData?.last_name ? this.state.adminofficerData?.last_name : ""}`}{" "}
                       )
                     </label>
                     <label
@@ -941,8 +853,8 @@ class Detail extends React.Component {
                         }
                       >
                         {`${
-                          this.state.adminPosition
-                            ? this.getPositionLabel(this.state.adminPosition)
+                          this.state.adminofficerData?.position_name
+                            ? this.state.adminofficerData?.position_name
                             : "......................................................................"
                         } `}
                       </label>
@@ -1021,13 +933,13 @@ class Detail extends React.Component {
                       }}
                     >
                       (ลงชื่อ)
-                      {this.state.signatureDirector ? (
+                      {this.state.directorSignature ? (
                         <img
                           style={{
                             marginLeft: "0.5rem",
                             borderBottom: "1px dotted",
                           }}
-                          src={this.state.signatureDirector}
+                          src={this.state.directorSignature}
                           width="100rem"
                           height="40rem"
                         />
@@ -1042,11 +954,11 @@ class Detail extends React.Component {
                     >
                       ({" "}
                       {`${
-                        this.state.directorPrefix
-                          ? this.getPrefixLabel(this.state.directorPrefix)
+                        this.state.directorData?.prefix_name
+                          ? this.state.directorData?.prefix_name
                           : "........................................................................"
-                      }${this.state.directorFirstName ? this.state.directorFirstName : ""} ${
-                        this.state.directorLastName ? this.state.directorLastName : ""
+                      }${this.state.directorData?.first_name ? this.state.directorData?.first_name : ""} ${
+                        this.state.directorData?.last_name ? this.state.directorData?.last_name : ""
                       }`}{" "}
                       )
                     </label>
@@ -1065,8 +977,8 @@ class Detail extends React.Component {
                         }
                       >
                         {`${
-                          this.state.directorPosition
-                            ? this.getPositionLabel(this.state.directorPosition)
+                          this.state.directorData?.position_name
+                            ? this.state.directorData?.position_name
                             : "........................................................................."
                         } `}
                       </label>
@@ -1136,13 +1048,13 @@ class Detail extends React.Component {
                       }}
                     >
                       (ลงชื่อ)
-                      {this.state.signaturePresident ? (
+                      {this.state.presidentSignature ? (
                         <img
                           style={{
                             marginLeft: "0.5rem",
                             borderBottom: "1px dotted",
                           }}
-                          src={this.state.signaturePresident}
+                          src={this.state.presidentSignature}
                           width="100rem"
                           height="40rem"
                         />
@@ -1157,11 +1069,11 @@ class Detail extends React.Component {
                     >
                       ({" "}
                       {`${
-                        this.state.presidentPrefix
-                          ? this.getPrefixLabel(this.state.presidentPrefix)
+                        this.state.presidentData?.prefix_name
+                          ? this.state.presidentData?.prefix_name
                           : "........................................................................"
-                      }${this.state.presidentFirstName ? this.state.presidentFirstName : ""} ${
-                        this.state.presidentLastName ? this.state.presidentLastName : ""
+                      }${this.state.presidentData?.first_name ? this.state.presidentData?.first_name : ""} ${
+                        this.state.presidentData?.last_name ? this.state.presidentData?.last_name : ""
                       }`}
                       )
                     </label>
@@ -1180,8 +1092,8 @@ class Detail extends React.Component {
                         }
                       >
                         {`${
-                          this.state.presidentPosition
-                            ? this.getPositionLabel(this.state.presidentPosition)
+                          this.state.presidentData?.position_name
+                            ? this.state.presidentData?.position_name
                             : "........................................................................."
                         } `}
                       </label>

@@ -188,6 +188,7 @@ class StickyHeadTable extends React.Component {
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 <TableRow>
+                  <TableCell align="center">ที่</TableCell>
                   <TableCell align="center">
                     <TableSortLabel active={sortBy === "frist_name"} direction={sortOrder} onClick={() => this.handleSort("frist_name")}>
                       ชื่อ-สกุล
@@ -208,8 +209,10 @@ class StickyHeadTable extends React.Component {
               </TableHead>
               <TableBody>
                 {adminofficer.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row, index) => {
+                  const actualIndex = page * rowsPerPage + index + 1;
                   return (
                     <TableRow hover role="checkbox" tabIndex={0} key={index}>
+                      <TableCell align="center">{`${actualIndex}`}</TableCell>
                       <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
                       <TableCell align="center">{dateFormat.formattedDate(row.startdate).formattedDateShort}</TableCell>
                       <TableCell align="center">{row.starttime}</TableCell>

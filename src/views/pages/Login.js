@@ -95,7 +95,7 @@ const Login = () => {
             sx={{
               width: isMdScreenSize ? "55%" : "85%",
               borderRadius: "20px",
-              padding: isMdScreenSize ? "4rem 4rem 2rem 4rem" : "1.5rem 1rem 1.5rem 1rem",
+              padding: isMdScreenSize ? "4rem 4rem 4rem 4rem" : "1.5rem 1rem 1.5rem 1rem",
             }}
           >
             <Grid container spacing={1} sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}>

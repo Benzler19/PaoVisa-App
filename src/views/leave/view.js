@@ -212,6 +212,7 @@ class StickyHeadTable extends React.Component {
               <Table stickyHeader aria-label="sticky table">
                 <TableHead>
                   <TableRow>
+                  <TableCell align="center">ที่</TableCell>
                     <TableCell align="center">ชื่อ-สกุล</TableCell>
                     <TableCell align="center">วันที่ลาเริ่มต้น</TableCell>
                     <TableCell align="center">เวลาลาเริ่มต้น</TableCell>
@@ -225,20 +226,22 @@ class StickyHeadTable extends React.Component {
                 <TableBody>
                   {Array.isArray(this.state.leave) && Array.isArray(this.state.assignment)
                     ? this.state.leave.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row, index) => {
-                      // const assignmentRow = this.state.assignment[index];
-                      return (
-                        <TableRow hover role="checkbox" tabIndex={0} key={index}>
-                          <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
-                          <TableCell align="center">{dateFormat.formattedDate(row.startdate).formattedDateShort}</TableCell>
-                          <TableCell align="center">{row.starttime}</TableCell>
-                          <TableCell align="center">{dateFormat.formattedDate(row.enddate).formattedDateShort}</TableCell>
-                          <TableCell align="center">{row.endtime}</TableCell>
-                          <TableCell align="center">{row.leave_type}</TableCell>
-                          <TableCell align="center">{row.status_name}</TableCell>
-                          <TableCell align="center">
-                            <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
-                              {(row.document_status_table_uuid === this.state.status_draft ||
-                                row.document_status_table_uuid === this.state.status_complete) && (
+                        // const assignmentRow = this.state.assignment[index];
+                        const actualIndex = page * rowsPerPage + index + 1;
+                        return (
+                          <TableRow hover role="checkbox" tabIndex={0} key={index}>
+                            <TableCell align="center">{`${actualIndex}`}</TableCell>
+                            <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
+                            <TableCell align="center">{dateFormat.formattedDate(row.startdate).formattedDateShort}</TableCell>
+                            <TableCell align="center">{row.starttime}</TableCell>
+                            <TableCell align="center">{dateFormat.formattedDate(row.enddate).formattedDateShort}</TableCell>
+                            <TableCell align="center">{row.endtime}</TableCell>
+                            <TableCell align="center">{row.leave_type}</TableCell>
+                            <TableCell align="center">{row.status_name}</TableCell>
+                            <TableCell align="center">
+                              <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
+                                {(row.document_status_table_uuid === this.state.status_draft ||
+                                  row.document_status_table_uuid === this.state.status_complete) && (
                                   <>
                                     <Avatar
                                       alt="manage1"
