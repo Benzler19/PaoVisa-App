@@ -68,6 +68,7 @@ class Detail extends React.Component {
         role_table_uuid,
         employee_table_uuid,
       } = user;
+      console.log('user', user)
       this.setState({
         roleDropdown,
         employeeDropdown,
@@ -86,8 +87,7 @@ class Detail extends React.Component {
       <div
         className="site-layout"
         style={{
-          marginTop: "3rem",
-          marginBottom: "3rem",
+          margin: "3rem",
           padding: "0 30px",
         }}
       >

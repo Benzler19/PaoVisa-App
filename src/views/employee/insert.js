@@ -1,6 +1,26 @@
 import React from "react";
 import Resizer from "react-image-file-resizer";
-import { Paper, Grid, Box, Card, TextField, Select, MenuItem, Button, Avatar } from "@mui/material";
+import SignatureCanvas from "react-signature-canvas";
+import {
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TablePagination,
+  TableRow,
+  Button,
+  Grid,
+  IconButton,
+  Divider,
+  Typography,
+  Box,
+  Card,
+  TextField,
+  Select,
+  MenuItem,
+} from "@mui/material";
 import { Calendar } from "primereact/calendar";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -21,7 +41,7 @@ import {
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
 import { Link } from "react-router-dom";
-import ContactDialog from "../../component/customComponent/contact-dialog";
+import { prefixed } from "quill";
 const employee_model = new EmployeeModel();
 const prefix_model = new PrefixModel();
 const position_model = new PositionModel();
@@ -52,6 +72,7 @@ class Insert extends React.Component {
       page: 0,
       rowsPerPage: 10,
     };
+    this.sigCanvas = React.createRef();
   }
 
   async componentDidMount() {
@@ -68,7 +89,6 @@ class Insert extends React.Component {
       // this.setState({
       //   contact,
       // })
-
       let province = await province_model.getProvinceDropDown();
       this.setState({
         PrefixDropdown: prefixDropdown,
@@ -89,22 +109,29 @@ class Insert extends React.Component {
 
   handDistrict = (e) => {
     const province_id = e;
-    this.setState({ district_table_id: "", sub_district_table_id: "", zip_code: "" }, async () => {
-      let district = await district_model.getDistrictDropdownByProvince({
-        primaryKey: province_id,
-      });
-      this.setState({
-        district,
-      });
-    });
+    this.setState(
+      { district_table_id: "", sub_district_table_id: "", zip_code: "" },
+      async () => {
+        let district = await district_model.getDistrictDropdownByProvince({
+          primaryKey: province_id,
+        });
+        console.log(district);
+        this.setState({
+          district,
+        });
+      }
+    );
   };
 
   handSubDistrict = (e) => {
     const district_id = e;
+    console.log("district_id", district_id);
     this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
-      let sub_district = await sub_district_model.getSubDistrictDropdownByDistrict({
-        primaryKey: district_id,
-      });
+      let sub_district =
+        await sub_district_model.getSubDistrictDropdownByDistrict({
+          primaryKey: district_id,
+        });
+      console.log(sub_district);
       this.setState({
         sub_district,
       });
@@ -113,10 +140,12 @@ class Insert extends React.Component {
 
   handZipCode = (e) => {
     const id = e;
+    console.log("id", id);
     this.setState({ zip_code: "" }, async () => {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       });
+      console.log(zip_code);
       this.setState({
         zip_code,
       });
@@ -125,22 +154,29 @@ class Insert extends React.Component {
 
   handDepartment = (e) => {
     const bureaus_table_uuid = e;
-    this.setState({ department_table_uuid: "", position_model: "" }, async () => {
-      let departmentDropdown = await department_model.getDepartmentDropdownByBureaus({
-        primaryKey: bureaus_table_uuid,
-      });
-      this.setState({
-        departmentDropdown,
-      });
-    });
+    console.log("bueraus_table_uuid", bureaus_table_uuid);
+    this.setState(
+      { department_table_uuid: "", position_model: "" },
+      async () => {
+        let departmentDropdown =
+          await department_model.getDepartmentDropdownByBureaus({
+            primaryKey: bureaus_table_uuid,
+          });
+        this.setState({
+          departmentDropdown,
+        });
+      }
+    );
   };
 
   handPosition = (e) => {
     const department_table_uuid = e;
+    console.log("department_table_uuid", department_table_uuid);
     this.setState({ position_model: "" }, async () => {
-      let positionDropdown = await position_model.getPositionDropdownByDepartment({
-        primaryKey: department_table_uuid,
-      });
+      let positionDropdown =
+        await position_model.getPositionDropdownByDepartment({
+          primaryKey: department_table_uuid,
+        });
       this.setState({
         positionDropdown,
       });
@@ -154,10 +190,10 @@ class Insert extends React.Component {
       employee_code: this.state.employee_code,
       first_name: this.state.first_name,
       last_name: this.state.last_name,
-      birthday: dateFormat.dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
+      birthday: dateFormat.toFormat(this.state.birthday, "YYYY-MM-DD"),
       citizen_id: this.state.citizen_id,
       department_table_uuid: this.state.department_table_uuid,
-      startdate: dateFormat.dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
+      startdate: dateFormat.toFormat(this.state.startdate, "YYYY-MM-DD"),
       employee_type: this.state.employee_type,
       prefix_table_uuid: this.state.prefix_table_uuid,
       position_table_uuid: this.state.position_table_uuid,
@@ -173,6 +209,8 @@ class Insert extends React.Component {
       ref_type: 1,
     };
 
+    console.log("EmployeeObject", EmployeeObject);
+
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันเพิ่มรายการนี้",
@@ -182,7 +220,8 @@ class Insert extends React.Component {
       ({ value }) =>
         value &&
         this.setState({ loading: true }, async () => {
-          const res = employee_model.createEmployeeTableWithContact(EmployeeObject);
+          const res =
+            employee_model.createEmployeeTableWithContact(EmployeeObject);
           const { code, error_message, message } = res;
           if (code !== 400) {
             Swal.fire({
@@ -232,14 +271,29 @@ class Insert extends React.Component {
       );
     });
 
+  handleSignatureEnd = () => {
+    const signatureImage = this.sigCanvas.current
+      .getTrimmedCanvas()
+      .toDataURL("image/png");
+    console.log("Signature image:", signatureImage);
+    this.setState({
+      signatureImage,
+    });
+  };
+
+  clearSignature = () => {
+    // this.setState({sigCanvas: this.state.sigCanvas.current.clear()});
+    this.sigCanvas.current.clear();
+  };
+
   render() {
+    const { page, rowsPerPage } = this.state;
 
     return (
       <div
         className="site-layout"
         style={{
-          marginTop: "3rem",
-          marginBottom: "3rem",
+          margin: "3rem",
           padding: "0 30px",
         }}
       >
@@ -253,73 +307,14 @@ class Insert extends React.Component {
                     style={{
                       marginTop: "1rem",
                       marginLeft: "1rem",
-                      fontSize: "16px",
+                      fontSize: "20px",
                     }}
                   >
                     เพิ่มข้อมูลพนักงาน
                   </label>
                 </Grid>
               </Grid>
-              <Grid
-                sx={{
-                  padding: "1rem",
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-                container
-                spacing={1}
-              >
-                <Grid item xs={12}>
-                  <label
-                    style={{
-                      marginTop: "1rem",
-                      marginLeft: "1rem",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    รูปภาพประจำตัว
-                  </label>
-                </Grid>
-                <Grid item md={12} sm={12} xs={12}>
-                  <Avatar
-                    style={{
-                      marginTop: "0.5rem",
-                      marginLeft: "auto",
-                      marginRight: "auto",
-                    }}
-                    sx={{ width: 150, height: 150 }}
-                    src={this.state.base64StringFirst}
-                  />
-                </Grid>
-                <Grid item md={2} sm={6} xs={12}>
-                  <Button
-                    fullWidth
-                    margin="normal"
-                    style={{ marginTop: ".5rem" }}
-                    color="secondary"
-                    variant="outlined"
-                    startIcon={<CloudUploadOutlinedIcon />}
-                    onChange={this.resizeFile}
-                  >
-                    <input
-                      type="file"
-                      accept=".png,.jpg,.jpeg"
-                      multiple
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        right: 0,
-                        bottom: 0,
-                        left: 0,
-                        opacity: 0,
-                      }}
-                    />
-                    อัปโหลดรูปภาพประจำตัว
-                  </Button>
-                </Grid>
-              </Grid>
+
               <Grid container sx={{ padding: "1rem" }} spacing={1}>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>รหัสพนักงาน</label>
@@ -331,7 +326,9 @@ class Insert extends React.Component {
                     id=""
                     name=""
                     value={this.state.employee_code}
-                    onChange={(e) => this.setState({ employee_code: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ employee_code: e.target.value })
+                    }
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -343,7 +340,9 @@ class Insert extends React.Component {
                     id=""
                     name=""
                     value={this.state.prefix_table_uuid || ""}
-                    onChange={(e) => this.setState({ prefix_table_uuid: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ prefix_table_uuid: e.target.value })
+                    }
                   >
                     {this.state.PrefixDropdown.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
@@ -362,7 +361,9 @@ class Insert extends React.Component {
                     id=""
                     name=""
                     value={this.state.first_name}
-                    onChange={(e) => this.setState({ first_name: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ first_name: e.target.value })
+                    }
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
@@ -375,19 +376,17 @@ class Insert extends React.Component {
                     id=""
                     name=""
                     value={this.state.last_name}
-                    onChange={(e) => this.setState({ last_name: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ last_name: e.target.value })
+                    }
                   />
                 </Grid>
                 <Grid item md={3} sm={6} xs={12}>
                   <label style={{ textAlign: "left" }}>วันเกิด</label>
                   <Calendar
-                    locale="th"
-                    style={{
-                      marginTop: ".5rem",
-                      width: "100%",
-                      height: "3.4rem",
-                    }}
+                    style={{ marginTop: ".5rem" }}
                     margin="normal"
+                    inputStyle={{ width: "60rem", height: "3.45rem" }}
                     required
                     value={this.state.birthday}
                     onChange={(e) => {
@@ -409,7 +408,9 @@ class Insert extends React.Component {
                     id=""
                     name=""
                     value={this.state.citizen_id}
-                    onChange={(e) => this.setState({ citizen_id: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ citizen_id: e.target.value })
+                    }
                     inputProps={{ maxLength: 13 }}
                   />
                 </Grid>
@@ -423,9 +424,12 @@ class Insert extends React.Component {
                     name=""
                     value={this.state.bureaus_table_uuid || ""}
                     onChange={(e) => {
-                      this.setState({ bureaus_table_uuid: e.target.value }, () => {
-                        this.handDepartment(e.target.value);
-                      });
+                      this.setState(
+                        { bureaus_table_uuid: e.target.value },
+                        () => {
+                          this.handDepartment(e.target.value);
+                        }
+                      );
                     }}
                   >
                     {this.state.BureausDropdown.map((option) => (
@@ -445,9 +449,12 @@ class Insert extends React.Component {
                     name=""
                     value={this.state.department_table_uuid || ""}
                     onChange={(e) => {
-                      this.setState({ department_table_uuid: e.target.value }, () => {
-                        this.handPosition(e.target.value);
-                      });
+                      this.setState(
+                        { department_table_uuid: e.target.value },
+                        () => {
+                          this.handPosition(e.target.value);
+                        }
+                      );
                     }}
                     disabled={!this.state.bureaus_table_uuid}
                   >
@@ -485,7 +492,9 @@ class Insert extends React.Component {
                     fullWidth
                     style={{ marginTop: ".5rem" }}
                     value={this.state.employee_type || ""}
-                    onChange={(e) => this.setState({ employee_type: e.target.value })}
+                    onChange={(e) =>
+                      this.setState({ employee_type: e.target.value })
+                    }
                   >
                     <MenuItem value={1}>ข้าราชการ</MenuItem>
                     <MenuItem value={2}>พนักงานจ้างทั่วไป</MenuItem>
@@ -495,15 +504,13 @@ class Insert extends React.Component {
                 {this.state.employee_type === 1 ? (
                   <>
                     <Grid item md={3} sm={6} xs={12}>
-                      <label style={{ textAlign: "left" }}>วันที่เริ่มบรรจุ</label>
+                      <label style={{ textAlign: "left" }}>
+                        วันที่เริ่มบรรจุ
+                      </label>
                       <Calendar
-                        locale="th"
-                        style={{
-                          marginTop: ".5rem",
-                          width: "100%",
-                          height: "3.4rem",
-                        }}
+                        style={{ marginTop: ".5rem" }}
                         margin="normal"
+                        inputStyle={{ width: "60rem", height: "3.45rem" }}
                         required
                         value={this.state.startdate}
                         onChange={(e) => {
@@ -517,15 +524,13 @@ class Insert extends React.Component {
                   </>
                 ) : (
                   <Grid item md={3} sm={6} xs={12}>
-                    <label style={{ textAlign: "left" }}>วันที่เริ่มทำงาน</label>
+                    <label style={{ textAlign: "left" }}>
+                      วันที่เริ่มทำงาน
+                    </label>
                     <Calendar
-                      locale="th"
-                      style={{
-                        marginTop: ".5rem",
-                        width: "100%",
-                        height: "3.4rem",
-                      }}
+                      style={{ marginTop: ".5rem" }}
                       margin="normal"
+                      inputStyle={{ width: "60rem", height: "3.45rem" }}
                       required
                       value={this.state.startdate}
                       onChange={(e) => {
@@ -537,173 +542,234 @@ class Insert extends React.Component {
                     />
                   </Grid>
                 )}
-              </Grid>
 
-              <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
-                <Grid item xs={12}>
-                  <label
-                    style={{
-                      marginTop: "1rem",
-                      marginLeft: "1rem",
-                      fontSize: "20px",
-                    }}
-                  >
-                    เพิ่มการติดต่อ
+                <Grid item md={3} sm={6} xs={12}>
+                  <label style={{ textAlign: "left" }}>
+                    เพิ่มรูปภาพประจำตัว
                   </label>
-                </Grid>
-              </Grid>
-              <Grid container sx={{ padding: "1rem" }} spacing={1}>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>ที่อยู่</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.address_detail}
-                    onChange={(e) => {
-                      this.setState({ address_detail: e.target.value });
-                    }}
-                    multiline
-                    rows={4}
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>จังหวัด</label>
-                  <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.province_table_id || ""}
-                    onChange={(e) => {
-                      this.setState({ province_table_id: e.target.value }, () => {
-                        this.handDistrict(e.target.value);
-                      });
-                    }}
-                  >
-                    {this.state.province.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>อำเภอ</label>
-                  <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.district_table_id || ""}
-                    onChange={(e) => {
-                      this.setState({ district_table_id: e.target.value }, () => {
-                        this.handSubDistrict(e.target.value);
-                      });
-                    }}
-                    disabled={!this.state.province_table_id}
-                  >
-                    {this.state.district.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>ตำบล</label>
-                  <Select
-                    style={{ marginTop: ".5rem" }}
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.sub_district_table_id || ""}
-                    onChange={(e) => {
-                      this.setState({ sub_district_table_id: e.target.value }, () => {
-                        this.handZipCode(e.target.value);
-                      });
-                    }}
-                    disabled={!this.state.district_table_id}
-                  >
-                    {this.state.sub_district.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>รหัสไปรษณีย์</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.zip_code.zip_code || ""}
-                    onChange={(e) => {
-                      this.setState({ zip_code: e.target.value });
-                    }}
-                    disabled
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>โทรศัพท์</label>
-                  <TextField
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.contact_telephone}
-                    onChange={(e) => this.setState({ contact_telephone: e.target.value })}
-                    inputProps={{ maxLength: 10 }}
-                  />
-                </Grid>
-                <Grid item md={3} sm={6} xs={12}>
-                  <label style={{ textAlign: "left" }}>อีเมล</label>
-                  <TextField
-                    type="email"
-                    style={{ marginTop: ".5rem" }}
-                    margin="normal"
-                    fullWidth
-                    required
-                    id=""
-                    name=""
-                    value={this.state.contact_email}
-                    onChange={(e) => this.setState({ contact_email: e.target.value })}
-                  />
-                </Grid>
-              </Grid>
-              <Grid container spacing={1}>
-                <Grid item md={5} sm={3} xs={3}></Grid>
-                <Grid item md={1} sm={3} xs={3}>
                   <Button
                     fullWidth
-                    color="success"
-                    type="submit"
-                    variant="contained"
-                    // endIcon={<SendIcon />}
-                    sx={{ margin: 2 }}
-                    onClick={this._onSubmit}
+                    style={{ marginTop: ".5rem" }}
+                    // component="label"
+                    // type="file"
+                    color="secondary"
+                    variant="outlined"
+                    startIcon={<CloudUploadOutlinedIcon />}
+                    // sx={{ margin: 2 }}
+                    onChange={this.resizeFile}
+                    // onClick={() => triggerBase64Download(this.state.base64StringFirst, 'ใบรับรองแพทย์')}
                   >
-                    บันทึก
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg"
+                      multiple
+                      // upload
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
+                        opacity: 0,
+                      }}
+                    />
+                    อัปโหลดรูปภาพประจำตัว
                   </Button>
                 </Grid>
-                <Grid item md={1} sm={3} xs={3}>
-                  <Button fullWidth color="error" variant="contained" component={Link} to="/employee" sx={{ margin: 2 }}>
-                    ยกเลิก
-                  </Button>
+                <Grid item md={3} sm={6} xs={12}>
+                  <img
+                    style={{ marginTop: "2rem" }}
+                    src={this.state.base64StringFirst}
+                    width="150rem"
+                    height="150rem"
+                  />
                 </Grid>
-                <Grid item md={5} sm={3} xs={3}></Grid>
+                <Grid sx={{ paddingTop: "1rem" }} container spacing={1}>
+                  <Grid item xs={12}>
+                    <label
+                      style={{
+                        marginTop: "1rem",
+                        marginLeft: "1rem",
+                        fontSize: "20px",
+                      }}
+                    >
+                      เพิ่มการติดต่อ
+                    </label>
+                  </Grid>
+                </Grid>
+                <Grid container sx={{ padding: "1rem" }} spacing={1}>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>ที่อยู่</label>
+                    <TextField
+                      style={{ marginTop: ".5rem" }}
+                      margin="normal"
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.address_detail}
+                      onChange={(e) => {
+                        this.setState({ address_detail: e.target.value });
+                      }}
+                      multiline
+                      rows={4}
+                    />
+                  </Grid>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>จังหวัด</label>
+                    <Select
+                      style={{ marginTop: ".5rem" }}
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.province_table_id || ""}
+                      onChange={(e) => {
+                        this.setState(
+                          { province_table_id: e.target.value },
+                          () => {
+                            this.handDistrict(e.target.value);
+                          }
+                        );
+                      }}
+                    >
+                      {this.state.province.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </Grid>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>อำเภอ</label>
+                    <Select
+                      style={{ marginTop: ".5rem" }}
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.district_table_id || ""}
+                      onChange={(e) => {
+                        this.setState(
+                          { district_table_id: e.target.value },
+                          () => {
+                            this.handSubDistrict(e.target.value);
+                          }
+                        );
+                      }}
+                      disabled={!this.state.province_table_id}
+                    >
+                      {this.state.district.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </Grid>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>ตำบล</label>
+                    <Select
+                      style={{ marginTop: ".5rem" }}
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.sub_district_table_id || ""}
+                      onChange={(e) => {
+                        this.setState(
+                          { sub_district_table_id: e.target.value },
+                          () => {
+                            this.handZipCode(e.target.value);
+                          }
+                        );
+                      }}
+                      disabled={!this.state.district_table_id}
+                    >
+                      {this.state.sub_district.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </Grid>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>รหัสไปรษณีย์</label>
+                    <TextField
+                      style={{ marginTop: ".5rem" }}
+                      margin="normal"
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.zip_code.zip_code || ""}
+                      onChange={(e) => {
+                        this.setState({ zip_code: e.target.value });
+                      }}
+                      disabled
+                    />
+                  </Grid>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>โทรศัพท์</label>
+                    <TextField
+                      style={{ marginTop: ".5rem" }}
+                      margin="normal"
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.contact_telephone}
+                      onChange={(e) =>
+                        this.setState({ contact_telephone: e.target.value })
+                      }
+                      inputProps={{ maxLength: 10 }}
+                    />
+                  </Grid>
+                  <Grid item md={3} sm={6} xs={12}>
+                    <label style={{ textAlign: "left" }}>อีเมล</label>
+                    <TextField
+                      type="email"
+                      style={{ marginTop: ".5rem" }}
+                      margin="normal"
+                      fullWidth
+                      required
+                      id=""
+                      name=""
+                      value={this.state.contact_email}
+                      onChange={(e) =>
+                        this.setState({ contact_email: e.target.value })
+                      }
+                    />
+                  </Grid>
+                </Grid>
+                <Grid container spacing={1}>
+                  <Grid item md={5} sm={3} xs={3}></Grid>
+                  <Grid item md={1} sm={3} xs={3}>
+                    <Button
+                      fullWidth
+                      color="success"
+                      type="submit"
+                      variant="contained"
+                      // endIcon={<SendIcon />}
+                      sx={{ margin: 2 }}
+                      onClick={this._onSubmit}
+                    >
+                      บันทึก
+                    </Button>
+                  </Grid>
+                  <Grid item md={1} sm={3} xs={3}>
+                    <Button
+                      fullWidth
+                      color="error"
+                      variant="contained"
+                      component={Link}
+                      to="/employee"
+                      sx={{ margin: 2 }}
+                    >
+                      ยกเลิก
+                    </Button>
+                  </Grid>
+                  <Grid item md={5} sm={3} xs={3}></Grid>
+                </Grid>
               </Grid>
             </Card>
           </Box>

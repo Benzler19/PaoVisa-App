@@ -8,8 +8,7 @@ import { AttachmentModel, EmployeeModel } from "../../models";
 import Swal from "sweetalert2";
 import dateFormat from "../../utils/date-format";
 import { Link } from "react-router-dom";
-import ConfirmPasswordDialog from "../../component/customComponent/confirm-password-modal";
-
+import { prefixed } from "quill";
 const attachment_model = new AttachmentModel();
 const employee_model = new EmployeeModel();
 
@@ -24,7 +23,6 @@ class Insert extends React.Component {
     this.state = {
       page: 0,
       rowsPerPage: 10,
-      isDialogOpen: false,
     };
     this.sigCanvas = React.createRef();
   }
@@ -52,64 +50,8 @@ class Insert extends React.Component {
       });
     });
 
-  // _onSubmit = async (e) => {
-  //   // e.preventDefault();
-  //   const { history } = this.props;
-  //   const attachmentObject = {
-  //     attachment_table_uuid: this.state.attachment_table_uuid,
-  //     file_content: this.state.signatureImage,
-  //     ref_uuid: this.state.employee_table_uuid,
-  //     ref_type: 2,
-  //   };
-
-  //   Swal.fire({
-  //     title: "คุณแน่ใจหรือไม่ ?",
-  //     text: "ยืนยันเพิ่มรายการนี้",
-  //     icon: "warning",
-  //     showCancelButton: true,
-  //   }).then(
-  //     ({ value }) =>
-  //       value &&
-  //       this.setState({ isDialogOpen: true }) &&
-  //       this.setState({ loading: true }, async () => {
-  //         // this.setState({ isDialogOpen: true });
-  //         let res = "";
-  //         if (!this.state.attachment_table_uuid) {
-  //           res = attachment_model.createAttachmentTable(attachmentObject);
-  //         } else {
-  //           res = attachment_model.editAttachmentTable(attachmentObject);
-  //         }
-  //         const { code, error_message, message } = res;
-  //         console.log("res", res);
-  //         if (code !== 400) {
-  //           Swal.fire({
-  //             title: "จัดการลายเซ็นแล้ว !",
-  //             text: "",
-  //             icon: "success",
-  //             showConfirmButton: false,
-  //             timer: 1500,
-  //           }).then(() => {
-  //             history.push("/employee");
-  //           });
-  //         } else {
-  //           this.setState(
-  //             {
-  //               loading: false,
-  //             },
-  //             () => {
-  //               Swal.fire({
-  //                 title: "เกิดข้อผิดพลาด !",
-  //                 text: "ไม่สามารถดำเนินการได้ !",
-  //                 icon: "error",
-  //               });
-  //             }
-  //           );
-  //         }
-  //       })
-  //   );
-  // };
-
-  _onSubmitSuccess = async (e) => {
+  _onSubmit = (e) => {
+    e.preventDefault();
     const { history } = this.props;
     const attachmentObject = {
       attachment_table_uuid: this.state.attachment_table_uuid,
@@ -117,67 +59,60 @@ class Insert extends React.Component {
       ref_uuid: this.state.employee_table_uuid,
       ref_type: 2,
     };
-    try {
-      let res = "";
-      if (!this.state.attachment_table_uuid) {
-        res = await attachment_model.createAttachmentTable(attachmentObject);
-      } else {
-        res = await attachment_model.editAttachmentTable(attachmentObject);
-      }
-      const { code, error_message, message } = res
-      if (!res.error) {
-        Swal.fire({
-          title: "จัดการลายเซ็นแล้ว !",
-          text: "",
-          icon: "success",
-          showConfirmButton: false,
-          timer: 1500,
-        }).then(() => {
-          this._fetchData();
-          this.clearSignature();
-          history.push(`/employee/signature/${this.state.employee_table_uuid}`);
-        });
-      } else {
-        this.setState(
-          {
-            loading: false,
-          },
-          () => {
-            Swal.fire({
-              title: "เกิดข้อผิดพลาด !",
-              text: "ไม่สามารถดำเนินการได้ !",
-              icon: "error",
-            });
-          }
-        );
-      }
-    } catch (error) {
-      console.error("Error creating/editing attachment table:", error);
-    }
-  }
+    console.log("attachmentObject", attachmentObject);
 
-  _onSubmit = async (e) => {
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันเพิ่มรายการนี้",
       icon: "warning",
       showCancelButton: true,
-    }).then(({ value }) => {
-      if (value) {
-        this.setState({ isDialogOpen: true, loading: true });
-      }
-    });
+    }).then(
+      ({ value }) =>
+        value &&
+        this.setState({ loading: true }, async () => {
+          let res = "";
+          if (!this.state.attachment_table_uuid) {
+            res = attachment_model.createAttachmentTable(attachmentObject);
+          } else {
+            res = attachment_model.editAttachmentTable(attachmentObject);
+          }
+          const { code, error_message, message } = res;
+          if (code !== 400) {
+            Swal.fire({
+              title: "จัดการลายเซ็นแล้ว !",
+              text: "",
+              icon: "success",
+              showConfirmButton: false,
+              timer: 1500,
+            }).then(() => {
+              history.push("/employee");
+            });
+          } else {
+            this.setState(
+              {
+                loading: false,
+              },
+              () => {
+                Swal.fire({
+                  title: "เกิดข้อผิดพลาด !",
+                  text: "ไม่สามารถดำเนินการได้ !",
+                  icon: "error",
+                });
+              }
+            );
+          }
+        })
+    );
   };
 
   handleSignatureEnd = () => {
-    const canvas = this.sigCanvas.current.getCanvas();
-    if (canvas) {
-      canvas.willReadFrequently = true;
-      const signatureImage = canvas.toDataURL("image/png");
-      this.resizeFile(signatureImage);
-    } else {
-      console.error("Canvas element not found.");
-    }
+    const canvas = this.sigCanvas.current;
+    canvas.willReadFrequently = true;
+    const signatureImage = canvas.getTrimmedCanvas().toDataURL("image/png");
+    this.resizeFile(signatureImage);
+    // this.setState({
+    //   signatureImage,
+    // });
   };
 
   clearSignature = () => {
@@ -202,6 +137,14 @@ class Insert extends React.Component {
         },
         "base64"
       );
+      console.log("signatureImage", signatureImage);
+      // };
+      // reader.onerror = (error) => {
+      //   console.error("Error reading file:", error);
+      //   resolve(null); // Resolve with null on error
+      // };
+      // reader.readAsDataURL(signatureImage);
+      // console.log("reader",reader.readAsDataURL(signatureImage));
     });
   dataURLtoBlob = (dataURL) => {
     const arr = dataURL.split(",");
@@ -215,23 +158,14 @@ class Insert extends React.Component {
     return new Blob([u8arr], { type: mime });
   };
 
-  handleOpenDialog = () => {
-    this.setState({ isDialogOpen: true });
-  };
-
-  handleCloseDialog = () => {
-    this.setState({ isDialogOpen: false });
-  };
-
   render() {
-    const { isDialogOpen } = this.state;
+    const { page, rowsPerPage } = this.state;
 
     return (
       <div
         className="site-layout"
         style={{
-          marginTop: "3rem",
-          marginBottom: "3rem",
+          margin: "3rem",
           padding: "0 30px",
         }}
       >
@@ -245,7 +179,7 @@ class Insert extends React.Component {
                     style={{
                       marginTop: "1rem",
                       marginLeft: "1rem",
-                      fontSize: "16px",
+                      fontSize: "20px",
                     }}
                   >
                     เพิ่มลายเซ็น
@@ -257,27 +191,26 @@ class Insert extends React.Component {
                   {this.state.signatureBase64 && (
                     <>
                       <img
-                        style={{
-                          marginTop: "1rem",
-                          maxWidth: "100%",
-                          height: "auto",
-                        }}
+                        style={{ marginTop: "1rem" }}
                         src={this.state.signatureBase64}
-                        // width="500rem"
-                        // height="200rem"
+                        width="500rem"
+                        height="200rem"
                       />
-                      <Grid item xs={12}>
-                        <Button
-                          // fullWidth
-                          color="secondary"
-                          variant="outlined"
-                          startIcon={<FileDownloadIcon />}
-                          sx={{ margin: 2 }}
-                          onClick={() => triggerBase64Download(this.state.signatureBase64, "ลายเซ็น")}
-                        >
-                          ดาวน์โหลด
-                        </Button>
-                      </Grid>
+                      <Button
+                        // fullWidth
+                        color="secondary"
+                        variant="outlined"
+                        startIcon={<FileDownloadIcon />}
+                        sx={{ margin: 2 }}
+                        onClick={() =>
+                          triggerBase64Download(
+                            this.state.signatureBase64,
+                            "ลายเซ็น"
+                          )
+                        }
+                      >
+                        ดาวน์โหลด
+                      </Button>
                     </>
                   )}
                   <SignatureCanvas
@@ -311,14 +244,20 @@ class Insert extends React.Component {
                     variant="contained"
                     // endIcon={<SendIcon />}
                     sx={{ margin: 2 }}
-                    // onClick={this._onSubmit}
                     onClick={this._onSubmit}
                   >
                     บันทึก
                   </Button>
                 </Grid>
                 <Grid item md={1} sm={3} xs={3}>
-                  <Button fullWidth color="error" variant="contained" component={Link} to="/employee" sx={{ margin: 2 }}>
+                  <Button
+                    fullWidth
+                    color="error"
+                    variant="contained"
+                    component={Link}
+                    to="/employee"
+                    sx={{ margin: 2 }}
+                  >
                     ยกเลิก
                   </Button>
                 </Grid>
@@ -327,7 +266,6 @@ class Insert extends React.Component {
             </Card>
           </Box>
         </Paper>
-        {isDialogOpen && <ConfirmPasswordDialog open={true} onClose={this.handleCloseDialog} onSubmitSuccess={this._onSubmitSuccess} />}
       </div>
     );
   }

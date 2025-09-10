@@ -35,6 +35,7 @@ import Swal from "sweetalert2"
 import { Link } from "react-router-dom"
 let user_local = localStorage.getItem("session-user")
 const { user_table_uuid } = JSON.parse(user_local)
+console.log(user_table_uuid)
 const employee_model = new EmployeeModel()
 const province_model = new ProvinceModel()
 const district_model = new DistrictModel()
@@ -75,6 +76,7 @@ class Insert extends React.Component {
       this.setState({
         contact,
       })
+      console.log("contact", contact)
       let departmentDropDown = await employee_model.getDepartmentDropDown()
 
       let province = await province_model.getProvinceDropDown()
@@ -98,6 +100,7 @@ class Insert extends React.Component {
         let district = await district_model.getDistrictDropdownByProvince({
           primaryKey: province_id,
         })
+        console.log(district)
         this.setState({
           district,
         })
@@ -107,11 +110,13 @@ class Insert extends React.Component {
 
   handSubDistrict = (e) => {
     const district_id = e
+    console.log("district_id", district_id)
     this.setState({ sub_district_table_id: "", zip_code: "" }, async () => {
       let sub_district =
         await sub_district_model.getSubDistrictDropdownByDistrict({
           primaryKey: district_id,
         })
+      console.log(sub_district)
       this.setState({
         sub_district,
       })
@@ -120,10 +125,12 @@ class Insert extends React.Component {
 
   handZipCode = (e) => {
     const id = e
+    console.log("id", id)
     this.setState({ zip_code: "" }, async () => {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       })
+      console.log(zip_code)
       this.setState({
         zip_code,
       })
@@ -148,6 +155,7 @@ class Insert extends React.Component {
       primaryKey: user_table_uuid,
       is_primary: this.state.is_primary,
     }
+    console.log("contactObject", contactObject)
 
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
@@ -161,6 +169,7 @@ class Insert extends React.Component {
           const res =
             contact_model.createContactWithEmployeeTable(contactObject)
           const { code, error_message, message } = res
+          console.log("res", res)
           if (code !== 400) {
             Swal.fire({
               title: "เพิ่มรายการแล้ว !",

@@ -1,5 +1,17 @@
 import React from "react";
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Button, Grid, IconButton } from "@mui/material";
+import {
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TablePagination,
+  TableRow,
+  Button,
+  Grid,
+  IconButton,
+} from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
@@ -100,7 +112,13 @@ class StickyHeadTable extends React.Component {
         }}
       >
         <Grid sx={{ textAlign: "right" }}>
-          <Button variant="outlined" color="success" startIcon={<AddIcon />} component={Link} to="/user/insert">
+          <Button
+            variant="outlined"
+            color="success"
+            startIcon={<AddIcon />}
+            component={Link}
+            to="/user/insert"
+          >
             เพิ่มผู้ใช้
           </Button>
         </Grid>
@@ -109,49 +127,69 @@ class StickyHeadTable extends React.Component {
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 <TableRow>
-                  <TableCell align="center">ที่</TableCell>
                   <TableCell align="center">Username</TableCell>
                   <TableCell align="center">ชื่อ-สกุล</TableCell>
-                  <TableCell align="center">ระดับผู้ใช้</TableCell>
+                  <TableCell align="center">role</TableCell>
                   <TableCell align="center">จัดการ</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {Array.isArray(this.state.user)
-                  ? this.state.user.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row, index) => {
-                    const actualIndex = page * rowsPerPage + index + 1; 
-                    return (
-                        <TableRow hover role="checkbox" tabIndex={0} key={index}>
-                          <TableCell align="center">{`${actualIndex}`}</TableCell>
-                          <TableCell align="center">{row.user_name}</TableCell>
-                          <TableCell align="center">{`${row.first_name} ${row.last_name}`}</TableCell>
-                          <TableCell align="center">{row.role_name}</TableCell>
-                          <TableCell align="center">
-                            <IconButton
-                              aria-label="edit"
-                              color="warning"
-                              title="แก้ไขผู้ใช้"
-                              component={Link}
-                              to={`/user/update/${row.user_table_uuid}`}
-                            >
-                              <EditIcon />
-                            </IconButton>
-                            <IconButton
-                              aria-label="edit"
-                              color="disable"
-                              title="ข้อมูลผู้ใช้"
-                              component={Link}
-                              to={`/user/detail/${row.user_table_uuid}`}
-                            >
-                              <SearchIcon />
-                            </IconButton>
-                            <IconButton aria-label="edit" color="error" title="ลบผู้ใช้" onClick={(e) => this._onDelete(row.user_table_uuid)}>
-                              <DeleteIcon />
-                            </IconButton>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
+                  ? this.state.user
+                      .slice(
+                        page * rowsPerPage,
+                        page * rowsPerPage + rowsPerPage
+                      )
+                      .map((row, index) => {
+                        return (
+                          <TableRow
+                            hover
+                            role="checkbox"
+                            tabIndex={0}
+                            key={index}
+                          >
+                            <TableCell align="center">
+                              {row.user_name}
+                            </TableCell>
+                            <TableCell align="center">
+                              {`${row.first_name} ${row.last_name}`}
+                            </TableCell>
+                            <TableCell align="center">
+                              {row.role_name}
+                            </TableCell>
+                            <TableCell align="center">
+                              <IconButton
+                                aria-label="edit"
+                                color="warning"
+                                title="แก้ไขผู้ใช้"
+                                component={Link}
+                                to={`/user/update/${row.user_table_uuid}`}
+                              >
+                                <EditIcon />
+                              </IconButton>
+                              <IconButton
+                                aria-label="edit"
+                                color="disable"
+                                title="ข้อมูลผู้ใช้"
+                                component={Link}
+                                to={`/user/detail/${row.user_table_uuid}`}
+                              >
+                                <SearchIcon />
+                              </IconButton>
+                              <IconButton
+                                aria-label="edit"
+                                color="error"
+                                title="ลบผู้ใช้"
+                                onClick={(e) =>
+                                    this._onDelete(row.user_table_uuid)
+                                  }
+                              >
+                                <DeleteIcon />
+                              </IconButton>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
                   : ""}
               </TableBody>
             </Table>

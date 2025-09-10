@@ -70,6 +70,7 @@ class StickyHeadTable extends React.Component {
       let assignment = await assignment_model.getAssignmentTableByEmployee({
         primaryKey: employee_table_uuid,
       });
+      console.log('accept', assignment.accept)
       let employeeDropdown = await employee_model.getEmployeeDropDown();
       this.setState({
         leave,
@@ -95,6 +96,7 @@ class StickyHeadTable extends React.Component {
   _onSubmit = (e, row) => {
     e.preventDefault();
     const { history } = this.props;
+    console.log("row", row);
     const AssignmentObject = {
       assignment_table_uuid: row.assignment_table_uuid,
       employee_table_uuid: row.employee_table_uuid,
@@ -104,6 +106,7 @@ class StickyHeadTable extends React.Component {
       leave_table_uuid: row.leave_table_uuid,
       accept: true,
     };
+    console.log("AssignmentObject", AssignmentObject);
     Swal.fire({
       title: "คุณแน่ใจหรือไม่ ?",
       text: "ยืนยันการรับมอบหมายงาน",
@@ -166,7 +169,6 @@ class StickyHeadTable extends React.Component {
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 <TableRow>
-                <TableCell align="center">ที่</TableCell>
                   <TableCell align="center">ผู้มอบหมายงาน</TableCell>
                   <TableCell align="center">วันที่มอบหมาย</TableCell>
                   <TableCell align="center">งานที่มอบหมาย</TableCell>
@@ -183,7 +185,6 @@ class StickyHeadTable extends React.Component {
                         page * rowsPerPage + rowsPerPage
                       )
                       .map((row, index) => {
-                        const actualIndex = page * rowsPerPage + index + 1;
                         return (
                           <TableRow
                             hover
@@ -191,7 +192,6 @@ class StickyHeadTable extends React.Component {
                             tabIndex={0}
                             key={index}
                           >
-                            <TableCell align="center">{`${actualIndex}`}</TableCell>
                             <TableCell align="center">
                               {/* {`${row.first_name} ${row.last_name}`} */}
                               {`${
@@ -201,10 +201,10 @@ class StickyHeadTable extends React.Component {
                               } `}
                             </TableCell>
                             <TableCell align="center">
-                              {
-                                dateFormat.formattedDate(row.assignment_date)
-                                  .formattedDateShort
-                              }
+                              {dateFormat.toFormat(
+                                row.assignment_date,
+                                "DD/MM/YYYY"
+                              )}
                             </TableCell>
                             <TableCell align="center">
                               {row.assignment_name}

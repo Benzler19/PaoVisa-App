@@ -112,6 +112,7 @@ class Detail extends React.Component {
         president_approve,
         created_date,
       } = leave;
+      console.log("created_date", leave.created_date);
       const year = new Date(leave.startdate).getFullYear();
       const { sumVationLeave, sumPersonalLeave, sumSickLeave } =
         await leave_model.initialDataDayOfLeave({
@@ -330,6 +331,7 @@ class Detail extends React.Component {
         let district = await district_model.getDistrictDropdownByProvince({
           primaryKey: province_id,
         });
+        console.log(district);
         this.setState({
           district,
         });
@@ -343,6 +345,7 @@ class Detail extends React.Component {
         await sub_district_model.getSubDistrictDropdownByDistrict({
           primaryKey: district_id,
         });
+      console.log(sub_district);
       this.setState({
         sub_district,
       });
@@ -355,6 +358,7 @@ class Detail extends React.Component {
       let zip_code = await sub_district_model.getDropdownZipCode({
         primaryKey: id,
       });
+      console.log(zip_code);
       this.setState({
         zip_code,
       });
@@ -404,6 +408,7 @@ class Detail extends React.Component {
   };
 
   formattedDate = (formatdate) => {
+    console.log('formatdate', formatdate)
     if (!formatdate) {
       return {
         formattedDate: `วันที่ .............. เดือน ............................ พ.ศ. .................`,
@@ -412,7 +417,7 @@ class Detail extends React.Component {
     } else {
       const date = new Date(formatdate);
       const day = date.getDate();
-      const month = date.toLocaleString("th-TH", { month: "long" });
+      const month = date.toLocaleString("default", { month: "long" });
       const year = date.getFullYear();
       const formattedDate = `วันที่ ${day} เดือน ${month} พ.ศ. ${year + 543}`;
       const formattedDateLeave = `${day} ${month} พ.ศ. ${year + 543}`;
@@ -427,8 +432,7 @@ class Detail extends React.Component {
       <div
         className="site-layout"
         style={{
-          marginTop: "3rem",
-          marginBottom: "3rem",
+          margin: "3rem",
           padding: "0 30px",
         }}
       >
@@ -440,7 +444,7 @@ class Detail extends React.Component {
             fontSize: "12px",
           }}
         >
-          <Paper sx={{ width: "8.27in" }}>
+          <Paper sx={{ width: "8.27in", height: "11.69in" }}>
             <Box>
               <Card>
                 <Grid
@@ -458,7 +462,7 @@ class Detail extends React.Component {
                         marginTop: "1rem",
                         marginLeft: "1rem",
                         marginRight: "1rem",
-                        fontSize: "16px",
+                        fontSize: "20px",
                         display: "flex",
                         justifyContent: "center",
                       }}

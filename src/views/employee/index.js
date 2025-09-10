@@ -6,7 +6,7 @@ const View = React.lazy(() => import('./view'))
 const Insert = React.lazy(() => import('./insert'))
 const Update = React.lazy(() => import('./update'))
 const Signature = React.lazy(() => import('./signature'))
-const Line = React.lazy(() => import('./line'))
+// const Detail = React.lazy(() => import('./detail'))
 // const Detail = React.lazy(() => import('./detail'))
 const Employee = () => {
 //   const { permission_view,permission_edit,permission_add } = SESSION.PERMISSION
@@ -19,7 +19,6 @@ const Employee = () => {
       <Route path={`/employee/insert`} render={props => <Insert {...props}  />} /> 
       <Route path={`/employee/update/:code`} render={props => <Update {...props}  />} /> 
       <Route path={`/employee/signature/:code`} render={props => <Signature {...props}  />} /> 
-      <Route path={`/employee/line/:code`} render={props => <Line {...props}  />} /> 
       <Route path={`/`} render={props => <View {...props}  />} />
     </Switch>
   )
